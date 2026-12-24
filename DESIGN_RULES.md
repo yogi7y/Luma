@@ -15,13 +15,14 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 ## Shared appearance
 
 - **Never show sharp corners or square ends.** This applies to every visible Luma shape on web and mobile, including spacing samples, chart bars, swatches, skeletons, focus rings, tooltips and panels. Check nested content, clipping and every frame of a transition.
-- Use continuous squircle corners, starting at 17 units. Scale the radius down for compact shapes and round the ends of thin strokes. Preserve measured widths and heights. Use rounded corners where continuous curves are unavailable. Clip children to the parent curve wherever they meet its edge.
+- Match the continuous corner radius to the shape. Use 4 or 8 for small details, 12 or 14 for compact surfaces, 17 for standard surfaces and 20–32 for larger ones. Reserve circles and pills for intentional shapes. A square sample must still read as a square. For filled spacing samples, cap the radius at 4 units or a fifth of the shorter side, whichever is smaller. Round the ends of thin strokes. Preserve measured widths and heights. Use rounded corners where continuous curves are unavailable. Clip children to the parent curve wherever they meet its edge.
 - Use the shared spacing scale on a 4-point base with 2-point adjustments. Align neighboring headers, cards and content edges. Check horizontal and vertical padding at actual size.
 - Use Figtree roles for the target platform, semantic colors for every theme and Lucide for all interface icons. Give icon-only actions accessible names.
 - Prefer one visible focus treatment. Fields change their existing border color without an extra outer ring. Preserve visible keyboard focus and system high-contrast indicators.
 
 ## Interaction
 
+- Change themes with a brief color transition. Keep focus, scroll and component state intact. Switch instantly with reduced motion. In dark themes, use surface contrast and dark shadows for elevation. A light text color creates an unwanted glow when used as a shadow.
 - Make dropdowns searchable by default. Support selection, clearing where allowed, empty results and dismissal.
 - Give the first press the same feedback as repeated presses. Test moving from a focused field to a button. Respect reduced motion.
 - On desktop, make every action keyboard reachable. Support arrow navigation within composite controls, Escape to dismiss and focus return to the initiating control.
