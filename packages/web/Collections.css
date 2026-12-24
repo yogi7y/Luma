@@ -130,6 +130,9 @@
   font: var(--label-lg);
 }
 .lu-divider {
+  border-radius: 999px;
+  corner-shape: round;
+  flex-shrink: 0;
   background: var(--edge);
   height: 1px;
   align-self: stretch;

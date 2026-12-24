@@ -1,11 +1,51 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LumaProvider, ResizablePanels } from "@luma/web";
+import { Divider, LumaProvider, ResizablePanels, Row, Stack } from "@luma/web";
 import { CollectionsGallery } from "./CollectionsGallery";
+const css = readFileSync(
+  resolve(__dirname, "../../../packages/web/Collections.css"),
+  "utf8",
+);
 afterEach(cleanup);
 for (const theme of ["Sage Light", "Rose Dark"] as const) {
+  it(
+    "rounds both divider orientations without shrinking narrow strokes in " +
+      theme,
+    () => {
+      render(
+        <LumaProvider theme={theme}>
+          <style>{css}</style>
+          <Stack style={{ width: 1040 }}>
+            <Divider />
+          </Stack>
+          <Stack style={{ width: 96 }}>
+            <Divider />
+            <Row style={{ height: 32 }}>
+              <Divider vertical />
+            </Row>
+          </Stack>
+        </LumaProvider>,
+      );
+      const strokes = screen.getAllByRole("separator");
+      expect(strokes).toHaveLength(3);
+      for (const stroke of strokes) {
+        const style = getComputedStyle(stroke);
+        expect(
+          style[
+            stroke.getAttribute("aria-orientation") === "vertical"
+              ? "width"
+              : "height"
+          ],
+        ).toBe("1px");
+        expect(parseFloat(style.borderRadius)).toBeGreaterThanOrEqual(0.5);
+        expect(style.flexShrink).toBe("0");
+      }
+    },
+  );
   function setup() {
     render(
       <LumaProvider theme={theme}>
