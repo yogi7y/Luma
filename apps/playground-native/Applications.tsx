@@ -1,3 +1,5 @@
+import { Spending } from "./Spending";
+import { Receipt as AppReceipt } from "lucide-react-native";
 import { Inbox } from "./Inbox";
 import { Inbox as AppInbox } from "lucide-react-native";
 import { Booking } from "./Booking";
@@ -65,6 +67,7 @@ export const applications = [
     Demo: Booking,
   },
   { name: "Support inbox", slug: "support-inbox", icon: AppInbox, Demo: Inbox },
+  { name: "Spending", slug: "spending", icon: AppReceipt, Demo: Spending },
   {
     name: "Studio calendar",
     slug: "studio-calendar",

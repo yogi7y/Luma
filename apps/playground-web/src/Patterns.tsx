@@ -1,3 +1,5 @@
+import { Spending } from "./Spending";
+import { Receipt as AppReceipt } from "lucide-react";
 import { Inbox } from "./Inbox";
 import { Inbox as AppInbox } from "lucide-react";
 import { Booking } from "./Booking";
@@ -158,6 +160,13 @@ export const applications = [
     icon: AppInbox,
     Demo: Inbox,
     description: "Triage messages, reply and add internal notes.",
+  },
+  {
+    name: "Spending",
+    slug: "spending",
+    icon: AppReceipt,
+    Demo: Spending,
+    description: "Review transactions, split expenses and set monthly limits.",
   },
   {
     name: "Studio calendar",

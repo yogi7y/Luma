@@ -238,6 +238,20 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it("changes spending limits and reviews expenses in " + theme, () => {
+    mount();
+    tap("Spending");
+    tap("Budget");
+    tap("Housing");
+    fireEvent.change(current().getByLabelText("Monthly limit (₹)"), {
+      target: { value: "40000" },
+    });
+    tap("Save changes");
+    expect(current().getByText(/of ₹40,000/)).toBeTruthy();
+    tap("Review");
+    tap("Review Lunch delivery");
+    expect(current().queryByText("Lunch delivery")).toBeNull();
+  });
   it("keeps support reply and internal note separate in " + theme, () => {
     mount();
     tap("Support inbox");

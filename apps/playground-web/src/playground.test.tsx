@@ -587,6 +587,15 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Undo"));
     expect(screen.getAllByText("Reply draft").length).toBeGreaterThan(0);
   });
+  it("splits a spending record and preserves both amounts", async () => {
+    const user = mount("applications/spending");
+    await user.click(screen.getByText("Lunch delivery"));
+    await user.click(screen.getByText("Split expense"));
+    await user.type(screen.getByLabelText("Second amount"), "100");
+    await user.click(screen.getByText("Save changes"));
+    expect(screen.getAllByText("Lunch delivery")).toHaveLength(2);
+    expect(screen.getByText("−₹548")).toBeTruthy();
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));
