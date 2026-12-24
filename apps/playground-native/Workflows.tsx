@@ -1,6 +1,7 @@
 import React from "react";
 import { View, ScrollView, Pressable } from "react-native";
 import {
+  Progress,
   Avatar,
   Pagination,
   Button,
@@ -64,6 +65,7 @@ function Team() {
           <View style={{ minWidth: 120 }}>
             <Dropdown
               label="Role"
+              accessibilityLabel={"Role for " + m.name}
               value={m.role}
               options={roles}
               clearable={false}
@@ -199,21 +201,10 @@ function Project() {
   return (
     <Stack>
       <View style={between}>
-        <Text>
-          Step {p.step + 1} of 4 · {steps[p.step]}
-        </Text>
+        <Progress label={steps[p.step]} value={25 * (p.step + 1)} />
         <Button variant="quiet" disabled={p.busy} onPress={p.reset}>
           Start over
         </Button>
-      </View>
-      <View style={{ height: 5, backgroundColor: c.edge }}>
-        <View
-          style={{
-            height: 5,
-            backgroundColor: c.brand,
-            width: `${25 * (p.step + 1)}%`,
-          }}
-        />
       </View>
       <Text kind="heading-lg">
         {

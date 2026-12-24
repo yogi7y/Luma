@@ -298,6 +298,10 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
   it("invites a local member in " + theme, () => {
     mount();
     tap("Team access");
+    expect(current().getAllByLabelText(/^Role for /)).toHaveLength(8);
+    tap("Role for Alex Chen");
+    tap("Admin");
+    expect(current().getByText("Role updated for Alex Chen")).toBeTruthy();
     tap("Invite member");
     fireEvent.change(current().getByLabelText("Email address"), {
       target: { value: "new@example.com" },

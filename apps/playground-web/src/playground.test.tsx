@@ -642,10 +642,17 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     const user = mount("patterns/create-a-project");
     await user.type(screen.getByLabelText("Project name"), "Atlas");
     await user.click(screen.getByText("Continue"));
+    expect(document.activeElement).toBe(screen.getByText("Who can join?"));
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("radio", { name: "Everyone in the workspace" }),
+    );
     await user.click(screen.getByText("Review"));
     await user.click(screen.getByText("Simulate a failed save"));
     await user.click(screen.getByText("Create project"));
-    await user.click(await screen.findByText("Try again"));
+    const retry = await screen.findByText("Try again");
+    expect(document.activeElement).toBe(retry);
+    await user.click(retry);
     expect(await screen.findByText("Project created")).toBeTruthy();
     expect(screen.getByText("Atlas")).toBeTruthy();
   });

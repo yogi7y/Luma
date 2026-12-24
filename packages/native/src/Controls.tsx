@@ -371,6 +371,7 @@ export function SearchField({
 }
 export type DropdownProps<T extends string> = {
   label: string;
+  accessibilityLabel?: string;
   options: readonly T[];
   value: T | null;
   onChange: (v: T | null) => void;
@@ -383,6 +384,7 @@ export type DropdownProps<T extends string> = {
 export function Dropdown<T extends string>({
   trigger,
   label,
+  accessibilityLabel = label,
   options,
   value,
   onChange,
@@ -406,7 +408,7 @@ export function Dropdown<T extends string>({
       {trigger ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={label}
+          accessibilityLabel={accessibilityLabel}
           accessibilityValue={{ text: value ?? placeholder }}
           accessibilityState={{ expanded: open, disabled }}
           disabled={disabled}
@@ -430,7 +432,7 @@ export function Dropdown<T extends string>({
           >
             <Pressable
               accessibilityRole="combobox"
-              accessibilityLabel={label}
+              accessibilityLabel={accessibilityLabel}
               accessibilityValue={{ text: value ?? placeholder }}
               accessibilityState={{ expanded: open, disabled }}
               disabled={disabled}
@@ -452,7 +454,7 @@ export function Dropdown<T extends string>({
               <Pressable
                 disabled={disabled}
                 accessibilityRole="button"
-                accessibilityLabel={"Clear " + label}
+                accessibilityLabel={"Clear " + accessibilityLabel}
                 onPress={() => onChange(null)}
                 style={{ padding: 12 }}
               >
@@ -462,11 +464,11 @@ export function Dropdown<T extends string>({
           </Stack>
         </>
       )}
-      <Dialog visible={open} title={label} onClose={close}>
+      <Dialog visible={open} title={accessibilityLabel} onClose={close}>
         <Stack>
           {searchable && (
             <SearchField
-              label={"Search " + label}
+              label={"Search " + accessibilityLabel}
               value={query}
               onChange={setQuery}
             />

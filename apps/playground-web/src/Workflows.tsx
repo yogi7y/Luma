@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import {
   Avatar,
   Pagination,
@@ -238,10 +239,23 @@ export function Board() {
   );
 }
 export function Project() {
+  const form = useRef<HTMLFormElement>(null);
   const p = useProject(),
     d = p.draft;
+  useLayoutEffect(() => {
+    form.current?.querySelector<HTMLElement>("h1")?.focus();
+  }, [p.step]);
+  useLayoutEffect(() => {
+    if (p.error)
+      form.current
+        ?.querySelector<HTMLElement>(
+          p.step === 2 ? 'button[type="submit"]' : "input",
+        )
+        ?.focus();
+  }, [p.error, p.step]);
   return (
     <form
+      ref={form}
       aria-busy={p.busy}
       className="workDemo flow"
       onSubmit={(e) => {
@@ -260,7 +274,7 @@ export function Project() {
             Start over
           </Button>
         </div>
-        <h1>
+        <h1 tabIndex={-1}>
           {
             [
               "New project",
