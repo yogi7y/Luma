@@ -204,7 +204,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   it("selects a real week after Sunday", async () => {
     const user = mount();
     const activity = within(
-      screen.getByRole("heading", { name: "Activity" }).closest("section")!,
+      screen.getByRole("heading", { name: "Chart" }).closest("section")!,
     );
     await user.click(activity.getByText("Sun"));
     await user.click(activity.getByText("Month"));
@@ -252,6 +252,27 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     fireEvent(screen.getByRole("dialog"), new Event("cancel"));
     expect(document.activeElement).toBe(trigger);
   });
+  it("gives every component its own heading and card", () => {
+    mount();
+    const headings = Array.from(
+      document.querySelectorAll("main section .inspect-title"),
+    );
+    expect(headings.length).toBeGreaterThan(35);
+    expect(new Set(headings.map((h) => h.textContent)).size).toBe(
+      headings.length,
+    );
+    for (const heading of headings) {
+      const section = heading.closest("section")!;
+      expect(
+        section.querySelectorAll(".inspect-title"),
+        heading.textContent!,
+      ).toHaveLength(1);
+      expect(
+        section.querySelector(".lu-card, .frame"),
+        heading.textContent!,
+      ).toBeTruthy();
+    }
+  });
   it("opens each inspector independently and preserves the underlying form", async () => {
     const user = mount();
     const amount = screen.getByLabelText("Amount (USD)");
@@ -267,22 +288,19 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       "Chart",
       "Canvas",
     ]) {
-      const group =
-        name === "Canvas"
-          ? document.querySelector("#canvas-example")!
-          : screen
-              .getByRole("heading", {
-                name: ["Chart", "Tabs"].includes(name) ? "Activity" : "Inputs",
-              })
-              .closest("section")!;
-      const trigger = within(group as HTMLElement).getByRole("button", {
-        name,
-      });
+      const trigger = within(screen.getByRole("heading", { name })).getByRole(
+        "button",
+      );
       trigger.focus();
       await user.keyboard("{Enter}");
       const pane = screen.getByRole("region", { name: name + " details" });
       const info = within(pane);
-      for (const title of ["Live preview", "Controls", "Usage", "Props"])
+      for (const title of [
+        "Live preview",
+        name === "Tabs" ? "Variants" : "Controls",
+        "Usage",
+        "Props",
+      ])
         expect(info.getByText(title)).toBeTruthy();
       expect(pane.querySelector("pre code")?.textContent).toContain("<" + name);
       expect(info.getByText("Usage").nextElementSibling?.tagName).toBe("P");

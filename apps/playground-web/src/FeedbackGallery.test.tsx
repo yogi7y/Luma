@@ -110,8 +110,9 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
       "80",
     );
-    const buttons =
-      container.querySelectorAll<HTMLButtonElement>("section h3 button");
+    const buttons = container.querySelectorAll<HTMLButtonElement>(
+      "section h2 button.inspect-title",
+    );
     expect(buttons).toHaveLength(9);
     expect(screen.queryByText("Keyboard shortcuts")).toBeNull();
     expect(screen.queryByText("No lists yet")).toBeNull();

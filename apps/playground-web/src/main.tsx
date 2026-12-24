@@ -24,11 +24,9 @@ import {
   Button,
   Tabs,
   Dropdown,
-  Field,
   CurrencyField,
   OTPField,
   DateRange,
-  Switch,
   Canvas,
   dismissCanvasGroup,
   CommandMenu,
@@ -52,14 +50,6 @@ const descriptions = [
 const data = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
   (label, i) => ({ label, value: [12, 27, 21, 43, 39, 54, 42][i] }),
 );
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2>{title}</h2>
-      {children}
-    </section>
-  );
-}
 export function Cap({ title }: { title: Topic }) {
   return (
     <div className="cap">
@@ -155,7 +145,6 @@ export function Components({
   const [amount, set] = useState("128.50"),
     [code, enter] = useState(""),
     [range, dates] = useState<[string, string]>(["2026-10-12", "2026-10-17"]),
-    [on, toggle] = useState(true),
     [panel, open] = useState<
       ComponentName | "Button" | "Floating" | "Flush" | ""
     >(""),
@@ -185,64 +174,33 @@ export function Components({
         inspect={() => reveal("Button")}
       />
       <ControlsGallery onNavigate={onNavigate} />
-      <div className="grid">
-        <Section title="Inputs">
-          <Card gap={24} className="sample-group">
-            {sample(
-              "Field",
-              <Field label="Receipt note" defaultValue="Studio supplies" />,
-            )}
-            {sample(
-              "CurrencyField",
-              <CurrencyField
-                label="Amount (USD)"
-                value={amount}
-                onChange={set}
-              />,
-            )}
-            {sample(
-              "OTPField",
-              <OTPField
-                label="Verification code"
-                value={code}
-                onChange={enter}
-              />,
-            )}
-            {sample("DateRange", <DateRange value={range} onChange={dates} />)}
-            {sample(
-              "Switch",
-              <Switch label="Email receipt" checked={on} onChange={toggle} />,
-            )}
-          </Card>
-        </Section>
-        <Section title="Activity">
-          <Card gap={24} className="sample-group">
-            {sample(
-              "Tabs",
-              <Tabs
-                options={["Week", "Month"]}
-                value={tab}
-                onChange={select}
-              />,
-            )}
-            {sample(
-              "Chart",
-              <Chart
-                data={
-                  tab === "Week"
-                    ? data
-                    : data.slice(0, 4).map((p, i) => ({
-                        ...p,
-                        label: "W" + (i + 1),
-                        value: p.value * 7,
-                      }))
-                }
-                unit="tasks"
-              />,
-            )}
-          </Card>
-        </Section>
-      </div>
+      {sample(
+        "CurrencyField",
+        <CurrencyField label="Amount (USD)" value={amount} onChange={set} />,
+      )}
+      {sample(
+        "OTPField",
+        <OTPField label="Verification code" value={code} onChange={enter} />,
+      )}
+      {sample("DateRange", <DateRange value={range} onChange={dates} />)}
+      {sample(
+        "Chart",
+        <>
+          <Tabs options={["Week", "Month"]} value={tab} onChange={select} />
+          <Chart
+            data={
+              tab === "Week"
+                ? data
+                : data.slice(0, 4).map((p, i) => ({
+                    ...p,
+                    label: "W" + (i + 1),
+                    value: p.value * 7,
+                  }))
+            }
+            unit="tasks"
+          />
+        </>,
+      )}
       <section id="canvas-example">
         <div className="cap">
           <h2>
@@ -327,6 +285,7 @@ const componentNames = [
   "Breadcrumbs",
   "SearchField",
   "Pagination",
+  "Paginated table",
   "CurrencyField",
   "OTPField",
   "DateRange",

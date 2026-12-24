@@ -574,7 +574,7 @@ export function CollectionsGallery() {
                   setRequest(request + 1);
                 }}
               >
-                {name}
+                {name === "Pagination" ? "Paginated table" : name}
               </button>
             </h2>
           </div>

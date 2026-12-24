@@ -32,6 +32,7 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 
 - Keep the web type scale desktop-only. Show every style and all palette and semantic colors inline. Align the palette to the card’s left inset.
 - Use unnumbered component and foundation headings as inspector triggers. Open one right-side Canvas at a time. Keep examples interactive and preserve scroll position. Include purpose, rules, supported options, defaults and a working usage example.
+- Give each component its own clickable heading and card. Keep variants and controls for that component together. Give unrelated examples separate sections, even if both fit in one card.
 - Demonstrate generic cards without product imagery. Show loading, empty and recoverable error states separately. Keep workflows in Patterns and complete products in Applications.
 
 ## Verification

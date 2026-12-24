@@ -10,22 +10,13 @@ import {
   Tabs,
   Chart,
   Canvas,
+  Card,
   Stack,
   Row,
   Text,
   Button,
-  Select,
 } from "@luma/web";
-const components = {
-  Field,
-  CurrencyField,
-  OTPField,
-  DateRange,
-  Switch,
-  Tabs,
-  Chart,
-  Canvas,
-};
+const components = { CurrencyField, OTPField, DateRange, Chart, Canvas };
 export type ComponentName = keyof typeof components;
 type Catalog = {
   [K in ComponentName]: {
@@ -46,19 +37,6 @@ const valueProps = {
   error: ["string", "Optional"],
 } satisfies Catalog["CurrencyField"]["props"];
 const catalog: Catalog = {
-  Field: {
-    guidance:
-      "Use a field for one short answer. Keep its label visible and put a specific correction below the input when validation fails.",
-    usage:
-      '<Field label="Project" value={name} onChange={e => setName(e.target.value)} />',
-    props: {
-      ...valueProps,
-      value: ['InputHTMLAttributes<HTMLInputElement>["value"]', "Optional"],
-      onChange: ["ChangeEventHandler<HTMLInputElement>", "Optional"],
-      disabled: ["boolean", "false"],
-      type: ["HTMLInputTypeAttribute", "text"],
-    },
-  },
   CurrencyField: {
     guidance:
       "Name the currency in the label. Keep the amount as a string while editing so a trailing decimal is preserved. The field accepts up to two fractional digits.",
@@ -80,27 +58,6 @@ const catalog: Catalog = {
     props: {
       value: ["[string, string] · YYYY-MM-DD", "Required"],
       onChange: ["(range: [string, string]) => void", "Required"],
-    },
-  },
-  Switch: {
-    guidance:
-      "Use a switch for a setting that takes effect immediately. Name the setting so its label still makes sense when it is off.",
-    usage: '<Switch label="Email receipt" checked={send} onChange={setSend} />',
-    props: {
-      label: ["string", "Required"],
-      checked: ["boolean", "Required"],
-      onChange: ["(checked: boolean) => void", "Required"],
-    },
-  },
-  Tabs: {
-    guidance:
-      "Use tabs for closely related views of the same data. Choose a value from the supplied options and use the arrow keys to move between them.",
-    usage:
-      '<Tabs options={["Day", "Week", "Month"]} value={period} onChange={setPeriod} />',
-    props: {
-      value: ["T extends string", "Required"],
-      options: ["readonly T[]", "Required"],
-      onChange: ["(value: T) => void", "Required"],
     },
   },
   Chart: {
@@ -141,32 +98,35 @@ export function Sample({
   reveal: () => void;
 }) {
   return (
-    <Stack gap={8}>
-      <h3>
-        <button
-          type="button"
-          className="inspect-title"
-          aria-expanded={expanded}
-          onClick={(e) => {
-            e.currentTarget.focus({ preventScroll: true });
-            reveal();
-          }}
-        >
-          {name}
-        </button>
-      </h3>
-      {children}
-    </Stack>
+    <section>
+      <div className="cap">
+        <h2>
+          <button
+            type="button"
+            className="inspect-title"
+            aria-expanded={expanded}
+            onClick={(e) => {
+              e.currentTarget.focus({ preventScroll: true });
+              reveal();
+            }}
+          >
+            {name}
+          </button>
+        </h2>
+      </div>
+      <Card gap={16}>{children}</Card>
+    </section>
   );
 }
-function Editor({
+type EditorName = ComponentName | "Field" | "Switch";
+export function Editor({
   name,
-  flush,
-  setFlush,
+  flush = false,
+  setFlush = () => {},
 }: {
-  name: ComponentName;
-  flush: boolean;
-  setFlush: (flush: boolean) => void;
+  name: EditorName;
+  flush?: boolean;
+  setFlush?: (flush: boolean) => void;
 }) {
   const [checked, toggle] = useState(false),
     [disabled, disable] = useState(false);
@@ -176,9 +136,8 @@ function Editor({
         Field: "Studio library",
         CurrencyField: "128.50",
         OTPField: "2048",
-        Tabs: "Week",
         Chart: "tasks",
-      } as Partial<Record<ComponentName, string>>
+      } as Partial<Record<EditorName, string>>
     )[name] ?? "",
   );
   const [label, write] = useState(
@@ -188,7 +147,7 @@ function Editor({
         Field: "Project",
         CurrencyField: "Amount (USD)",
         OTPField: "Verification code",
-      } as Partial<Record<ComponentName, string>>
+      } as Partial<Record<EditorName, string>>
     )[name] ?? "",
   );
   const [range, dates] = useState<[string, string]>([
@@ -252,22 +211,6 @@ function Editor({
         </>
       );
       break;
-    case "Tabs": {
-      const options = ["Day", "Week", "Month"];
-      preview = <Tabs options={options} value={value} onChange={set} />;
-      controls = (
-        <label>
-          Selected period{" "}
-          <Select
-            label="Selected period"
-            value={value}
-            options={options}
-            onChange={set}
-          />
-        </label>
-      );
-      break;
-    }
     case "DateRange":
       preview = <DateRange value={range} onChange={dates} />;
       controls = (

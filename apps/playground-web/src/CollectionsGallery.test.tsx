@@ -68,8 +68,9 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       "Filters",
       "Pagination",
     ]) {
-      const heading = screen.getByRole("heading", { name });
-      const trigger = within(heading).getByRole("button", { name });
+      const label = name === "Pagination" ? "Paginated table" : name;
+      const heading = screen.getByRole("heading", { name: label });
+      const trigger = within(heading).getByRole("button", { name: label });
       trigger.focus();
       await user.keyboard("{Enter}");
       const panel = within(

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   BarChart,
   TrendChart,
@@ -136,7 +136,7 @@ function Guide({ name }: { name: Title }) {
       ? teams
       : weekly;
   const code = [
-    'import { useState } from "react";',
+    'import { Fragment, useState } from "react";',
     "import { " + component + ' } from "@luma/web";',
     "",
     "const data = " + JSON.stringify(sample, null, 2) + ";",
@@ -198,37 +198,34 @@ export function ChartsGallery() {
     [collapsed, collapse] = useState(false);
   function chart(name: Title) {
     return (
-      <Card gap={20}>
-        <h3>
-          <button
-            className="inspect-title"
-            type="button"
-            aria-expanded={active === name && !collapsed}
-            onClick={(event) => {
-              event.currentTarget.focus({ preventScroll: true });
-              open(name);
-              bump((n) => n + 1);
-            }}
-          >
-            {name}
-          </button>
-        </h3>
-        <Example name={name} />
-      </Card>
+      <section id={name === "Completed tasks" ? "metrics" : undefined}>
+        <div className="cap">
+          <h2>
+            <button
+              className="inspect-title"
+              type="button"
+              aria-expanded={active === name && !collapsed}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                open(name);
+                bump((n) => n + 1);
+              }}
+            >
+              {name}
+            </button>
+          </h2>
+        </div>
+        <Card>
+          <Example name={name} />
+        </Card>
+      </section>
     );
   }
   return (
-    <section id="metrics">
-      <div className="cap">
-        <h2>Data visualization</h2>
-      </div>
-      <Stack>
-        <div className="grid">
-          {chart("Completed tasks")}
-          {chart("Work by team")}
-        </div>
-        {chart("Daily visits")}
-      </Stack>
+    <>
+      {chartTitles.map((name) => (
+        <Fragment key={name}>{chart(name)}</Fragment>
+      ))}
       <Canvas
         title={active + " details"}
         requestKey={request}
@@ -238,6 +235,6 @@ export function ChartsGallery() {
       >
         {active && <Guide key={active} name={active} />}
       </Canvas>
-    </section>
+    </>
   );
 }

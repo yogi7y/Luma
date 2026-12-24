@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   Button,
+  Card,
   Canvas,
   CommandMenu,
   Row,
@@ -748,94 +749,66 @@ export function FeedbackGallery() {
   }>({ name: "Status", request: 0, open: false });
   function sample(name: Example, children: ReactNode, label: string = name) {
     return (
-      <Stack key={name} gap={12} style={{ minWidth: 0 }}>
-        <h3>
-          <button
-            className="inspect-title"
-            style={{ minHeight: 36 }}
-            data-canvas-access=""
-            type="button"
-            onClick={() =>
-              set((p) => ({ name, request: p.request + 1, open: true }))
-            }
-          >
-            {label}
-          </button>
-        </h3>
-        {children}
-      </Stack>
+      <section key={name} id={name === "Icon" ? "symbols" : name.toLowerCase()}>
+        <div className="cap">
+          <h2>
+            <button
+              className="inspect-title"
+              style={{ minHeight: 36 }}
+              data-canvas-access=""
+              type="button"
+              onClick={() =>
+                set((p) => ({ name, request: p.request + 1, open: true }))
+              }
+            >
+              {label}
+            </button>
+          </h2>
+        </div>
+        <Card>{children}</Card>
+      </section>
     );
   }
   const name = panel.name;
   return (
     <>
-      <section id="feedback">
-        <div className="cap">
-          <h2>Feedback & overlays</h2>
-        </div>
-        <Stack className="frame" gap={32}>
-          {sample(
-            "Status",
-            <Row>
-              {tones.map((tone) => (
-                <Status key={tone} tone={tone}>
-                  {samples[tone][0]}
-                </Status>
-              ))}
-            </Row>,
-          )}
-          {sample(
-            "Callout",
-            <div
-              style={{
-                ...grid,
-                gridTemplateColumns:
-                  "repeat(auto-fit,minmax(min(320px,100%),1fr))",
-                gap: 16,
-              }}
-            >
-              {tones.map((tone) => (
-                <Callout key={tone} tone={tone} title={samples[tone][1]}>
-                  {samples[tone][2]}
-                </Callout>
-              ))}
-            </div>,
-          )}
-          <div
-            style={{
-              ...grid,
-              gridTemplateColumns:
-                "repeat(auto-fit,minmax(min(212px,100%),1fr))",
-            }}
-          >
-            {(["Toast", "Tooltip", "Confirmation", "CommandMenu"] as const).map(
-              (item) =>
-                sample(
-                  item,
-                  <Overlays only={item} />,
-                  item === "CommandMenu" ? "Command menu" : item,
-                ),
-            )}
-          </div>
-        </Stack>
-      </section>
-      <section id="symbols">
-        <div className="cap">
-          <h2>Icons</h2>
-        </div>
-        <Stack className="frame">
-          {sample("Icon", <Symbols />, "Icons · Lucide only")}
-        </Stack>
-      </section>
-      <section id="progress">
-        <div className="cap">
-          <h2>Progress & placeholders</h2>
-        </div>
-        <div className="frame" style={grid}>
-          {sample("Progress", <ImportExample />)}
-          {sample("Skeleton", <Skeleton lines={3} />)}
-        </div>
-      </section>
+      {sample(
+        "Status",
+        <Row>
+          {tones.map((tone) => (
+            <Status key={tone} tone={tone}>
+              {samples[tone][0]}
+            </Status>
+          ))}
+        </Row>,
+      )}
+      {sample(
+        "Callout",
+        <div
+          style={{
+            ...grid,
+            gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))",
+            gap: 16,
+          }}
+        >
+          {tones.map((tone) => (
+            <Callout key={tone} tone={tone} title={samples[tone][1]}>
+              {samples[tone][2]}
+            </Callout>
+          ))}
+        </div>,
+      )}
+      {(["Toast", "Tooltip", "Confirmation", "CommandMenu"] as const).map(
+        (item) =>
+          sample(
+            item,
+            <Overlays only={item} />,
+            item === "CommandMenu" ? "Command menu" : item,
+          ),
+      )}
+      {sample("Icon", <Symbols />, "Icons · Lucide only")}
+      {sample("Progress", <ImportExample />)}
+      {sample("Skeleton", <Skeleton lines={3} />)}
       <FeedbackInspector
         name={name}
         request={panel.request}

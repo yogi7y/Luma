@@ -325,9 +325,6 @@ header {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
-.sample-group .lu-switch {
-  align-self: flex-start;
-}
 .lu-content label:has(> select) {
   display: grid;
   gap: 8px;
