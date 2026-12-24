@@ -192,6 +192,7 @@ afterEach(() => {
   cleanup();
   writeLocal("theme", "Sage Light");
   writeLocal("kanban", null);
+  writeLocal("tasks", null);
   vi.useRealTimers();
 });
 function current() {
@@ -477,10 +478,34 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Open");
     expect(current().getByText("Workspace 2.0")).toBeTruthy();
   });
+  it("preserves task navigation when switching themes from " + theme, () => {
+    mount();
+    tap("My tasks");
+    tap("Upcoming");
+    tap("Change theme");
+    tap(theme === "Rose Dark" ? "Sage Light" : "Rose Dark");
+    expect(current().getByText("Gallery walk with Anika")).toBeTruthy();
+    tap("Add task");
+    fireEvent.change(current().getByLabelText("Task name"), {
+      target: { value: "Send invite" },
+    });
+    tap("Save");
+    expect(current().getByText("Send invite")).toBeTruthy();
+    tap("Complete Send invite");
+    tap("Undo");
+    expect(current().getByText("Send invite")).toBeTruthy();
+  });
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();
     tap("Project tracker");
     tap("Board");
+    tap("Change theme");
+    tap(theme === "Rose Dark" ? "Sage Light" : "Rose Dark");
+    expect(
+      current()
+        .getByRole("button", { name: "Board" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
     tap("List");
     tap("Create issue");
     fireEvent.change(current().getByLabelText("Issue title"), {

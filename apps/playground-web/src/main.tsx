@@ -123,6 +123,61 @@ export function Foundations({ theme }: { theme: Theme }) {
     </FoundationGuide>
   );
 }
+function ApplicationTheme({
+  theme,
+  choose,
+}: {
+  theme: Theme;
+  choose: (t: Theme) => void;
+}) {
+  const [open, show] = useState(false),
+    root = React.useRef<HTMLDivElement>(null);
+  function close() {
+    show(false);
+    root.current?.querySelector("button")?.focus({ preventScroll: true });
+  }
+  React.useLayoutEffect(() => {
+    if (open) root.current?.querySelector("input")?.click();
+  }, [open]);
+  return (
+    <div
+      ref={root}
+      className="application-theme"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          show(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }
+      }}
+    >
+      <Button
+        variant="secondary"
+        className="code-float code-fixed"
+        title="Change theme"
+        aria-label="Change theme"
+        aria-expanded={open}
+        onPress={() => show(!open)}
+      >
+        <Palette size={18} />
+      </Button>
+      {open && (
+        <ThemeSelect
+          theme={theme}
+          label="Theme"
+          onChange={(t) => {
+            choose(t);
+            close();
+          }}
+        />
+      )}
+    </div>
+  );
+}
 function ThemeSelect({
   label,
   theme,
@@ -465,6 +520,7 @@ export function App() {
           aria-label={application ? "Application preview" : "Pattern preview"}
           tabIndex={-1}
         >
+          {application && <ApplicationTheme theme={theme} choose={setTheme} />}
           <ViewCode
             key={location.hash}
             name={(application ?? isPatternPage())!.name}

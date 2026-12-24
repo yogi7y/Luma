@@ -1,3 +1,4 @@
+import { Tasks } from "./Tasks";
 import { Approval, approvalDescription } from "./Approval";
 import { activity } from "../../playground-native/gallery-data";
 import { useRef, useEffect, useState, useSyncExternalStore } from "react";
@@ -70,6 +71,13 @@ function subscribe(notify: () => void) {
 const hash = () => location.hash;
 import { Kanban } from "./Kanban";
 export const applications = [
+  {
+    slug: "my-tasks",
+    name: "My tasks",
+    icon: ListChecks,
+    Demo: Tasks,
+    description: "Plan today, schedule tasks and organize projects.",
+  },
   {
     slug: "project-tracker",
     Demo: Kanban,

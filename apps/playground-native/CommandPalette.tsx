@@ -1,3 +1,4 @@
+import { applications } from "./Applications";
 import React, { useEffect, useState } from "react";
 import {
   Clipboard,
@@ -25,12 +26,10 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 export const entries = [
-  [
-    "Project tracker",
-    "Application",
-    "applications/project-tracker",
-    PanelsTopLeft,
-  ],
+  ...applications.map(
+    ({ name, slug, icon }) =>
+      [name, "Application", "applications/" + slug, icon] as const,
+  ),
   ["Authentication", "Pattern", "patterns/authentication", LockKeyhole],
   ["Loading", "Pattern", "patterns/loading", Loader],
   ["Empty", "Pattern", "patterns/empty", FolderOpen],

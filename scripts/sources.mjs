@@ -80,6 +80,12 @@ for (const platform of ["web", "native"]) {
         ]
       : ["CommandPalette.tsx", "packages/core/src/commandScore.ts"],
   );
+  register(
+    "My tasks",
+    web
+      ? ["Tasks.tsx", "Tasks.css", "useWorkspace.ts"]
+      : ["Tasks.tsx", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

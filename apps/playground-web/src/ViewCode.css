@@ -44,3 +44,22 @@ section:has(> .code-float) > :is(.cap, h3) {
   white-space: normal;
   min-width: 0;
 }
+.luma .application-theme .code-fixed {
+  right: calc(env(safe-area-inset-right) + 68px);
+}
+.application-theme .theme-select {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  right: calc(env(safe-area-inset-right) + 16px);
+  z-index: 10;
+  background: var(--paper);
+  border-radius: 16px;
+}
+.application-theme .theme-select .lu-options {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.full-pattern:has(.lu-canvas:is([data-state="normal"], [data-state="full"]))
+  .code-fixed {
+  visibility: hidden;
+}

@@ -10,6 +10,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./main";
+import { applications } from "./Patterns";
 beforeEach(() => {
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
@@ -218,7 +219,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       within(screen.getByRole("list", { name: "Applications" })).getAllByRole(
         "link",
       ),
-    ).toHaveLength(1);
+    ).toHaveLength(applications.length);
   });
   it("only transitions after changing themes and keeps edited data and focus", async () => {
     vi.stubGlobal("matchMedia", () =>
@@ -354,6 +355,36 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(location.hash).toBe("#patterns"));
   });
+  it.each(["my-tasks", "project-tracker"])(
+    "switches theme inside %s without losing work",
+    async (slug) => {
+      const user = mount("applications/" + slug);
+      await user.keyboard(slug === "my-tasks" ? "m" : "{Control>}b{/Control}");
+      const content = document.querySelector(
+        slug === "my-tasks" ? ".tdBoard" : ".ptList.board",
+      );
+      expect(content).toBeTruthy();
+      const toggle = screen.getByRole("button", { name: "Change theme" });
+      await user.click(toggle);
+      expect(screen.getAllByRole("option")).toHaveLength(8);
+      const next = theme === "Rose Dark" ? "Sage Light" : "Rose Dark";
+      await user.click(screen.getByRole("option", { name: next }));
+      expect(localStorage.getItem("theme")).toBe(next);
+      expect(document.activeElement).toBe(toggle);
+      expect(content?.isConnected).toBe(true);
+      if (slug === "my-tasks") {
+        await user.keyboard("q");
+        await user.type(screen.getByLabelText("Task name"), "Send invite");
+        await user.keyboard("{Control>}{Enter}{/Control}");
+        await user.click(
+          await screen.findByRole("button", { name: /Complete Send invite/ }),
+        );
+        expect(screen.queryByText("Send invite")).toBeNull();
+        await user.click(screen.getByText("Undo"));
+        expect(screen.getByText("Send invite")).toBeTruthy();
+      }
+    },
+  );
   it("moves reference tickets by drag and inline editing without mutating legacy data", async () => {
     localStorage.setItem("luma.project-tracker.v1", "legacy");
     const user = mount("applications/project-tracker");

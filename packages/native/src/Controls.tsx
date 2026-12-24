@@ -381,6 +381,7 @@ export type DropdownProps<T extends string> = {
   placeholder?: string;
 };
 export function Dropdown<T extends string>({
+  trigger,
   label,
   options,
   value,
@@ -390,7 +391,7 @@ export function Dropdown<T extends string>({
   clearable = true,
   disabledOptions = [],
   placeholder = "Choose an option",
-}: DropdownProps<T>) {
+}: DropdownProps<T> & { trigger?: React.ReactNode }) {
   const c = useColors(),
     [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
@@ -402,50 +403,65 @@ export function Dropdown<T extends string>({
   }
   return (
     <Stack gap={8}>
-      <Text kind="label-md">{label}</Text>
-      <Stack
-        gap={0}
-        style={{
-          ...corners(),
-          borderColor: c.edge,
-          borderWidth: 1,
-          flexDirection: "row",
-          alignItems: "center",
-          opacity: disabled ? 0.5 : 1,
-        }}
-      >
+      {trigger ? (
         <Pressable
-          accessibilityRole="combobox"
+          accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityValue={{ text: value ?? placeholder }}
           accessibilityState={{ expanded: open, disabled }}
           disabled={disabled}
           onPress={() => setOpen(true)}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flex: 1,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-          }}
         >
-          <Text style={{ flex: 1, color: value ? c.ink : c.mute }}>
-            {value ?? placeholder}
-          </Text>
-          <ChevronDown color={c.brand} size={20} />
+          {trigger}
         </Pressable>
-        {clearable && value !== null && (
-          <Pressable
-            disabled={disabled}
-            accessibilityRole="button"
-            accessibilityLabel={"Clear " + label}
-            onPress={() => onChange(null)}
-            style={{ padding: 12 }}
+      ) : (
+        <>
+          <Text kind="label-md">{label}</Text>
+          <Stack
+            gap={0}
+            style={{
+              ...corners(),
+              borderColor: c.edge,
+              borderWidth: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              opacity: disabled ? 0.5 : 1,
+            }}
           >
-            <X size={20} color={c.mute} />
-          </Pressable>
-        )}
-      </Stack>
+            <Pressable
+              accessibilityRole="combobox"
+              accessibilityLabel={label}
+              accessibilityValue={{ text: value ?? placeholder }}
+              accessibilityState={{ expanded: open, disabled }}
+              disabled={disabled}
+              onPress={() => setOpen(true)}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                flex: 1,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+              }}
+            >
+              <Text style={{ flex: 1, color: value ? c.ink : c.mute }}>
+                {value ?? placeholder}
+              </Text>
+              <ChevronDown color={c.brand} size={20} />
+            </Pressable>
+            {clearable && value !== null && (
+              <Pressable
+                disabled={disabled}
+                accessibilityRole="button"
+                accessibilityLabel={"Clear " + label}
+                onPress={() => onChange(null)}
+                style={{ padding: 12 }}
+              >
+                <X size={20} color={c.mute} />
+              </Pressable>
+            )}
+          </Stack>
+        </>
+      )}
       <Dialog visible={open} title={label} onClose={close}>
         <Stack>
           {searchable && (

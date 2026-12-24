@@ -1,6 +1,6 @@
 import { CommandPalette, entries } from "./CommandPalette";
 import { ViewCode } from "./ViewCode";
-import { Kanban } from "./Kanban";
+import { applications } from "./Applications";
 import { readLocal, writeLocal } from "./storage";
 import { patterns, PatternScreen } from "./Patterns";
 import { more, MoreExamples } from "./MoreExamples";
@@ -112,7 +112,9 @@ const sections = {
   Foundations: foundations,
   Components: components,
   Patterns: patterns,
-  Applications: { "Project tracker": PanelsTopLeft },
+  Applications: Object.fromEntries(
+    applications.map(({ name, icon }) => [name, icon]),
+  ),
 };
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => {
@@ -148,6 +150,7 @@ function Gallery({
   const backAction = React.useRef<(() => void) | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const page = history.at(-1) ?? "";
+  const application = applications.find((a) => a.name === page);
   React.useEffect(() => {
     let alive = true;
     const route = (url: string | null | undefined) => {
@@ -272,8 +275,8 @@ function Gallery({
             >
               {page === "Command Palette" ? (
                 <CommandPalette open={open} backAction={backAction} />
-              ) : page === "Project tracker" ? (
-                <Kanban back={() => open("")} />
+              ) : application ? (
+                <application.Demo back={() => open("")} />
               ) : page in patterns ? (
                 <PatternScreen name={page} back={() => open("")} />
               ) : (
@@ -335,7 +338,12 @@ function Gallery({
                   </Canvas>
                 </>
               )}
-              <ViewCode key={page} name={page} />
+              <ViewCode
+                key={page}
+                name={page}
+                theme={application ? theme : undefined}
+                chooseTheme={choose}
+              />
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>
