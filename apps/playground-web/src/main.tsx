@@ -1,7 +1,7 @@
 import { Approval, approvalDescription } from "./Approval";
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
-import { ProjectTracker } from "./ProjectTracker";
-import { Patterns, patterns, GalleryIndex, trackerRoute } from "./Patterns";
+
+import { Patterns, patterns, GalleryIndex, applications } from "./Patterns";
 import {
   FoundationGuide,
   FoundationTitle,
@@ -290,13 +290,15 @@ const isPatternPage = () =>
   patternNames.some(
     (name) => location.hash === "#patterns/" + name.toLowerCase(),
   );
+const currentApplication = () =>
+  applications.find(({ slug }) => location.hash === "#applications/" + slug);
 const commandIcons = {
   Foundations: Layers,
   Icons: Layers,
   Components: Component,
   Patterns: LayoutTemplate,
   Applications: AppWindow,
-  "Project tracker": AppWindow,
+  ...Object.fromEntries(applications.map(({ name, icon }) => [name, icon])),
   ...Object.fromEntries(
     patternNames.map((name) => [name + " pattern", LayoutTemplate]),
   ),
@@ -312,8 +314,8 @@ function initialTheme(): Theme {
   }
 }
 export function App() {
-  const tracker = location.hash === trackerRoute;
-  const fullPage = tracker || isPatternPage();
+  const application = currentApplication();
+  const fullPage = application || isPatternPage();
   const destination = React.useRef<string | null>(null);
   const previousRoute = React.useRef(location.hash);
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -335,7 +337,7 @@ export function App() {
       previousRoute.current = location.hash;
       if (
         (location.hash === "#patterns" && from.startsWith("#patterns/")) ||
-        (location.hash === "#applications" && from === trackerRoute)
+        (location.hash === "#applications" && from.startsWith("#applications/"))
       ) {
         const link = Array.from(
           document.querySelectorAll<HTMLAnchorElement>("main a.pattern-link"),
@@ -395,12 +397,12 @@ export function App() {
     function key(e: KeyboardEvent) {
       if (
         e.key === "Escape" &&
-        (isPatternPage() || location.hash === trackerRoute) &&
+        (isPatternPage() || currentApplication()) &&
         !e.defaultPrevented &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
-        navigate(location.hash === trackerRoute ? 3 : 2);
+        navigate(currentApplication() ? 3 : 2);
         return;
       }
       if (!(e.metaKey || e.ctrlKey)) return;
@@ -455,10 +457,14 @@ export function App() {
       {fullPage && (
         <main
           className="full-pattern"
-          aria-label={tracker ? "Application preview" : "Pattern preview"}
+          aria-label={application ? "Application preview" : "Pattern preview"}
           tabIndex={-1}
         >
-          {tracker ? <ProjectTracker /> : <Patterns />}
+          {application ? (
+            <application.Demo key={application.slug} />
+          ) : (
+            <Patterns />
+          )}
         </main>
       )}
       {!fullPage && (
@@ -510,12 +516,12 @@ export function App() {
           icons={commandIcons}
           commands={Object.fromEntries([
             ...pages.map((p, i) => [p, () => navigate(i)]),
-            [
-              "Project tracker",
+            ...applications.map(({ name, slug }) => [
+              name,
               () => {
-                location.hash = trackerRoute;
+                location.hash = "#applications/" + slug;
               },
-            ],
+            ]),
             ...patternNames.map((name) => [
               name + " pattern",
               () => {

@@ -59,10 +59,11 @@ function subscribe(notify: () => void) {
   return () => window.removeEventListener("hashchange", notify);
 }
 const hash = () => location.hash;
-export const trackerRoute = "#applications/project-tracker";
+import { ProjectTracker } from "./ProjectTracker";
 export const applications = [
   {
     slug: "project-tracker",
+    Demo: ProjectTracker,
     name: "Project tracker",
     icon: PanelsTopLeft,
     description: "Plan projects, assign issues and track progress.",

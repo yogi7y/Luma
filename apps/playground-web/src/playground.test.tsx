@@ -348,6 +348,22 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       inline: "nearest",
     });
   });
+  it("moves board cards, swaps layouts and creates issues with shortcuts", async () => {
+    const user = mount("applications/project-tracker");
+    const first = document.querySelector(".issue-board .issue-row")!;
+    const target = document.querySelectorAll(".issue-group")[2];
+    const transfer = { getData: () => first.getAttribute("data-issue") };
+    fireEvent.drop(target, { dataTransfer: transfer });
+    expect(target.textContent).toContain(
+      first.querySelector(".issue-title")!.textContent,
+    );
+    await user.keyboard("{Control>}b{/Control}");
+    expect(document.querySelector(".issue-list")).toBeTruthy();
+    await user.keyboard("/");
+    expect(document.activeElement).toBe(screen.getByLabelText("Search issues"));
+    await user.keyboard("{Escape}cShip faster{Control>}{Enter}{/Control}");
+    await screen.findByText("Ship faster");
+  });
   it("creates, filters, edits and restores local issues with keyboard navigation", async () => {
     const user = mount("applications");
     const link = () => screen.getByRole("link", { name: /Project tracker/ });

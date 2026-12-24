@@ -10,6 +10,12 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Button, Field, Stack, Dialog, Dropdown, Row } from "@luma/web";
 import {
+  Columns3,
+  List,
+  PanelLeft,
+  Star,
+  Keyboard,
+  SlidersHorizontal,
   Layers,
   Plus,
   ListFilter,
@@ -49,6 +55,12 @@ export function ProjectTracker() {
   const [issues, update] = useState(() =>
     loadIssues(() => localStorage.getItem(key)),
   );
+  const [board, layout] = useState(true);
+  const [rail, toggle] = useState(true);
+  const [help, shortcuts] = useState(false);
+  const [display, settings] = useState(false);
+  const [favorites, star] = useState<string[]>([]);
+  const [compact, density] = useState(false);
   const [view, choose] = useState<string>("All issues");
   const [search, query] = useState("");
   const [filter, filtering] = useState(false);
@@ -81,11 +93,11 @@ export function ProjectTracker() {
     choose(name);
     reset();
   }
-  function create() {
+  function create(status: Issue["status"] = "Todo") {
     edit({
       id: 0,
       title: "",
-      status: "Todo",
+      status,
       project: projects.find((p) => p === view) ?? projects[0],
       priority: priority ?? "Medium",
       assignee: owner ?? people[0],
@@ -94,6 +106,17 @@ export function ProjectTracker() {
   function closeFilters() {
     filtering(false);
     filterButton.current?.querySelector("button")?.focus();
+  }
+  function persist(next: Issue[]) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      notify("");
+    } catch {
+      notify(
+        "Storage unavailable. Changes will last until you leave this page.",
+      );
+    }
+    update(next);
   }
   function save() {
     if (!draft?.title.trim()) return;
@@ -105,15 +128,7 @@ export function ProjectTracker() {
     const next = creating
       ? [saved, ...issues]
       : issues.map((item) => (item.id === saved.id ? saved : item));
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      notify("");
-    } catch {
-      notify(
-        "Storage unavailable. Changes will last until you leave this page.",
-      );
-    }
-    update(next);
+    persist(next);
     edit(null);
     reset();
     if (!matches(saved, view)) choose("All issues");
@@ -142,6 +157,19 @@ export function ProjectTracker() {
   );
   useEffect(() => {
     function keyboard(event: KeyboardEvent) {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "b" &&
+        !document.querySelector("dialog[open]") &&
+        !(event.target as HTMLElement).closest?.(
+          "input,textarea,[contenteditable]",
+        )
+      ) {
+        event.preventDefault();
+        layout((b) => !b);
+        fold([]);
+        return;
+      }
       if (
         event.metaKey ||
         event.ctrlKey ||
@@ -172,6 +200,16 @@ export function ProjectTracker() {
         return;
       }
       switch (event.key.toLowerCase()) {
+        case "?":
+          event.preventDefault();
+          shortcuts(true);
+          break;
+        case "/":
+          event.preventDefault();
+          list.current
+            ?.querySelector<HTMLInputElement>(".issue-search input")
+            ?.focus();
+          break;
         case "c":
           event.preventDefault();
           create();
@@ -210,45 +248,91 @@ export function ProjectTracker() {
         ?.focus();
   }, [filter]);
   return (
-    <div className="tracker">
-      <aside aria-label="Workspace">
-        <div className="tracker-brand">
-          <SquareStack size={22} /> Studio
-        </div>
-        <div className="tracker-views">
-          {views.map(([name, Icon], i) => (
-            <div key={name}>
-              {i === 3 && <div className="tracker-label">Projects</div>}
-              <Button
-                variant="quiet"
-                aria-pressed={view === name}
-                onFocus={({ currentTarget }) => {
-                  currentTarget.scrollIntoView?.({
-                    block: "nearest",
-                    inline: "nearest",
-                  });
-                }}
-                onPress={() => changeView(name)}
-              >
-                <Icon size={16} />
-                {name}
-                <span>
-                  {issues.filter((item) => matches(item, name)).length}
-                </span>
-              </Button>
+    <div className="tracker" data-rail={rail} data-compact={compact}>
+      {rail && (
+        <aside aria-label="Workspace">
+          <div className="tracker-brand">
+            <SquareStack size={22} /> Studio
+          </div>
+          <div className="tracker-views">
+            {views.map(([name, Icon], i) => (
+              <div key={name}>
+                {i === 3 && <div className="tracker-label">Projects</div>}
+                <Button
+                  variant="quiet"
+                  aria-pressed={view === name}
+                  onFocus={({ currentTarget }) => {
+                    currentTarget.scrollIntoView?.({
+                      block: "nearest",
+                      inline: "nearest",
+                    });
+                  }}
+                  onPress={() => changeView(name)}
+                >
+                  <Icon size={16} />
+                  {name}
+                  <span>
+                    {issues.filter((item) => matches(item, name)).length}
+                  </span>
+                </Button>
+              </div>
+            ))}
+          </div>
+          {favorites.length > 0 && (
+            <div>
+              <div className="tracker-label">Favorites</div>
+              {favorites.map((name) => (
+                <Button
+                  key={name}
+                  variant="quiet"
+                  onPress={() => changeView(name)}
+                >
+                  <Star size={16} />
+                  {name}
+                </Button>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="tracker-profile">
-          <span className="issue-face">AC</span>
-          {people[0]}
-        </div>
-      </aside>
+          )}
+          <Button variant="quiet" onPress={() => shortcuts(true)}>
+            <Keyboard size={16} />
+            Shortcuts <kbd>?</kbd>
+          </Button>
+          <div className="tracker-profile">
+            <span className="issue-face">AC</span>
+            {people[0]}
+          </div>
+        </aside>
+      )}
       <div className="tracker-content" ref={list}>
         <div className="tracker-title">
+          <Button
+            variant="quiet"
+            aria-label="Toggle sidebar"
+            aria-expanded={rail}
+            onPress={() => toggle(!rail)}
+          >
+            <PanelLeft size={16} />
+          </Button>
           <h1 tabIndex={-1}>{view}</h1>
           <span>{visible.length}</span>
-          <Button onPress={create}>
+          <Button
+            variant="quiet"
+            aria-label="Favorite view"
+            aria-pressed={favorites.includes(view)}
+            onPress={() =>
+              star(
+                favorites.includes(view)
+                  ? favorites.filter((v) => v !== view)
+                  : [...favorites, view],
+              )
+            }
+          >
+            <Star
+              size={16}
+              fill={favorites.includes(view) ? "currentColor" : "none"}
+            />
+          </Button>
+          <Button onPress={() => create()}>
             <Plus size={16} />
             New issue <kbd>C</kbd>
           </Button>
@@ -279,7 +363,57 @@ export function ProjectTracker() {
               <kbd>F</kbd>
             </Button>
           </div>
+          <div className="layout-switch">
+            {[List, Columns3].map((Icon, i) => (
+              <Button
+                key={i}
+                variant="quiet"
+                aria-label={i ? "Board layout" : "List layout"}
+                aria-pressed={board === !!i}
+                onPress={() => {
+                  layout(!!i);
+                  fold([]);
+                }}
+              >
+                <Icon size={16} />
+              </Button>
+            ))}
+          </div>
+          <Button
+            variant="quiet"
+            aria-label="Display"
+            onPress={() => settings(true)}
+          >
+            <SlidersHorizontal size={16} />
+          </Button>
         </div>
+        {display && (
+          <Dialog title="Display" onClose={() => settings(false)}>
+            <Button
+              variant="secondary"
+              aria-pressed={compact}
+              onPress={() => density(!compact)}
+            >
+              Compact spacing {compact ? "on" : "off"}
+            </Button>
+          </Dialog>
+        )}
+        {help && (
+          <Dialog title="Keyboard shortcuts" onClose={() => shortcuts(false)}>
+            <Stack>
+              {[
+                "New issue · C",
+                "Find issues · /",
+                "Filter · F",
+                "Switch layout · Ctrl or ⌘ B",
+                "Navigate · ↑ ↓",
+                "Edit issue · Enter",
+              ].map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </Stack>
+          </Dialog>
+        )}
         {filter && (
           <div className="issue-filters">
             <Dropdown
@@ -310,67 +444,107 @@ export function ProjectTracker() {
             </Button>
           </Stack>
         )}
-        {stages.map((status) => {
-          const group = visible.filter((item) => item.status === status);
-          if (!group.length) return null;
-          const Icon = icons[status];
-          const closed = folded.includes(status);
-          return (
-            <div key={status} className="issue-group">
-              <button
-                className="issue-stage"
-                aria-expanded={!closed}
-                onClick={() =>
-                  fold(
-                    closed
-                      ? folded.filter((s) => s !== status)
-                      : [...folded, status],
-                  )
-                }
-              >
-                <ChevronDown size={16} />
-                <Icon size={16} />
-                {status}
-                <span>{group.length}</span>
-              </button>
-              {!closed &&
-                group.map((item) => {
-                  const Priority = icons[item.priority];
-                  return (
+        <div className={board ? "issue-board" : "issue-list"}>
+          {(board ? [stages[2], stages[1], stages[0], stages[3]] : stages).map(
+            (status) => {
+              const group = visible.filter((item) => item.status === status);
+              if (!group.length && (!board || !visible.length)) return null;
+              const Icon = icons[status];
+              const closed = folded.includes(status);
+              return (
+                <div
+                  key={status}
+                  className="issue-group"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const id = Number(
+                      e.dataTransfer.getData("application/x-luma-issue"),
+                    );
+                    if (issues.some((item) => item.id === id)) {
+                      persist(
+                        issues.map((item) =>
+                          item.id === id ? { ...item, status } : item,
+                        ),
+                      );
+                      fold(folded.filter((s) => s !== status));
+                    }
+                  }}
+                >
+                  <div className="lane-head">
                     <button
-                      key={item.id}
-                      data-issue={item.id}
-                      className="issue-row"
-                      onClick={() => edit(item)}
+                      className="issue-stage"
+                      aria-expanded={!closed}
+                      onClick={() =>
+                        fold(
+                          closed
+                            ? folded.filter((s) => s !== status)
+                            : [...folded, status],
+                        )
+                      }
                     >
-                      <Priority
-                        size={18}
-                        aria-label={item.priority + " priority"}
-                      />
-                      <span className="issue-id">LUM-{item.id}</span>
-                      <Icon size={16} aria-label={status} />
-                      <span className="issue-title">{item.title}</span>
-                      <span className="issue-project">{item.project}</span>
-                      <span
-                        className="issue-face"
-                        aria-label={item.assignee}
-                        title={item.assignee}
-                      >
-                        {item.assignee === "Unassigned" ? (
-                          <UserRound size={14} />
-                        ) : (
-                          item.assignee
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                        )}
-                      </span>
+                      <ChevronDown size={16} />
+                      <Icon size={16} />
+                      {status}
+                      <span>{group.length}</span>
                     </button>
-                  );
-                })}
-            </div>
-          );
-        })}
+                    {board && (
+                      <Button
+                        variant="quiet"
+                        aria-label={"Add issue to " + status}
+                        onPress={() => create(status)}
+                      >
+                        <Plus size={15} />
+                      </Button>
+                    )}
+                  </div>
+                  {!closed &&
+                    group.map((item) => {
+                      const Priority = icons[item.priority];
+                      return (
+                        <button
+                          key={item.id}
+                          draggable={board}
+                          onDragStart={(e) =>
+                            e.dataTransfer.setData(
+                              "application/x-luma-issue",
+                              String(item.id),
+                            )
+                          }
+                          data-issue={item.id}
+                          className="issue-row"
+                          onClick={() => edit(item)}
+                        >
+                          <Priority
+                            size={18}
+                            aria-label={item.priority + " priority"}
+                          />
+                          <span className="issue-id">LUM-{item.id}</span>
+                          <Icon size={16} aria-label={status} />
+                          <span className="issue-title">{item.title}</span>
+                          <span className="issue-project">{item.project}</span>
+                          <span
+                            className="issue-face"
+                            aria-label={item.assignee}
+                            title={item.assignee}
+                          >
+                            {item.assignee === "Unassigned" ? (
+                              <UserRound size={14} />
+                            ) : (
+                              item.assignee
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                </div>
+              );
+            },
+          )}
+        </div>
       </div>
       {draft && (
         <Dialog
@@ -384,6 +558,11 @@ export function ProjectTracker() {
               save();
             }}
             onKeyDown={(event) => {
+              if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                event.preventDefault();
+                save();
+                return;
+              }
               if (event.key === "Escape" && !event.defaultPrevented) {
                 event.preventDefault();
                 edit(null);
