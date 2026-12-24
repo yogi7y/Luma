@@ -1,0 +1,126 @@
+.lu-choice,
+.lu-crumbs,
+.lu-crumbs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.lu-choice {
+  min-height: 32px;
+  cursor: pointer;
+  font: var(--body-md);
+}
+.lu-choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: inherit;
+  flex: none;
+  accent-color: var(--brand);
+}
+.lu-choice:has(:disabled) {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.lu-slider {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.lu-btn.lu-chip {
+  border-radius: 999px;
+  corner-shape: round;
+}
+.lu-btn.lu-chip[aria-pressed="true"] {
+  background: var(--background-selected);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.lu-segments .lu-tabs {
+  max-width: 100%;
+}
+.lu-crumbs {
+  flex-wrap: wrap;
+  color: var(--mute);
+  font: var(--body-sm);
+}
+.lu-crumbs a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.lu-crumbs a:hover {
+  text-decoration: underline;
+}
+.lu-search {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.lu-search > * {
+  grid-area: 1/1;
+}
+.lu-search svg {
+  margin-inline-start: 14px;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--mute);
+}
+.lu-search .lu-field {
+  padding-inline-start: 42px;
+  width: 100%;
+}
+textarea.lu-field {
+  resize: vertical;
+}
+.lu-field[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.lu-calendar {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.lu-calendar strong {
+  font: var(--heading-sm);
+}
+.lu-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.lu-days small,
+.lu-calendar small {
+  font: var(--caption);
+  color: var(--mute);
+}
+.lu-days .lu-btn[data-size="small"] {
+  padding: 0;
+  min-width: 0;
+  min-height: 38px;
+  font: var(--body-md);
+  border-radius: 14px;
+}
+.lu-days .lu-btn[aria-current="date"] {
+  border-color: var(--brand);
+}
+.lu-days .lu-btn[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on);
+}
+.luma .lu-days .lu-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lu-choice input,
+  .lu-chip {
+    transition: scale 240ms var(--spring-toggle);
+  }
+  .lu-choice input:active:not(:disabled),
+  .lu-chip:active:not(:disabled) {
+    scale: 0.92;
+  }
+}
