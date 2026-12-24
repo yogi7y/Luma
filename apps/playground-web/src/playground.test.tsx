@@ -377,6 +377,20 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     "switches theme inside %s without losing work",
     async (slug) => {
       const user = mount("applications/" + slug);
+      if (slug === "my-tasks") {
+        expect(
+          screen
+            .getByText("Pick up the film scans")
+            .closest(".tdLine")
+            ?.querySelector(".projectMark .lucide-inbox"),
+        ).toBeTruthy();
+        expect(
+          screen
+            .getByText("Send the revised estimate to Leena")
+            .closest(".tdLine")
+            ?.querySelector<SVGElement>(".projectMark svg")?.style.color,
+        ).toBe("var(--danger)");
+      }
       await user.keyboard(slug === "my-tasks" ? "m" : "{Control>}b{/Control}");
       const content = document.querySelector(
         slug === "my-tasks" ? ".tdBoard" : ".ptList.board",
@@ -392,11 +406,23 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       expect(content?.isConnected).toBe(true);
       if (slug === "my-tasks") {
         await user.keyboard("q");
+        expect(screen.getByText("Quick add")).toBeTruthy();
+        expect(
+          screen.getByLabelText("Task name").getAttribute("maxlength"),
+        ).toBe("150");
+        expect(
+          screen.getByLabelText("Description").getAttribute("maxlength"),
+        ).toBe("500");
         await user.type(screen.getByLabelText("Task name"), "Send invite");
         await user.keyboard("{Control>}{Enter}{/Control}");
         await user.click(
           await screen.findByRole("button", { name: /Complete Send invite/ }),
         );
+        expect(screen.queryByText("Send invite")).toBeNull();
+        await user.click(screen.getByText("Undo"));
+        expect(screen.getByText("Send invite")).toBeTruthy();
+        await user.click(screen.getByLabelText("Edit Send invite"));
+        await user.click(screen.getByRole("button", { name: "Delete" }));
         expect(screen.queryByText("Send invite")).toBeNull();
         await user.click(screen.getByText("Undo"));
         expect(screen.getByText("Send invite")).toBeTruthy();

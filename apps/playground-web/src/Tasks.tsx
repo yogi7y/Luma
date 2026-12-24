@@ -32,6 +32,16 @@ import {
 } from "lucide-react";
 import { day, useWorkspace, useKeys } from "./useWorkspace";
 import "./Tasks.css";
+function ProjectIcon({ index }: { index: number }) {
+  const Icon = index === 0 ? Inbox : Hash;
+  const colors = ["mute", "info", "success", "warn", "brand", "danger"];
+  return (
+    <Icon
+      size={index === 0 ? 20 : 17}
+      style={{ color: "var(--" + colors[index % colors.length] + ")" }}
+    />
+  );
+}
 const seed: [string, number | null, number, number, string?, string?][] = [
   [
     "Send the revised estimate to Leena",
@@ -255,7 +265,11 @@ export function Tasks() {
         aria-current={view === name ? "page" : undefined}
         onPress={() => go(name)}
       >
-        <Icon size={18} />
+        {Icon === Hash ? (
+          <ProjectIcon index={projects.indexOf(name)} />
+        ) : (
+          <Icon size={18} />
+        )}
         {name}
         <span>
           {(!["Search", "Upcoming", "Completed", "Filters & labels"].includes(
@@ -339,7 +353,7 @@ export function Tasks() {
         </div>
         <Button className="projectMark" onPress={() => go(projects[t.project])}>
           {projects[t.project]}
-          <Hash size={13} />
+          <ProjectIcon index={t.project} />
         </Button>
       </div>
     );
@@ -648,7 +662,7 @@ export function Tasks() {
       )}
       {draft && (
         <Dialog
-          title={draft.id ? "Edit task" : "New task"}
+          title={draft.id ? "Edit task" : "Quick add"}
           onClose={() => edit(undefined)}
         >
           <form
@@ -678,12 +692,13 @@ export function Tasks() {
               <Field
                 label="Task name"
                 required
-                maxLength={160}
+                maxLength={150}
                 value={draft.name}
                 onChange={(e) => edit({ ...draft, name: e.target.value })}
               />
               <TextArea
                 label="Description"
+                maxLength={500}
                 value={draft.note}
                 onChange={(note) => edit({ ...draft, note })}
               />
@@ -721,6 +736,17 @@ export function Tasks() {
                 />
               ))}
               <Row>
+                {!!draft.id && (
+                  <Button
+                    variant="destructive"
+                    type="button"
+                    onPress={() =>
+                      change(tasks.filter((t) => t.id !== draft.id))
+                    }
+                  >
+                    Delete
+                  </Button>
+                )}
                 <Button variant="quiet" onPress={() => edit(undefined)}>
                   Cancel
                 </Button>

@@ -392,6 +392,7 @@
 }
 #td .tdLine .circle {
   min-height: 20px;
+  corner-shape: round;
 }
 #td .taskOpen {
   text-align: left;
