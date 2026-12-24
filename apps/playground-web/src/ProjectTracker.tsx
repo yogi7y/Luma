@@ -122,6 +122,12 @@ export function ProjectTracker() {
   const [notice, notify] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const filterButton = useRef<HTMLDivElement>(null);
+  const focusResults = useRef(false);
+  useEffect(() => {
+    if (!focusResults.current) return;
+    focusResults.current = false;
+    (rows()[0] ?? filterButton.current?.querySelector("button"))?.focus();
+  }, [search]);
   const creating = draft?.id === 0;
   const rows = () =>
     Array.from(
@@ -218,9 +224,13 @@ export function ProjectTracker() {
       if (target.closest?.("input,textarea,select,[contenteditable=true]")) {
         if (event.key === "Escape") {
           event.preventDefault();
-          query("");
-          rows()[0]?.focus();
-          if (!rows().length) target.blur();
+          if (search) {
+            focusResults.current = true;
+            query("");
+          } else
+            (
+              rows()[0] ?? filterButton.current?.querySelector("button")
+            )?.focus();
         }
         return;
       }

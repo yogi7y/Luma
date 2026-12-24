@@ -319,6 +319,10 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByRole("option", { name: "High" }));
     expect(screen.queryByText("Check footer focus")).toBeNull();
     await user.click(screen.getByText("Clear all"));
+    await user.type(screen.getByLabelText("Search issues"), "zzz999");
+    expect(document.querySelectorAll(".issue-row")).toHaveLength(0);
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(document.querySelector(".issue-row"));
     await user.type(screen.getByLabelText("Search issues"), "footer focus");
     expect(document.querySelectorAll(".issue-row")).toHaveLength(1);
     await user.keyboard("{Escape}");
