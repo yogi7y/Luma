@@ -1,3 +1,5 @@
+import { Finance } from "./Finance";
+import { Wallet as AppWallet } from "lucide-react";
 import { Analytics } from "./Analytics";
 import { ChartLine as AppChartLine } from "lucide-react";
 import { Pipeline } from "./Pipeline";
@@ -104,6 +106,13 @@ export const applications = [
     name: "Project tracker",
     icon: PanelsTopLeft,
     description: "Plan projects, assign issues and track progress.",
+  },
+  {
+    name: "Finance tracker",
+    slug: "finance-tracker",
+    icon: AppWallet,
+    Demo: Finance,
+    description: "Track balances, transfers and requests.",
   },
   {
     name: "Studio calendar",

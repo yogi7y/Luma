@@ -1,3 +1,5 @@
+import { Finance } from "./Finance";
+import { Wallet as AppWallet } from "lucide-react-native";
 import { Analytics } from "./Analytics";
 import { ChartLine as AppChartLine } from "lucide-react-native";
 import { Pipeline } from "./Pipeline";
@@ -26,6 +28,12 @@ export const applications = [
     slug: "project-tracker",
     icon: PanelsTopLeft,
     Demo: Kanban,
+  },
+  {
+    name: "Finance tracker",
+    slug: "finance-tracker",
+    icon: AppWallet,
+    Demo: Finance,
   },
   {
     name: "Studio calendar",

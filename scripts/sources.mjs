@@ -109,6 +109,17 @@ for (const platform of ["web", "native"]) {
       ? ["Analytics.tsx", "Analytics.css", "traffic.ts", "useWorkspace.ts"]
       : ["Analytics.tsx", "Workspace.tsx"],
   );
+  register(
+    "Finance tracker",
+    web
+      ? [
+          "Finance.tsx",
+          "Finance.css",
+          "apps/playground-native/ledger.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Finance.tsx", "ledger.ts", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

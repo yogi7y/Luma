@@ -539,6 +539,27 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Undo"));
     expect(screen.getAllByText("Studio visit").length).toBeGreaterThan(0);
   });
+  it("settles a finance request and saves a transaction memo", async () => {
+    const user = mount("applications/finance-tracker");
+    const before = document.querySelector("#bank .total")!.textContent;
+    await user.click(screen.getByText("Request"));
+    await user.type(screen.getByLabelText("Payer"), "New payer");
+    await user.type(screen.getByLabelText("Amount (USD)"), "50.15");
+    await user.click(screen.getByText("Record request"));
+    await user.click(screen.getByText("Mark received"));
+    await user.click(screen.getByText("Home"));
+    expect(document.querySelector("#bank .total")!.textContent).not.toBe(
+      before,
+    );
+    await user.click(screen.getByText("New payer"));
+    await user.type(screen.getByLabelText("Memo"), "New invoice");
+    await user.click(screen.getByText("Save memo"));
+    await user.type(
+      screen.getByLabelText("Search transactions"),
+      "New invoice",
+    );
+    expect(document.querySelectorAll("#bank button.entry")).toHaveLength(1);
+  });
   it("filters store analytics and restores a saved audience", async () => {
     const user = mount("applications/store-analytics");
     expect(document.querySelectorAll("#stats .metric")).toHaveLength(6);

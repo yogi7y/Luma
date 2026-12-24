@@ -1,0 +1,458 @@
+#bank {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: clamp(185px, 16.5vw, 258px) 1fr;
+  background: var(--paper);
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+#bank aside,
+#bank .financeMain {
+  min-width: 0;
+  overflow: auto;
+}
+#bank aside {
+  display: flex;
+  flex-direction: column;
+  background: var(--desk);
+  border-right: 1px solid var(--edge);
+  padding: 22px 13px;
+  gap: 3px;
+}
+#bank button:not(.btn) {
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  justify-content: flex-start;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+}
+#bank button:not(.btn):hover {
+  background: var(--soft);
+}
+#bank aside button:not(.btn):hover,
+#bank aside button.active {
+  background: var(--paper);
+  box-shadow: 0 1px 3px #13172b12;
+  color: var(--brand);
+}
+#bank aside > small {
+  margin: 24px 11px 6px;
+  font-weight: 600;
+}
+#bank small {
+  color: var(--mute);
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+  display: block;
+}
+#bank .person .avatar {
+  background: var(--background-selected);
+  color: var(--brand);
+}
+#bank .person small {
+  margin: 2px 0 0;
+  font-weight: 400;
+}
+#bank .person {
+  margin-top: auto;
+  border-top: 1px solid var(--edge);
+  padding: 16px 9px 0;
+}
+#bank .logo {
+  font: var(--body-lg);
+  letter-spacing: var(--track-body-lg);
+  margin: 0 8px 25px;
+}
+#bank .org {
+  padding: 0 9px 18px;
+  font-weight: 600;
+}
+#bank .financeMain {
+  padding: 0 clamp(22px, 3.2vw, 56px) 32px;
+}
+#bank header {
+  height: 75px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#bank .find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  color: var(--mute);
+}
+#bank .find input {
+  border: none;
+  background: none;
+  width: 100%;
+  padding-left: 0;
+  box-shadow: none;
+}
+#bank h1,
+#bank h2 {
+  margin: 0;
+  font-weight: 600;
+}
+#bank h1 {
+  font: var(--heading-xl);
+  letter-spacing: var(--track-heading-xl);
+  margin: 14px 0 18px;
+}
+#bank h2 {
+  font: var(--heading-sm);
+  letter-spacing: var(--track-heading-sm);
+}
+#bank .quick {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+#bank .quick button:not(.btn) {
+  border: 1px solid var(--edge);
+  padding: 9px 15px;
+  border-radius: 30px;
+  font-weight: 500;
+}
+#bank .quick svg,
+#bank button.more:not(.btn),
+#bank .logo svg {
+  color: var(--brand);
+}
+#bank .overview {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+#bank section {
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  padding: clamp(15px, 1.55vw, 26px);
+  min-width: 0;
+}
+#bank .total {
+  font: var(--metric-md);
+  letter-spacing: var(--track-metric-md);
+}
+#bank .flows {
+  display: flex;
+  gap: 26px;
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+  margin: 12px 0;
+}
+#bank .flows small {
+  margin-bottom: 3px;
+}
+#bank .accountbox {
+  display: flex;
+  flex-direction: column;
+}
+#bank .accountbox h2 {
+  margin-bottom: 10px;
+}
+#bank .accountbox button:not(.btn) {
+  flex: 1;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 10px 0;
+  font: var(--label-md);
+  letter-spacing: var(--track-label-md);
+}
+#bank .accountbox button:last-child {
+  border: none;
+}
+#bank .end {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#bank .coin {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--desk);
+  color: var(--mute);
+  font-weight: 600;
+}
+#bank .accountbox .coin {
+  background: var(--background-selected);
+  color: var(--brand);
+}
+#bank .log {
+  margin-top: 12px;
+}
+#bank .entry,
+#bank button.entry {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 10% 31% 17% 22% 20%;
+  gap: 0;
+  align-items: center;
+  border-radius: 0;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--edge);
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+}
+#bank .entry > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bank .entry strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+#bank .credit {
+  color: var(--success);
+}
+#bank .labels {
+  color: var(--mute);
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+}
+#bank .filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#bank .cardgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(278px, 1fr));
+  gap: 20px;
+}
+#bank .plastic {
+  padding: 22px;
+  border-radius: 15px;
+  background: linear-gradient(
+    135deg,
+    var(--brand),
+    color-mix(in srgb, var(--brand) 68%, var(--ink))
+  );
+  color: var(--on);
+  aspect-ratio: 1.8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+#bank section.between > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bank section.between .btn {
+  flex: none;
+}
+#bank select {
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+  border-color: var(--line);
+  max-width: 215px;
+}
+#bank .empty {
+  color: var(--mute);
+  padding: 45px;
+  text-align: center;
+}
+@media (max-width: 1150px) {
+  #bank .accountbox .coin {
+    display: none;
+  }
+  #bank .overview {
+    gap: 12px;
+    grid-template-columns: 1.55fr 1fr;
+  }
+  #bank aside {
+    padding-inline: 8px;
+  }
+  #bank .logo {
+    font: var(--body-md);
+    letter-spacing: var(--track-body-md);
+  }
+  #bank aside button:not(.btn) {
+    padding-block: 7px;
+  }
+  #bank .row {
+    gap: 6px;
+  }
+}
+@media (max-height: 780px) {
+  #bank header {
+    height: 54px;
+  }
+  #bank h1 {
+    margin: 5px 0 11px;
+  }
+  #bank .quick,
+  #bank .overview {
+    margin-bottom: 14px;
+  }
+  #bank .flows {
+    margin: 6px 0;
+  }
+  #bank .chart {
+    height: 105px;
+  }
+  #bank section {
+    padding-block: 13px;
+  }
+  #bank aside small {
+    margin-top: 12px;
+  }
+}
+#bank .row,
+#bank .between {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#bank .between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#bank aside button {
+  padding: 10px 12px;
+  gap: 12px;
+  min-height: 40px;
+}
+#bank .coin {
+  corner-shape: round;
+}
+#bank button.entry,
+#bank .accountbox button:not(.btn) {
+  border-radius: 8px;
+}
+#bank .quick {
+  flex-wrap: wrap;
+}
+#bank .quick button:not(.btn) {
+  corner-shape: round;
+}
+#bank .financeMain {
+  padding-bottom: 94px;
+}
+#bank .lu-plot {
+  height: clamp(136px, 17vh, 196px);
+}
+#bank .entry strong {
+  text-align: right;
+}
+#bank .entry .row strong {
+  text-align: left;
+}
+#bank .filters {
+  margin-bottom: 12px;
+}
+#bank .plastic {
+  display: grid;
+  gap: 36px;
+  background: linear-gradient(
+    140deg,
+    var(--brand),
+    color-mix(in srgb, var(--brand) 70%, var(--ink))
+  );
+  color: var(--on);
+}
+#bank .cardgrid section:nth-child(2) .plastic {
+  background: var(--ink);
+  color: var(--paper);
+}
+#bank .cardgrid section:nth-child(3) .plastic {
+  background: var(--background-selected);
+  color: var(--ink);
+}
+#bank .menu {
+  display: none;
+}
+@media (max-width: 950px) {
+  #bank .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #bank .accountbox .coin {
+    display: grid;
+  }
+  #bank .entry,
+  #bank button.entry {
+    grid-template-columns: 15% 47% 38%;
+  }
+  #bank .entry > span:nth-child(3),
+  #bank .entry > span:nth-child(4) {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  #bank {
+    display: block;
+  }
+  #bank .financeMain {
+    height: 100%;
+    padding-inline: 16px;
+  }
+  #bank aside {
+    display: none;
+  }
+  #bank .menu {
+    display: inline-flex;
+  }
+  #bank header {
+    gap: 6px;
+  }
+  #bank .quick {
+    gap: 6px;
+  }
+  #bank .quick button:not(.btn) {
+    padding: 8px;
+  }
+  #bank .entry .coin {
+    display: none;
+  }
+  #bank .entry,
+  #bank button.entry {
+    grid-template-columns: 18% 46% 36%;
+  }
+  #bank .entry > span {
+    font: var(--caption);
+  }
+  #bank .cardgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #bank .flows {
+    flex-wrap: wrap;
+  }
+}
+
+#bank section {
+  margin: 0;
+}
+#bank .financeMain {
+  height: 100dvh;
+}
+#bank .menu.btn {
+  padding: 6px;
+}
+#bank .quick button {
+  display: flex;
+}
+#bank .entry .row {
+  display: flex;
+  min-width: 0;
+}
+#bank .log button.entry {
+  border-radius: 8px;
+}

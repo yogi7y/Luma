@@ -556,6 +556,23 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       tap("Reset");
     },
   );
+  it(
+    "masks finance balances, changes history and locks cards in " + theme,
+    () => {
+      mount();
+      tap("Finance tracker");
+      tap("Hide amounts");
+      expect(screen.queryByText(/\$/)).toBeNull();
+      tap("Show amounts");
+      tap("History range");
+      tap("Last 7 days");
+      tap("Cards");
+      fireEvent.click(current().getAllByText("Lock card")[0]);
+      expect(current().getByText("Locked")).toBeTruthy();
+      tap("Unlock card");
+      expect(current().queryByText("Locked")).toBeNull();
+    },
+  );
   it("inspects store analytics in " + theme, () => {
     mount();
     tap("Store analytics");
