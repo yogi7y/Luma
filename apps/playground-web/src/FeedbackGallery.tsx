@@ -6,7 +6,7 @@ import {
   Row,
   Stack,
   Status,
-  Tabs,
+  Field,
   Text,
   Select,
   Callout,
@@ -21,6 +21,9 @@ import {
 } from "@luma/web";
 
 import {
+  FolderOpen,
+  CloudOff,
+  FileText,
   House,
   Hotel,
   Globe,
@@ -141,60 +144,151 @@ const samples = {
   ],
   error: ["Blocked", "Upload failed", "Choose a file smaller than 10 MB."],
 };
-const states = ["Loading", "Empty", "Error", "Ready"] as const;
-function Documents() {
-  const [state, set] = useState<(typeof states)[number]>("Ready");
-  useEffect(() => {
-    if (state !== "Loading") return;
-    const timer = setTimeout(() => set("Ready"), 1600);
-    return () => clearTimeout(timer);
-  }, [state]);
-  const load = () => set("Loading");
+
+function LoadingExample() {
   return (
-    <Stack>
-      <Row style={{ justifyContent: "space-between" }}>
-        <h3>Shared documents</h3>
-        <Tabs options={states} value={state} onChange={set} />
-      </Row>
-      <div
-        style={{
-          display: "grid",
-          placeItems: "center",
-          minHeight: 160,
-          textAlign: "center",
-        }}
-      >
-        {state === "Loading" ? (
-          <ContentState state="loading" title="Loading documents…" />
-        ) : state === "Error" ? (
-          <ContentState
-            state="error"
-            title="Couldn’t load documents"
-            description="Your local edits are safe."
-            onRetry={load}
+    <Stack gap={16} role="status" aria-label="Loading files">
+      <Text kind="label-md">Loading files…</Text>
+      {[86, 66, 76].map((width) => (
+        <Row key={width} style={{ flexWrap: "nowrap" }} aria-hidden="true">
+          <div
+            className="lu-skeleton"
+            style={{ height: 40, width: 40, flexShrink: 0 }}
           />
-        ) : state === "Empty" ? (
-          <ContentState
-            state="empty"
-            title="No shared documents"
-            description="Share a document to give your team access."
-            action={
-              <Button size="small" onPress={load}>
-                Share sample
-              </Button>
-            }
-          />
-        ) : (
-          <Stack role="status" gap={4}>
-            <h3>Research notes</h3>
-            <Text kind="caption">Shared with the project team</Text>
+          <Stack gap={8} style={{ flex: 1 }}>
+            <div style={{ width: width + "%" }}>
+              <Skeleton lines={1} />
+            </div>
+            <div style={{ width: width - 28 + "%" }}>
+              <Skeleton lines={1} />
+            </div>
           </Stack>
-        )}
-      </div>
+        </Row>
+      ))}
     </Stack>
   );
 }
 
+function EmptyExample() {
+  const [mode, set] = useState<"empty" | "editing" | "saved">("empty");
+  const [name, edit] = useState("");
+  if (mode === "editing")
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) set("saved");
+        }}
+      >
+        <Stack>
+          <Field
+            label="List name"
+            autoFocus
+            maxLength={60}
+            value={name}
+            onChange={(e) => edit(e.target.value)}
+          />
+          <Row>
+            <Button size="small" type="submit" disabled={!name.trim()}>
+              Save list
+            </Button>
+            <Button size="small" variant="quiet" onPress={() => set("empty")}>
+              Cancel
+            </Button>
+          </Row>
+        </Stack>
+      </form>
+    );
+  if (mode === "saved")
+    return (
+      <Stack style={{ alignItems: "center", overflowWrap: "anywhere" }}>
+        <Status tone="success">List created</Status>
+        <Text kind="heading-sm">{name.trim()}</Text>
+        <Button
+          size="small"
+          variant="secondary"
+          onPress={() => {
+            edit("");
+            set("empty");
+          }}
+        >
+          Start over
+        </Button>
+      </Stack>
+    );
+  return (
+    <Stack gap={12} style={{ alignItems: "center" }}>
+      <Icon icon={FolderOpen} size={32} />
+      <ContentState
+        state="empty"
+        title="No lists yet"
+        description="Create a list to keep related tasks together."
+        action={
+          <Button size="small" onPress={() => set("editing")}>
+            <Plus size={16} />
+            Create list
+          </Button>
+        }
+      />
+    </Stack>
+  );
+}
+
+function ErrorExample() {
+  const [phase, set] = useState<"error" | "loading" | "ready">("error");
+  useEffect(() => {
+    if (phase !== "loading") return;
+    const timer = setTimeout(() => set("ready"), 1200);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  if (phase === "loading")
+    return <ContentState state="loading" title="Refreshing activity…" />;
+  if (phase === "ready")
+    return (
+      <Stack style={{ alignItems: "center" }}>
+        <Status tone="success">Activity updated</Status>
+        <Row>
+          <Icon icon={FileText} />
+          Research notes edited
+        </Row>
+        <Button size="small" variant="secondary" onPress={() => set("error")}>
+          Simulate error
+        </Button>
+      </Stack>
+    );
+  return (
+    <Stack style={{ alignItems: "center" }} gap={12}>
+      <span style={{ color: "var(--error)" }}>
+        <Icon icon={CloudOff} size={32} />
+      </span>
+      <ContentState
+        state="error"
+        title="Activity unavailable"
+        description="Check your connection and try again. Your edits are saved locally."
+        onRetry={() => set("loading")}
+      />
+    </Stack>
+  );
+}
+
+function ImportExample() {
+  const [count, set] = useState(3);
+  return (
+    <Stack gap={12}>
+      <Text kind="label-md">{count} of 5 files imported</Text>
+      <Progress label="Files imported" value={count * 20} />
+      <Row>
+        <Button
+          size="small"
+          variant="secondary"
+          onPress={() => set(count === 5 ? 0 : count + 1)}
+        >
+          {count === 5 ? "Restart import" : "Import next file"}
+        </Button>
+      </Row>
+    </Stack>
+  );
+}
 const details = {
   Status: ["tone: Tone, children: ReactNode", "success, warning, info, error"],
   Callout: [
@@ -225,9 +319,17 @@ const details = {
     "keys: readonly string[], label?: string",
     "Keys alone or with an action",
   ],
-  ContentState: [
-    "state, title: string, lines?: number, description: string for empty and error, action?: ReactNode for empty, onRetry: () => void for error",
-    "Loading, empty and error. Render your content when ready.",
+  Loading: [
+    "state: loading, title: string, lines?: number",
+    "Loading message with placeholder lines",
+  ],
+  Empty: [
+    "state: empty, title, description: string, action?: ReactNode",
+    "With or without a first action",
+  ],
+  Error: [
+    "state: error, title, description: string, onRetry: () => void",
+    "Retry, loading and recovered content",
   ],
   Progress: ["label: string, value: number", "Determinate, 0–100%"],
   Skeleton: ["lines?: number", "Single or multiple lines (default 2)"],
@@ -255,36 +357,34 @@ function Preview({ name }: { name: Example }) {
           )}
         </Stack>
       );
-    case "ContentState":
-      return <Documents />;
+    case "Loading":
+      return <ContentState state="loading" title="Loading files…" lines={3} />;
+    case "Empty":
+      return <EmptyExample />;
+    case "Error":
+      return <ErrorExample />;
     case "Progress":
+      return <ImportExample />;
     case "Skeleton":
-    case "Icon":
       return (
         <Stack>
-          {name === "Progress" ? (
-            <Progress value={amount} label="Import" />
-          ) : name === "Skeleton" ? (
-            <Skeleton lines={amount} />
-          ) : (
-            <Icon icon={Heart} size={amount} label="Favorite" />
-          )}
-          <label>
-            {name === "Progress"
-              ? "Percent"
-              : name === "Skeleton"
-                ? "Lines"
-                : "Size"}{" "}
-            <input
-              type="range"
-              min={name === "Progress" ? 0 : 1}
-              max={name === "Skeleton" ? 5 : 100}
-              value={amount}
-              onChange={(e) => change(e.target.valueAsNumber)}
-            />{" "}
-            {amount}
-          </label>
+          <Skeleton lines={amount} />
+          <Button
+            variant="secondary"
+            onPress={() => change(amount === 3 ? 1 : 3)}
+          >
+            Toggle lines
+          </Button>
         </Stack>
+      );
+    case "Icon":
+      return (
+        <Row>
+          <Icon icon={Heart} size={primary ? 32 : 20} label="Favorite" />
+          <Button variant="secondary" onPress={() => toggle(!primary)}>
+            Toggle size
+          </Button>
+        </Row>
       );
     case "Shortcut":
       return (
@@ -320,7 +420,7 @@ function Overlays({
   only,
   primary = false,
 }: {
-  only?: Example;
+  only: Example;
   primary?: boolean;
 }) {
   const [modal, open] = useState<"confirm" | "menu" | null>(null);
@@ -331,21 +431,26 @@ function Overlays({
   const confirm = () => open("confirm");
   return (
     <Row>
-      {(!only || only === "Toast" || only === "Tooltip") && (
-        <Tooltip label="Save changes">
+      {only === "Toast" && (
+        <Button variant="secondary" onPress={save}>
+          Show notification
+        </Button>
+      )}
+      {only === "Tooltip" && (
+        <Tooltip label="Save this draft">
           <Button variant="secondary" onPress={save}>
-            Show notification
+            Save changes
           </Button>
         </Tooltip>
       )}
-      {(!only || only === "Confirmation") && (
+      {only === "Confirmation" && (
         <Button variant="secondary" onPress={confirm}>
           Open confirmation
         </Button>
       )}
-      {(!only || only === "CommandMenu") && (
+      {only === "CommandMenu" && (
         <Button variant="quiet" onPress={() => open("menu")}>
-          Command menu <Shortcut keys={shortcuts.Search} />
+          Open command menu <Shortcut keys={shortcuts.Search} />
         </Button>
       )}
       {modal === "confirm" && (
@@ -390,7 +495,10 @@ function Symbols() {
   return (
     <Stack>
       <Row style={{ justifyContent: "space-between" }}>
-        <Text>Choose an icon to copy its SVG</Text>
+        <Text>
+          Lucide is the only icon pack. Import icons from lucide-react or choose
+          one to copy its SVG.
+        </Text>
         <Button
           size="small"
           variant="secondary"
@@ -404,7 +512,7 @@ function Symbols() {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit,minmax(min(92px,100%),1fr))",
-          gap: 10,
+          gap: 12,
         }}
       >
         {Object.entries(icons)
@@ -416,144 +524,288 @@ function Symbols() {
               aria-label={"Copy " + name + " SVG"}
               style={{
                 flexDirection: "column",
-                padding: "10px 0",
+                padding: "12px 4px",
                 whiteSpace: "normal",
                 overflowWrap: "anywhere",
               }}
               onClick={(e) => copy(e.currentTarget.querySelector("svg")!, name)}
             >
-              <Icon icon={symbol} size={21} />
+              <Icon icon={symbol} size={20} />
               <Text kind="caption" style={{ maxWidth: "100%" }}>
                 {name}
               </Text>
             </Button>
           ))}
       </div>
-      <Row gap={20}>
-        {Object.entries(shortcuts).map(([label, keys]) => (
-          <Shortcut key={label} keys={keys} label={label} />
-        ))}
-      </Row>
       {message && <Toast message={message} onDismiss={dismiss} />}
     </Stack>
   );
 }
 
+const guide = {
+  Status: [
+    "Identify the current state of one item.",
+    "Pair a short label with a tone so color never carries the meaning alone.",
+    '<Status tone="success">Approved</Status>',
+  ],
+  Callout: [
+    "Keep important information beside the affected content.",
+    "State what happened in the title and explain the next step below it.",
+    '<Callout tone="error" title="Upload failed">Choose a smaller file.</Callout>',
+  ],
+  Confirmation: [
+    "Pause before a consequential action.",
+    "Name the action on the confirm button. Close the dialog on cancel or after success.",
+    '<Confirmation title="Delete draft?" confirmLabel="Delete draft" destructive onClose={closeDialog} onConfirm={deleteDraft}>This removes the draft.</Confirmation>',
+  ],
+  Toast: [
+    "Acknowledge a completed action briefly.",
+    "Clear the toast on dismissal. Keep errors that require action visible in a callout.",
+    '<Toast message="Changes saved" onDismiss={dismiss} />',
+  ],
+  Tooltip: [
+    "Explain a control on hover or focus.",
+    "Wrap one focusable control. Keep essential instructions visible.",
+    '<Tooltip label="Save this draft"><Button onPress={save}>Save</Button></Tooltip>',
+  ],
+  CommandMenu: [
+    "Find and run actions from the keyboard.",
+    "Use distinct action names and close the menu when a command runs.",
+    '<CommandMenu commands={{ "Save changes": save }} onClose={closeMenu} />',
+  ],
+  Icon: [
+    "Lucide is the only icon pack in Luma.",
+    "Import a named icon from lucide-react and pass it to Icon. Set label when the icon conveys meaning on its own.",
+    '<Icon icon={Heart} size={20} label="Favorite" />',
+  ],
+  Shortcut: [
+    "Show the keys for a frequent action.",
+    "Keep the action reachable by pointer. Register the keyboard handler separately.",
+    '<Shortcut keys={["⌘", "K"]} label="Search" />',
+  ],
+  Loading: [
+    "Show that a request is in progress.",
+    "Match the placeholder to the content it replaces. Show the result as soon as it arrives.",
+    '<ContentState state="loading" title="Loading files…" lines={3} />',
+  ],
+  Empty: [
+    "Help someone create their first item.",
+    "Show this after a successful request returns no items. Offer one clear action.",
+    '<ContentState state="empty" title="No lists yet" description="Group related tasks." action={<Button onPress={createList}>Create list</Button>} />',
+  ],
+  Error: [
+    "Help someone recover from a failed request.",
+    "Preserve local edits and replace retry with a loading state while the request runs.",
+    '<ContentState state="error" title="Activity unavailable" description="Check your connection." onRetry={refresh} />',
+  ],
+  Progress: [
+    "Show how much of a measurable task is complete.",
+    "Use a descriptive label and compute the value from completed and total work.",
+    '<Progress label="Files imported" value={(3 / 5) * 100} />',
+  ],
+  Skeleton: [
+    "Reserve room for content during loading.",
+    "Use the expected line count and put an accessible loading message beside the placeholder.",
+    "<Skeleton lines={3} />",
+  ],
+} satisfies Record<Example, [string, string, string]>;
+function snippet(name: Example) {
+  const component = ["Loading", "Empty", "Error"].includes(name)
+    ? "ContentState"
+    : name;
+  const imports = [component];
+  if (name === "Tooltip" || name === "Empty") imports.push("Button");
+  return (
+    "import { " +
+    imports.join(", ") +
+    ' } from "@luma/web";\n' +
+    (name === "Icon" ? 'import { Heart } from "lucide-react";\n' : "") +
+    "\n" +
+    guide[name][2]
+  );
+}
+const grid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit,minmax(min(240px,100%),1fr))",
+  gap: 24,
+};
 export function FeedbackGallery() {
   const [panel, set] = useState<{
     name: Example;
     request: number;
     open: boolean;
   }>({ name: "Status", request: 0, open: false });
-  function section(
-    id: string,
-    number: string,
-    title: string,
-    examples: Example[],
-    children: ReactNode,
-  ) {
+  function sample(name: Example, children: ReactNode, label: string = name) {
     return (
-      <section id={id}>
-        <div className="cap">
-          <span>{number}</span>
-          <h2>{title}</h2>
-        </div>
-        <Stack className="frame" gap={24}>
-          {children}
-          <Row gap={4}>
-            <Text kind="caption">Details</Text>
-            {examples.map((name) => (
-              <Button
-                key={name}
-                variant="quiet"
-                size="small"
-                data-canvas-access=""
-                aria-label={name + " details"}
-                onPress={() =>
-                  set((p) => ({ name, request: p.request + 1, open: true }))
-                }
-              >
-                <PanelRight size={14} />
-                {name}
-              </Button>
-            ))}
-          </Row>
-        </Stack>
-      </section>
+      <Stack key={name} gap={12} style={{ minWidth: 0 }}>
+        <h3>
+          <button
+            className="inspect-title"
+            style={{ minHeight: 36 }}
+            data-canvas-access=""
+            type="button"
+            onClick={() =>
+              set((p) => ({ name, request: p.request + 1, open: true }))
+            }
+          >
+            {label}
+          </button>
+        </h3>
+        {children}
+      </Stack>
     );
   }
+  const name = panel.name;
   return (
     <>
-      {section(
-        "feedback",
-        "10",
-        "Feedback & overlays",
-        [
-          "Status",
-          "Callout",
-          "Toast",
-          "Tooltip",
-          "Confirmation",
-          "CommandMenu",
-        ],
-        <>
-          <Row>
-            {tones.map((tone) => (
-              <Status key={tone} tone={tone}>
-                {samples[tone][0]}
-              </Status>
-            ))}
-          </Row>
-          <Overlays />
+      <style>{`
+:is(#feedback,#symbols,#states,.lu-content) :is(.lu-skeleton,.lu-progress,.lu-progress>div,.lu-shortcut kbd,.feedback-code) {corner-shape:squircle}
+.feedback-state {background:var(--soft);padding:20px;border-radius:20px;corner-shape:squircle;display:grid;align-content:center;min-height:240px;flex:1;overflow-wrap:anywhere}
+`}</style>
+      <section id="feedback">
+        <div className="cap">
+          <h2>Feedback & overlays</h2>
+        </div>
+        <Stack className="frame" gap={32}>
+          {sample(
+            "Status",
+            <Row>
+              {tones.map((tone) => (
+                <Status key={tone} tone={tone}>
+                  {samples[tone][0]}
+                </Status>
+              ))}
+            </Row>,
+          )}
+          {sample(
+            "Callout",
+            <div
+              style={{
+                ...grid,
+                gridTemplateColumns:
+                  "repeat(auto-fit,minmax(min(320px,100%),1fr))",
+                gap: 16,
+              }}
+            >
+              {tones.map((tone) => (
+                <Callout key={tone} tone={tone} title={samples[tone][1]}>
+                  {samples[tone][2]}
+                </Callout>
+              ))}
+            </div>,
+          )}
           <div
             style={{
-              display: "grid",
+              ...grid,
               gridTemplateColumns:
-                "repeat(auto-fit,minmax(min(320px,100%),1fr))",
-              gap: 16,
+                "repeat(auto-fit,minmax(min(212px,100%),1fr))",
             }}
           >
-            {tones.map((tone) => (
-              <Callout key={tone} tone={tone} title={samples[tone][1]}>
-                {samples[tone][2]}
-              </Callout>
-            ))}
+            {(["Toast", "Tooltip", "Confirmation", "CommandMenu"] as const).map(
+              (item) =>
+                sample(
+                  item,
+                  <Overlays only={item} />,
+                  item === "CommandMenu" ? "Command menu" : item,
+                ),
+            )}
           </div>
-        </>,
-      )}
-      {section(
-        "symbols",
-        "11",
-        "Icons & keyboard",
-        ["Icon", "Shortcut"],
-        <Symbols />,
-      )}
-      {section(
-        "states",
-        "15",
-        "Loading, empty & error states",
-        ["ContentState", "Progress", "Skeleton"],
-        <>
-          <Documents />
-          <Preview name="Progress" />
-          <Skeleton />
-        </>,
-      )}
+        </Stack>
+      </section>
+      <section id="symbols">
+        <div className="cap">
+          <h2>Icons & keyboard</h2>
+        </div>
+        <Stack className="frame" gap={32}>
+          {sample("Icon", <Symbols />, "Icons · Lucide only")}
+          {sample(
+            "Shortcut",
+            <Row gap={20}>
+              {Object.entries(shortcuts).map(([label, keys]) => (
+                <Shortcut key={label} keys={keys} label={label} />
+              ))}
+            </Row>,
+            "Keyboard shortcuts",
+          )}
+        </Stack>
+      </section>
+      <section id="states">
+        <div className="cap">
+          <h2>Loading, empty & error states</h2>
+        </div>
+        <Stack className="frame" gap={32}>
+          <div style={grid}>
+            {sample(
+              "Loading",
+              <div className="feedback-state">
+                <LoadingExample />
+              </div>,
+            )}
+            {sample(
+              "Empty",
+              <div className="feedback-state">
+                <EmptyExample />
+              </div>,
+            )}
+            {sample(
+              "Error",
+              <div className="feedback-state">
+                <ErrorExample />
+              </div>,
+            )}
+          </div>
+          <div style={grid}>
+            {sample("Progress", <ImportExample />)}
+            {sample("Skeleton", <Skeleton lines={3} />)}
+          </div>
+        </Stack>
+      </section>
       <Canvas
-        title={panel.name + " details"}
+        title={name + " details"}
         open={panel.open}
         requestKey={panel.request}
         onClose={() => set((p) => ({ ...p, open: false }))}
       >
         {panel.open && (
-          <Stack style={{ overflowWrap: "anywhere" }}>
-            <Text kind="heading-lg">{panel.name}</Text>
-            <h3>Live preview</h3>
-            <Preview key={panel.name} name={panel.name} />
-            <h3>Props</h3>
-            <Text>{details[panel.name][0]}</Text>
-            <h3>Variants</h3>
-            <Text>{details[panel.name][1]}</Text>
+          <Stack style={{ overflowWrap: "anywhere" }} gap={24}>
+            <Stack gap={8}>
+              <Text kind="heading-lg">
+                {name === "Icon" ? "Icons · Lucide only" : name}
+              </Text>
+              <Text>{guide[name][0]}</Text>
+            </Stack>
+            <Stack gap={8}>
+              <h3>Usage</h3>
+              <Text>{guide[name][1]}</Text>
+            </Stack>
+            <Stack gap={12}>
+              <h3>Live preview</h3>
+              <Preview key={name} name={name} />
+            </Stack>
+            <Stack gap={8}>
+              <h3>Props</h3>
+              <Text>{details[name][0]}</Text>
+            </Stack>
+            <Stack gap={8}>
+              <h3>Variants</h3>
+              <Text>{details[name][1]}</Text>
+            </Stack>
+            <Stack gap={8}>
+              <h3>Example</h3>
+              <pre
+                className="feedback-code"
+                style={{
+                  background: "var(--soft)",
+                  padding: 16,
+                  borderRadius: 17,
+                  whiteSpace: "pre-wrap",
+                  margin: 0,
+                  font: "var(--code-sm)",
+                }}
+              >
+                <code style={{ font: "inherit" }}>{snippet(name)}</code>
+              </pre>
+            </Stack>
           </Stack>
         )}
       </Canvas>

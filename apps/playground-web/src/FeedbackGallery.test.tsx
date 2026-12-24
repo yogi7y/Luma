@@ -8,6 +8,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { LumaProvider } from "@luma/web";
+import userEvent from "@testing-library/user-event";
 import { FeedbackGallery } from "./FeedbackGallery";
 
 afterEach(() => {
@@ -17,7 +18,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it.each(["Sage Light", "Rose Dark"] as const)(
-  "recovers shared documents in %s",
+  "creates a list and recovers activity in %s",
   (theme) => {
     vi.useFakeTimers();
     render(
@@ -25,14 +26,19 @@ it.each(["Sage Light", "Rose Dark"] as const)(
         <FeedbackGallery />
       </LumaProvider>,
     );
-    fireEvent.click(screen.getByText("Error"));
     fireEvent.click(screen.getByText("Try again"));
-    expect(screen.getByText("Loading documents…")).toBeTruthy();
-    fireEvent.click(screen.getByText("Empty"));
+    expect(screen.getByText("Refreshing activity…")).toBeTruthy();
+    expect(screen.queryByText("Try again")).toBeNull();
+    fireEvent.click(screen.getByText("Create list"));
+    fireEvent.change(screen.getByLabelText("List name"), {
+      target: { value: "Weekend plans" },
+    });
+    fireEvent.click(screen.getByText("Save list"));
     act(() => vi.advanceTimersByTime(1600));
-    fireEvent.click(screen.getByText("Share sample"));
-    act(() => vi.advanceTimersByTime(1600));
-    expect(screen.getByText("Research notes")).toBeTruthy();
+    expect(screen.getByText("Weekend plans")).toBeTruthy();
+    expect(screen.getByText("Activity updated")).toBeTruthy();
+    fireEvent.click(screen.getByText("Simulate error"));
+    expect(screen.getByText("Try again")).toBeTruthy();
   },
 );
 
@@ -54,12 +60,12 @@ it.each(["Sage Light", "Rose Dark"] as const)(
         <FeedbackGallery />
       </LumaProvider>,
     );
-    const show = screen.getByText("Show notification");
+    const show = screen.getByText("Save changes");
     fireEvent.focus(show);
-    expect(screen.getByRole("tooltip").textContent).toBe("Save changes");
+    expect(screen.getByRole("tooltip").textContent).toBe("Save this draft");
     fireEvent.keyDown(show, { key: "Escape" });
     expect(screen.queryByRole("tooltip")).toBeNull();
-    fireEvent.click(show);
+    fireEvent.click(screen.getByText("Show notification"));
     act(() => vi.advanceTimersByTime(4000));
     expect(screen.queryByText("Changes saved")).toBeNull();
     const trigger = screen.getByText("Open confirmation");
@@ -71,7 +77,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     fireEvent.click(screen.getByText("Delete draft"));
     expect(screen.getByText("Draft deleted · Demo")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Dismiss notification"));
-    fireEvent.click(screen.getByLabelText("Callout details"));
+    fireEvent.click(screen.getByRole("button", { name: "Callout" }));
     const panel = screen.getByRole("region", { name: "Callout details" });
     fireEvent.change(screen.getByLabelText("Tone"), {
       target: { value: "warning" },
@@ -101,33 +107,51 @@ it("copies standalone SVG and runs a command from the keyboard", async () => {
   expect(writeText).toHaveBeenCalledWith(
     expect.stringContaining('xmlns="http://www.w3.org/2000/svg"'),
   );
-  fireEvent.click(screen.getByText("Command menu"));
+  fireEvent.click(screen.getByText("Open command menu"));
   const input = screen.getByRole("textbox");
   fireEvent.keyDown(input, { key: "ArrowDown" });
   fireEvent.keyDown(input, { key: "Enter" });
   expect(screen.getByRole("dialog", { name: "Delete draft?" })).toBeTruthy();
 });
-it("updates progress and previews each component in the details panel", () => {
-  vi.stubGlobal("matchMedia", () =>
-    Object.assign(new EventTarget(), { matches: true }),
-  );
-  render(
-    <LumaProvider>
-      <FeedbackGallery />
-    </LumaProvider>,
-  );
-  fireEvent.change(screen.getByRole("slider"), { target: { value: "88" } });
-  expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-    "88",
-  );
-  const buttons = screen.getAllByRole("button", { name: / details$/ });
-  expect(buttons).toHaveLength(11);
-  for (const button of buttons) {
-    fireEvent.click(button);
-    const panel = screen.getByRole("region", {
-      name: button.getAttribute("aria-label")!,
-    });
-    for (const heading of ["Live preview", "Props", "Variants"])
-      expect(panel.textContent).toContain(heading);
-  }
-});
+it.each(["Sage Light", "Rose Dark"] as const)(
+  "opens every inspector from its heading in %s",
+  async (theme) => {
+    vi.stubGlobal("matchMedia", () =>
+      Object.assign(new EventTarget(), { matches: true }),
+    );
+    const user = userEvent.setup();
+    const { container } = render(
+      <LumaProvider theme={theme}>
+        <FeedbackGallery />
+      </LumaProvider>,
+    );
+    expect(screen.queryByRole("slider")).toBeNull();
+    fireEvent.click(screen.getByText("Import next file"));
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
+      "80",
+    );
+    const buttons =
+      container.querySelectorAll<HTMLButtonElement>("section h3 button");
+    expect(buttons).toHaveLength(13);
+    for (const button of buttons) {
+      button.focus();
+      await user.keyboard("{Enter}");
+      const panel = screen.getByRole("region");
+      for (const heading of [
+        "Live preview",
+        "Usage",
+        "Props",
+        "Variants",
+        "Example",
+      ])
+        expect(panel.textContent).toContain(heading);
+      expect(panel.querySelector("code")?.textContent).toContain(
+        'from "@luma/web";\n',
+      );
+      if (button.textContent?.includes("Lucide"))
+        expect(panel.textContent).toContain("only icon pack");
+      await user.keyboard("{Escape}");
+      expect(document.activeElement).toBe(button);
+    }
+  },
+);
