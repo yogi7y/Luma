@@ -158,8 +158,7 @@ function Gallery({ toggle }: { toggle: () => void }) {
             <SafeAreaView
               style={{
                 flex: 1,
-                backgroundColor:
-                  page === "Elevation" && c.dark ? c.desk : c.paper,
+                backgroundColor: page === "Elevation" ? c.desk : c.paper,
               }}
             >
               <ScreenHeader
