@@ -1,5 +1,5 @@
 import { File, Paths } from "expo-file-system";
-export function readLocal(name: "theme" | "issues") {
+export function readLocal(name: "theme" | "kanban") {
   try {
     const file = new File(Paths.document, "luma-" + name + ".json");
     return file.exists ? file.textSync() : null;
@@ -7,7 +7,7 @@ export function readLocal(name: "theme" | "issues") {
     return null;
   }
 }
-export function writeLocal(name: "theme" | "issues", value: unknown) {
+export function writeLocal(name: "theme" | "kanban", value: unknown) {
   try {
     const file = new File(Paths.document, "luma-" + name + ".json");
     file.writeSync(JSON.stringify(value));

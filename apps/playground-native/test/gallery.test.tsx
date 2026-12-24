@@ -173,7 +173,7 @@ vi.mock("react-native", () => {
 afterEach(() => {
   cleanup();
   writeLocal("theme", "Sage Light");
-  writeLocal("issues", []);
+  writeLocal("kanban", null);
   vi.useRealTimers();
 });
 function current() {
@@ -432,36 +432,29 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();
     tap("Project tracker");
-    tap("My issues");
-    expect(current().getByText("My issues · 3")).toBeTruthy();
-    tap("All issues");
-    tap("New issue");
+    tap("Board");
+    tap("List");
+    tap("Create issue");
     fireEvent.change(current().getByLabelText("Issue title"), {
       target: { value: "Review onboarding" },
     });
-    tap("Create issue");
-    fireEvent.click(
-      current().getByRole("button", { name: /LUM-143, Review onboarding/ }),
-    );
-    tap("Status");
+    tap("Create");
+    tap("Change status of PRO-249, Todo");
     tap("Done");
-    tap("Save changes");
     tap("Back");
     tap("Project tracker");
+    tap("Search issues");
     fireEvent.change(current().getByLabelText("Search issues"), {
-      target: { value: "LUM-143" },
+      target: { value: "PRO-249" },
     });
-    expect(
-      current().getByRole("button", {
-        name: /LUM-143, Review onboarding.*Done/,
-      }),
-    ).toBeTruthy();
+    expect(current().getByText("Review onboarding")).toBeTruthy();
     tap("Filter");
     tap("Priority");
     tap("High");
+    tap("Apply");
     expect(current().getByText("No matching issues")).toBeTruthy();
-    tap("Clear all");
-    expect(current().getByText("All issues · 13")).toBeTruthy();
+    tap("Clear search and filters");
+    expect(current().getByText("Build the workspace switcher")).toBeTruthy();
   });
   it("checks field validation and expandable cards in " + theme, () => {
     mount();

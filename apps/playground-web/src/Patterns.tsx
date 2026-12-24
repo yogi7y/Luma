@@ -59,11 +59,11 @@ function subscribe(notify: () => void) {
   return () => window.removeEventListener("hashchange", notify);
 }
 const hash = () => location.hash;
-import { ProjectTracker } from "./ProjectTracker";
+import { Kanban } from "./Kanban";
 export const applications = [
   {
     slug: "project-tracker",
-    Demo: ProjectTracker,
+    Demo: Kanban,
     name: "Project tracker",
     icon: PanelsTopLeft,
     description: "Plan projects, assign issues and track progress.",

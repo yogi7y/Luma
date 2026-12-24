@@ -1,4 +1,4 @@
-import { ProjectTracker } from "./ProjectTracker";
+import { Kanban } from "./Kanban";
 import { readLocal, writeLocal } from "./storage";
 import { patterns, PatternScreen } from "./Patterns";
 import { more, MoreExamples } from "./MoreExamples";
@@ -241,7 +241,7 @@ function Gallery({
               }}
             >
               {page === "Project tracker" ? (
-                <ProjectTracker back={() => open("")} />
+                <Kanban back={() => open("")} />
               ) : page in patterns ? (
                 <PatternScreen name={page} back={() => open("")} />
               ) : (

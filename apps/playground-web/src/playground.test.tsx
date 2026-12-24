@@ -326,90 +326,53 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       }
     },
   );
-  it("reveals the entire focused project view when tabbing across the strip", async () => {
+  it("moves reference tickets by drag and inline editing without mutating legacy data", async () => {
+    localStorage.setItem("luma.project-tracker.v1", "legacy");
     const user = mount("applications/project-tracker");
-    const strip = within(
-      screen.getByRole("complementary", { name: "Workspace" }),
-    );
-    const mobile = strip.getByRole("button", { name: /Mobile/ });
-    const platform = strip.getByRole("button", { name: /Platform/ });
-    mobile.focus();
-    platform.scrollIntoView = vi.fn();
-    await user.tab();
-    expect(document.activeElement).toBe(platform);
-    expect(platform.scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      inline: "nearest",
-    });
-    mobile.scrollIntoView = vi.fn();
-    await user.tab({ shift: true });
-    expect(mobile.scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      inline: "nearest",
-    });
-  });
-  it("moves board cards, swaps layouts and creates issues with shortcuts", async () => {
-    const user = mount("applications/project-tracker");
-    const first = document.querySelector(".issue-board .issue-row")!;
-    const target = document.querySelectorAll(".issue-group")[2];
-    const transfer = { getData: () => first.getAttribute("data-issue") };
-    fireEvent.drop(target, { dataTransfer: transfer });
-    expect(target.textContent).toContain(
-      first.querySelector(".issue-title")!.textContent,
-    );
+    expect(document.querySelectorAll(".ticket")).toHaveLength(22);
     await user.keyboard("{Control>}b{/Control}");
-    expect(document.querySelector(".issue-list")).toBeTruthy();
-    await user.keyboard("/");
-    expect(document.activeElement).toBe(screen.getByLabelText("Search issues"));
-    await user.keyboard("{Escape}cShip faster{Control>}{Enter}{/Control}");
-    await screen.findByText("Ship faster");
+    expect(document.querySelectorAll(".board .lane")).toHaveLength(5);
+    const target = document.querySelectorAll(".lane")[0];
+    fireEvent.drop(target, { dataTransfer: { getData: () => "186" } });
+    expect(target.textContent).toContain(
+      "Remember the last workspace on launch",
+    );
+    const row = document.querySelector<HTMLElement>('[data-id="186"]')!;
+    await user.click(
+      within(row).getByRole("button", { name: "Priority · High" }),
+    );
+    await user.click(within(screen.getByRole("dialog")).getByText("Low"));
+    expect(
+      document
+        .querySelector('[data-id="186"] [data-field="Priority"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("Priority · Low");
+    expect(localStorage.getItem("luma.project-tracker.v1")).toBe("legacy");
   });
-  it("creates, filters, edits and restores local issues with keyboard navigation", async () => {
+  it("opens tracker by link, creates, edits and restores an issue", async () => {
     const user = mount("applications");
     const link = () => screen.getByRole("link", { name: /Project tracker/ });
     await user.click(link());
     await screen.findByRole("main", { name: "Application preview" });
-    expect(document.querySelector("header")).toBeNull();
     await user.keyboard("c");
-    const title = screen.getByLabelText("Issue title");
-    expect(document.activeElement).toBe(title);
-    await user.type(title, "Check footer focus");
-    await user.click(screen.getByText("Create issue"));
-    const row = () =>
-      screen.getByRole("button", { name: /Check footer focus/ });
-    await waitFor(() => expect(document.activeElement).toBe(row()));
-    await user.keyboard("{ArrowDown}");
-    expect(document.activeElement).not.toBe(row());
-    await user.keyboard("{ArrowUp}{Enter}");
-    await user.click(screen.getByRole("combobox", { name: "Status" }));
-    await user.click(screen.getByRole("option", { name: "Done" }));
+    await user.type(screen.getByLabelText("Issue title"), "Check footer focus");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await user.click(await screen.findByText("Check footer focus"));
+    await user.type(screen.getByLabelText("Comment"), "All clear");
     await user.click(screen.getByText("Save changes"));
-    await waitFor(() => expect(document.activeElement).toBe(row()));
-    expect(row().getAttribute("data-issue")).toBe("143");
-    expect(row().closest(".issue-group")?.textContent).toContain("Done");
-    await user.keyboard("f");
-    expect(screen.getByRole("combobox", { name: "Assignee" })).toBeTruthy();
-    await user.click(screen.getByRole("combobox", { name: "Priority" }));
-    await user.click(screen.getByRole("option", { name: "High" }));
-    expect(screen.queryByText("Check footer focus")).toBeNull();
-    await user.click(screen.getByText("Clear all"));
-    await user.type(screen.getByLabelText("Search issues"), "zzz999");
-    expect(document.querySelectorAll(".issue-row")).toHaveLength(0);
-    await user.keyboard("{Escape}");
-    expect(document.activeElement).toBe(document.querySelector(".issue-row"));
-    await user.type(screen.getByLabelText("Search issues"), "footer focus");
-    expect(document.querySelectorAll(".issue-row")).toHaveLength(1);
+    await user.keyboard("/");
+    await user.type(
+      screen.getByLabelText("Search issues", { selector: "input" }),
+      "zzz999",
+    );
+    expect(screen.getByText("No matching issues")).toBeTruthy();
     await user.keyboard("{Escape}");
     expect(location.hash).toBe("#applications/project-tracker");
-    expect(document.querySelectorAll(".issue-row")).toHaveLength(13);
     await user.keyboard("{Escape}");
     await waitFor(() => expect(document.activeElement).toBe(link()));
-    await user.click(link());
-    await screen.findByText("Check footer focus");
-    history.back();
-    await waitFor(() => expect(document.activeElement).toBe(link()));
     await user.keyboard("{Control>}k{/Control}Project tracker{Enter}");
-    await screen.findByText("Check footer focus");
+    await user.click(await screen.findByText("Check footer focus"));
+    expect(screen.getByText("All clear")).toBeTruthy();
   });
   it("opens nested patterns from deep links, then moves to a component via search", async () => {
     const user = mount("patterns/error");
