@@ -4,11 +4,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import {
   Field,
   CurrencyField,
-  OTPField,
-  DateRange,
   Switch,
-  Tabs,
-  Chart,
   Canvas,
   Card,
   Stack,
@@ -16,7 +12,7 @@ import {
   Text,
   Button,
 } from "@luma/web";
-const components = { CurrencyField, OTPField, DateRange, Chart, Canvas };
+const components = { CurrencyField, Canvas };
 export type ComponentName = keyof typeof components;
 type Catalog = {
   [K in ComponentName]: {
@@ -43,32 +39,6 @@ const catalog: Catalog = {
     usage:
       '<CurrencyField label="Amount (USD)" value={amount} onChange={setAmount} />',
     props: valueProps,
-  },
-  OTPField: {
-    guidance:
-      "Use this for a six-digit verification code. Allow paste and keep the value as text so leading zeros survive.",
-    usage:
-      '<OTPField label="Verification code" value={code} onChange={setCode} />',
-    props: valueProps,
-  },
-  DateRange: {
-    guidance:
-      "Use a range for a booking or report period. Store both dates together and check the end date before submitting.",
-    usage: "<DateRange value={[start, end]} onChange={setRange} />",
-    props: {
-      value: ["[string, string] · YYYY-MM-DD", "Required"],
-      onChange: ["(range: [string, string]) => void", "Required"],
-    },
-  },
-  Chart: {
-    guidance:
-      "Compare measurements in order. Give each point a short label and use null for a missing observation. Hover to preview a value or select it to keep it visible.",
-    usage:
-      '<Chart data={[{label: "Mon", value: 12}, {label: "Tue", value: 30}]} unit="tasks" />',
-    props: {
-      data: ["{label: string, value: number | null}[]", "Required"],
-      unit: ["string", "Required"],
-    },
   },
   Canvas: {
     guidance:
@@ -135,8 +105,6 @@ export function Editor({
       {
         Field: "Studio library",
         CurrencyField: "128.50",
-        OTPField: "2048",
-        Chart: "tasks",
       } as Partial<Record<EditorName, string>>
     )[name] ?? "",
   );
@@ -146,15 +114,9 @@ export function Editor({
         Switch: "Email receipt",
         Field: "Project",
         CurrencyField: "Amount (USD)",
-        OTPField: "Verification code",
       } as Partial<Record<EditorName, string>>
     )[name] ?? "",
   );
-  const [range, dates] = useState<[string, string]>([
-    "2026-10-12",
-    "2026-10-17",
-  ]);
-  const [series, choose] = useState("Complete");
   const fieldProps = {
     value,
     label: label || name,
@@ -163,9 +125,7 @@ export function Editor({
   let preview: ReactNode, controls: ReactNode;
   switch (name) {
     case "Field":
-    case "CurrencyField":
-    case "OTPField": {
-      const Input = name === "CurrencyField" ? CurrencyField : OTPField;
+    case "CurrencyField": {
       preview =
         name === "Field" ? (
           <Field
@@ -174,7 +134,7 @@ export function Editor({
             onChange={(e) => set(e.target.value)}
           />
         ) : (
-          <Input {...fieldProps} onChange={set} />
+          <CurrencyField {...fieldProps} onChange={set} />
         );
       controls = (
         <>
@@ -211,55 +171,6 @@ export function Editor({
         </>
       );
       break;
-    case "DateRange":
-      preview = <DateRange value={range} onChange={dates} />;
-      controls = (
-        <Row>
-          <Button
-            variant="secondary"
-            onPress={() => dates(["2026-10-12", "2026-10-18"])}
-          >
-            One week
-          </Button>
-          <Button variant="quiet" onPress={() => dates(["", ""])}>
-            Clear dates
-          </Button>
-        </Row>
-      );
-      break;
-    case "Chart": {
-      const data = [12, 27, 21, 43, 39].map((v, i) => ({
-        value: series === "Gap" && i === 2 ? null : v,
-        label: ["Mon", "Tue", "Wed", "Thu", "Fri"][i],
-      }));
-      preview = (
-        <Chart
-          data={
-            series === "Empty"
-              ? []
-              : series === "Single"
-                ? data.slice(0, 1)
-                : data
-          }
-          unit={value}
-        />
-      );
-      controls = (
-        <>
-          <Field
-            label="Unit"
-            value={value}
-            onChange={(e) => set(e.target.value)}
-          />
-          <Tabs
-            options={["Complete", "Gap", "Single", "Empty"]}
-            value={series}
-            onChange={choose}
-          />
-        </>
-      );
-      break;
-    }
     case "Canvas":
       preview = (
         <p>

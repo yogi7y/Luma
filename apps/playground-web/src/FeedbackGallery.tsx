@@ -564,6 +564,7 @@ const grid = {
   gap: 24,
 };
 export function FeedbackGallery() {
+  const [collapsed, collapse] = useState(false);
   const [panel, set] = useState<{
     name: Example;
     request: number;
@@ -576,6 +577,7 @@ export function FeedbackGallery() {
           <h2>
             <button
               className="inspect-title"
+              aria-expanded={panel.open && panel.name === name && !collapsed}
               style={{ minHeight: 36 }}
               data-canvas-access=""
               type="button"
@@ -635,12 +637,14 @@ export function FeedbackGallery() {
         name={name}
         request={panel.request}
         open={panel.open}
+        onCollapsedChange={collapse}
         onClose={() => set((p) => ({ ...p, open: false }))}
       />
     </>
   );
 }
 export function FeedbackInspector({
+  onCollapsedChange,
   name,
   request,
   open,
@@ -648,6 +652,7 @@ export function FeedbackInspector({
 }: {
   name: Example;
   request?: number;
+  onCollapsedChange: (collapsed: boolean) => void;
   open: boolean;
   onClose: () => void;
 }) {
@@ -656,6 +661,7 @@ export function FeedbackInspector({
       title={name + " details"}
       open={open}
       requestKey={request}
+      onCollapsedChange={onCollapsedChange}
       onClose={onClose}
     >
       {open && (

@@ -384,3 +384,14 @@ header:has(.theme-select [aria-expanded="true"]) {
     padding-inline: 10px;
   }
 }
+
+main.full-pattern {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  outline: none;
+}
+main .inspect-title {
+  scroll-margin-top: 32px;
+}

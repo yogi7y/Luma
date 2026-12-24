@@ -34,6 +34,8 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 - Use unnumbered component and foundation headings as inspector triggers. Open one right-side Canvas at a time. Keep examples interactive and preserve scroll position. Include purpose, rules, supported options, defaults and a working usage example.
 - Give each component its own clickable heading and card. Keep variants and controls for that component together. Give unrelated examples separate sections, even if both fit in one card.
 - Demonstrate generic cards without product imagery. Show loading, empty and recoverable error states separately. Keep workflows in Patterns and complete products in Applications.
+- Command search moves focus to the matching gallery heading. Only activating the heading opens its inspector. Keep usage guidance inside that inspector.
+- List patterns with an icon, title and short description. Give each preview the full viewport without Playground navigation. Support browser Back and Escape.
 
 ## Verification
 

@@ -109,7 +109,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByRole("option", { name: theme }));
     expect(localStorage.getItem("theme")).toBe(theme);
     await user.click(screen.getByText("Patterns"));
-    expect(screen.getByRole("link", { name: /Show the shape/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Loading/ })).toBeTruthy();
     await user.click(screen.getByText("Applications"));
     expect(document.querySelector("main")).toBeNull();
   });
@@ -221,40 +221,38 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       String(innerWidth / 2 + 64),
     );
   });
-  it("selects a real week after Sunday", async () => {
-    const user = mount();
-    const activity = within(
-      screen.getByRole("heading", { name: "Chart" }).closest("section")!,
-    );
-    await user.click(activity.getByText("Sun"));
-    await user.click(activity.getByText("Month"));
-    expect(screen.getByText("W1 · 84 tasks")).toBeTruthy();
-  });
   it.each(["Loading", "Empty", "Error"])(
-    "restores the %s link with Back and All patterns",
+    "restores the %s link with Back and Escape",
     async (name) => {
       const user = mount("patterns");
       const link = () => screen.getByRole("link", { name: new RegExp(name) });
-      for (const method of ["Back", "All patterns"]) {
+      for (const method of ["Back", "Escape"]) {
         await user.click(link());
-        const back = await screen.findByRole("link", { name: "All patterns" });
+        await screen.findByRole("main", { name: "Pattern preview" });
+        expect(document.querySelector("header")).toBeNull();
         if (method === "Back") history.back();
-        else await user.click(back);
+        else await user.keyboard("{Escape}");
         await waitFor(() => expect(document.activeElement).toBe(link()));
       }
     },
   );
   it("opens nested patterns from deep links, then moves to a component via search", async () => {
     const user = mount("patterns/error");
-    expect(screen.getByRole("button", { name: "Error" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Patterns" }));
+    expect(document.querySelector("header")).toBeNull();
+    await user.keyboard("{Escape}");
     expect(location.hash).toBe("#patterns");
     expect(screen.getByRole("link", { name: /Loading/ })).toBeTruthy();
     await user.keyboard("{Control>}k{/Control}empty pattern{Enter}");
-    expect(location.hash).toBe("#patterns/empty");
-    expect(screen.getByRole("button", { name: "Empty" })).toBeTruthy();
+    await waitFor(() => expect(location.hash).toBe("#patterns/empty"));
+    await screen.findByRole("main", { name: "Pattern preview" });
     await user.keyboard("{Control>}k{/Control}checkbox{Enter}");
     expect(location.hash).toBe("#components");
+    const target = screen.getByRole("button", { name: "Checkbox" });
+    expect(document.activeElement).toBe(target);
+    expect(
+      screen.queryByRole("region", { name: "Checkbox details" }),
+    ).toBeNull();
+    await user.keyboard("{Enter}");
     expect(
       screen.getByRole("region", { name: "Checkbox details" }),
     ).toBeTruthy();
@@ -262,6 +260,20 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Checkbox" }),
     );
+  });
+  it("moves to Toast without opening its inspector", async () => {
+    const user = mount();
+    await user.click(screen.getByRole("button", { name: "Buttons" }));
+    const toast = within(
+      screen.getByRole("heading", { name: "Toast" }),
+    ).getByRole("button");
+    toast.scrollIntoView = vi.fn();
+    await user.keyboard("{Meta>}k{/Meta}toast{Enter}");
+    expect(toast.scrollIntoView).toHaveBeenCalled();
+    expect(document.activeElement).toBe(toast);
+    expect(document.querySelector(".lu-canvas:not([hidden])")).toBeNull();
+    await user.keyboard("{Enter}");
+    expect(toast.getAttribute("aria-expanded")).toBe("true");
   });
   it("focuses command search then returns focus on cancellation", async () => {
     const user = mount();
@@ -298,16 +310,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     const amount = screen.getByLabelText("Amount (USD)");
     await user.clear(amount);
     await user.type(amount, "20.75");
-    for (const name of [
-      "Field",
-      "CurrencyField",
-      "OTPField",
-      "DateRange",
-      "Switch",
-      "Tabs",
-      "Chart",
-      "Canvas",
-    ]) {
+    for (const name of ["Field", "CurrencyField", "Switch", "Tabs", "Canvas"]) {
       const trigger = within(screen.getByRole("heading", { name })).getByRole(
         "button",
       );
@@ -329,10 +332,6 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
         expect(
           (info.getByLabelText("Amount (USD)") as HTMLInputElement).value,
         ).toBe("");
-      }
-      if (name === "Chart") {
-        await user.click(info.getByText("Empty"));
-        expect(info.getByText("No data")).toBeTruthy();
       }
       if (name === "Canvas") {
         await user.click(info.getByLabelText("Flush layout"));

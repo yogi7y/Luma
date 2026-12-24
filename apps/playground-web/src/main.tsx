@@ -31,15 +31,11 @@ import {
   Row,
   Card,
   Button,
-  Tabs,
   Dropdown,
   CurrencyField,
-  OTPField,
-  DateRange,
   Canvas,
   dismissCanvasGroup,
   CommandMenu,
-  Chart,
 } from "@luma/web";
 import {
   themeNames,
@@ -56,9 +52,6 @@ const descriptions = [
   "Explore color, typography, spacing and shape.",
   "Try the controls, resize a panel and inspect the data.",
 ];
-const data = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
-  (label, i) => ({ label, value: [12, 27, 21, 43, 39, 54, 42][i] }),
-);
 export function Cap({ title }: { title: Topic }) {
   return (
     <div className="cap">
@@ -152,15 +145,12 @@ export function Components({
   onNavigate: (href: string) => void;
 }) {
   const [amount, set] = useState("128.50"),
-    [code, enter] = useState(""),
-    [range, dates] = useState<[string, string]>(["2026-10-12", "2026-10-17"]),
     [panel, open] = useState<
       ComponentName | "Button" | "Floating" | "Flush" | ""
     >(""),
     [flush, setFlush] = useState(false),
     [request, requestOpen] = useState(0),
-    [collapsed, collapse] = useState(false),
-    [tab, select] = useState("Week");
+    [collapsed, collapse] = useState(false);
   function sample(name: ComponentName, children: ReactNode) {
     return (
       <Sample
@@ -186,29 +176,6 @@ export function Components({
       {sample(
         "CurrencyField",
         <CurrencyField label="Amount (USD)" value={amount} onChange={set} />,
-      )}
-      {sample(
-        "OTPField",
-        <OTPField label="Verification code" value={code} onChange={enter} />,
-      )}
-      {sample("DateRange", <DateRange value={range} onChange={dates} />)}
-      {sample(
-        "Chart",
-        <>
-          <Tabs options={["Week", "Month"]} value={tab} onChange={select} />
-          <Chart
-            data={
-              tab === "Week"
-                ? data
-                : data.slice(0, 4).map((p, i) => ({
-                    ...p,
-                    label: "W" + (i + 1),
-                    value: p.value * 7,
-                  }))
-            }
-            unit="tasks"
-          />
-        </>,
       )}
       <section id="canvas-example">
         <div className="cap">
@@ -296,9 +263,6 @@ const componentNames = [
   "Pagination",
   "Paginated table",
   "CurrencyField",
-  "OTPField",
-  "DateRange",
-  "Chart",
   "Canvas",
   "Status",
   "Callout",
@@ -320,6 +284,10 @@ const componentNames = [
   "Filters",
 ];
 const patternNames = ["Loading", "Empty", "Error"];
+const isPatternPage = () =>
+  patternNames.some(
+    (name) => location.hash === "#patterns/" + name.toLowerCase(),
+  );
 const commandIcons = {
   Foundations: Layers,
   Components: Component,
@@ -340,6 +308,7 @@ function initialTheme(): Theme {
   }
 }
 export function App() {
+  const fullPage = isPatternPage();
   const destination = React.useRef<string | null>(null);
   const previousRoute = React.useRef(location.hash);
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -361,7 +330,9 @@ export function App() {
       previousRoute.current = location.hash;
       if (location.hash === "#patterns" && from.startsWith("#patterns/")) {
         const link = Array.from(
-          document.querySelectorAll<HTMLAnchorElement>("main .pattern-link"),
+          document.querySelectorAll<HTMLAnchorElement>(
+            'main a[href^="#patterns/"]',
+          ),
         ).find((a) => a.hash === from);
         if (link) {
           link.focus();
@@ -375,14 +346,17 @@ export function App() {
           document.querySelectorAll<HTMLButtonElement>("main .inspect-title"),
         ).find((button) => button.textContent?.split(" · ")[0].trim() === name);
         if (trigger) {
-          trigger.scrollIntoView?.({ block: "center" });
+          if (group) dismissCanvasGroup(group);
+          trigger.scrollIntoView?.({ block: "start" });
           trigger.focus({ preventScroll: true });
-          trigger.click();
           return;
         }
       }
       scrollTo(0, 0);
-      heading.current?.focus({ preventScroll: true });
+      (
+        heading.current ??
+        document.querySelector<HTMLElement>(".full-pattern h1")
+      )?.focus({ preventScroll: true });
     }
   }, [navigation]);
   const [theme, setTheme] = useState<Theme>(initialTheme),
@@ -413,6 +387,16 @@ export function App() {
   }, []);
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (
+        e.key === "Escape" &&
+        isPatternPage() &&
+        !e.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        navigate(2);
+        return;
+      }
       if (!(e.metaKey || e.ctrlKey)) return;
       if (e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -430,37 +414,48 @@ export function App() {
   }, []);
   return (
     <LumaProvider theme={theme}>
-      <header>
-        <Row gap={8}>
-          <SunMedium size={32} color="var(--brand)" />
-          <Text kind="heading-lg">Luma</Text>
-        </Row>
-        <nav>
-          {pages.map((p, i) => (
+      {!fullPage && (
+        <header>
+          <Row gap={8}>
+            <SunMedium size={32} color="var(--brand)" />
+            <Text kind="heading-lg">Luma</Text>
+          </Row>
+          <nav>
+            {pages.map((p, i) => (
+              <Button
+                variant="quiet"
+                key={p}
+                aria-pressed={page === i}
+                title={i < 3 ? "⌘ / Ctrl + " + (i + 1) : undefined}
+                onPress={() => navigate(i)}
+              >
+                {p}
+              </Button>
+            ))}
+          </nav>
+          <Row gap={4} data-canvas-access="">
             <Button
+              aria-label="Search playground"
               variant="quiet"
-              key={p}
-              aria-pressed={page === i}
-              title={i < 3 ? "⌘ / Ctrl + " + (i + 1) : undefined}
-              onPress={() => navigate(i)}
+              onPress={() => open(true)}
             >
-              {p}
+              <Search size={17} />
+              <span className="shortcut">⌘ K</span>
             </Button>
-          ))}
-        </nav>
-        <Row gap={4} data-canvas-access="">
-          <Button
-            aria-label="Search playground"
-            variant="quiet"
-            onPress={() => open(true)}
-          >
-            <Search size={17} />
-            <span className="shortcut">⌘ K</span>
-          </Button>
-          <ThemeSelect label="Theme" theme={theme} onChange={setTheme} />
-        </Row>
-      </header>
-      {page < 3 && (
+            <ThemeSelect label="Theme" theme={theme} onChange={setTheme} />
+          </Row>
+        </header>
+      )}
+      {fullPage && (
+        <main
+          className="full-pattern"
+          aria-label="Pattern preview"
+          tabIndex={-1}
+        >
+          <Patterns />
+        </main>
+      )}
+      {!fullPage && page < 3 && (
         <main
           data-canvas-group=""
           onClick={(event) => {
@@ -510,7 +505,9 @@ export function App() {
             ...pages.map((p, i) => [p, () => navigate(i)]),
             ...patternNames.map((name) => [
               name + " pattern",
-              () => navigate(2, "/" + name.toLowerCase()),
+              () => {
+                location.hash = "#patterns/" + name.toLowerCase();
+              },
             ]),
             ...componentNames.map((name) => [
               name,
