@@ -179,29 +179,39 @@ function Foundations({ theme }: { theme: Theme }) {
           </Button>
         </Card>
       </Section>
-      <div className="grid">
-        {[spacing, radii].map((steps, i) => (
-          <Section key={i} title={i ? "Corner radius" : "Spacing"}>
-            <Card>
-              <Row style={{ alignItems: "end" }}>
-                {steps.map((n) => (
-                  <Stack key={n} gap={8} style={{ alignItems: "center" }}>
-                    <div
-                      style={{
-                        background: "var(--accent)",
-                        width: i ? 48 : 24,
-                        height: i ? 56 : n,
-                        borderRadius: i ? n : 4,
-                      }}
-                    />
-                    <small>{n}</small>
-                  </Stack>
-                ))}
-              </Row>
-            </Card>
-          </Section>
-        ))}
-      </div>
+      <Section title="Spacing">
+        <Card gap={10}>
+          {spacing.map((n) => (
+            <Row key={n}>
+              <Text kind="code-md" style={{ width: 48, textAlign: "right" }}>
+                {n} px
+              </Text>
+              <div
+                style={{ width: n, height: 6, background: "var(--brand)" }}
+              />
+            </Row>
+          ))}
+        </Card>
+      </Section>
+      <Section title="Corner radius">
+        <Card>
+          <div className="radius-grid">
+            {radii.map((n) => (
+              <Stack key={n} gap={8}>
+                <div
+                  className="lu-surface"
+                  style={{
+                    height: 104,
+                    background: "var(--accent)",
+                    borderRadius: n,
+                  }}
+                />
+                <Text kind="code-md">{n} px</Text>
+              </Stack>
+            ))}
+          </div>
+        </Card>
+      </Section>
     </>
   );
 }
@@ -256,13 +266,11 @@ function Components() {
               data={
                 tab === "Week"
                   ? data
-                  : data
-                      .slice(0, 4)
-                      .map((p, i) => ({
-                        ...p,
-                        label: "W" + (i + 1),
-                        value: p.value * 7,
-                      }))
+                  : data.slice(0, 4).map((p, i) => ({
+                      ...p,
+                      label: "W" + (i + 1),
+                      value: p.value * 7,
+                    }))
               }
               unit="tasks"
             />

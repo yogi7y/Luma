@@ -16,7 +16,8 @@ Give groups room to breathe. In dense views, align labels, values and controls s
 
 - Choose a Figtree role from the type scale. Use the desktop or mobile values for that role. Align comparable numbers with tabular figures.
 - Use spacing on a 4-point base with 2-point adjustments for small details. Prefer named spacing roles where the relationship is known.
-- Give controls room for their content, padding and a comfortable minimum target. Let them grow with text. Use the shared continuous corner radii and Lucide icons.
+- Give controls room for their content, padding and a comfortable minimum target. Let them grow with text. Use Lucide icons.
+- Give surfaces and controls continuous squircle corners. Start at 17 px and choose a radius token of 12, 14, 17, 20, 24, 28 or 32 px. Use continuous curves wherever supported and fall back to rounded corners of the same radius. Keep intentional circles, pills and flush edges intact.
 
 ## Keep meaning stable across themes
 

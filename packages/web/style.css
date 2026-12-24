@@ -206,3 +206,12 @@ body:has(.lu-dialog[open]) {
     transition: none !important;
   }
 }
+.lu-btn,
+.lu-tabs,
+.lu-field,
+.lu-dialog,
+.lu-card,
+.lu-status,
+.lu-surface {
+  corner-shape: squircle;
+}
