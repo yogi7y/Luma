@@ -4,6 +4,10 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 
 ## Native mobile
 
+- Design one Luma interface for iOS and Android. At the same logical width, theme and text scale, match layout, typography, icons, colors, corners, control states and motion. Use the same Luma controls for switches, calendars, dropdowns and loading indicators.
+- Adapt to safe areas, keyboards, system navigation and accessibility settings. Keep these differences out of the visual design. Leave system-owned UI such as permission prompts to the OS.
+- Compare the same screen and interaction on both platforms in Sage Light and Rose Dark. Record which devices were checked and any visible differences before claiming a match.
+
 - Center each screen title on the screen’s horizontal midpoint, including the Luma home title. Reserve equal room on both sides for Back and actions. A missing button must never move the title. Respect safe areas and let long titles wrap at larger text sizes.
 - Left-align section headings and row labels. On the Playground home screen, group each populated section in one inset card. Keep the heading outside, align icons and labels, and place inset dividers only between rows.
 - Use Figtree Body MD for ordinary list rows. Keep each row tappable across its width. Open one detail screen per item and restore scroll position on return.
