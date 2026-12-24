@@ -12,7 +12,7 @@ export function fresh() {
     title: "",
     body: "",
     cover: null as number | null,
-    author: "Mira Rao",
+    author: "John Doe",
     tags: [] as string[],
     access: "Public",
     excerpt: "",

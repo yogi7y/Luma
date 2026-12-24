@@ -427,8 +427,8 @@ export function Tasks() {
         {side && (
           <aside>
             <div className="user">
-              <span className="profile">MR</span>
-              <strong>Mira Rao</strong>
+              <span className="profile">JD</span>
+              <strong>John Doe</strong>
               <Button
                 className="lite"
                 aria-label="Reminders"

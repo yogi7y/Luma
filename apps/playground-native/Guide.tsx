@@ -117,7 +117,7 @@ const guides: Record<keyof typeof rules, Guide> = {
       ["name", "string"],
       ["size", "small | medium | large", "medium"],
     ],
-    '<Avatar name="Mira Rao" />',
+    '<Avatar name="John Doe" />',
   ),
   Accordion: guide(
     "Reveal additional details.",

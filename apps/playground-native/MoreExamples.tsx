@@ -50,12 +50,12 @@ export function MoreExamples({
     case "Avatar":
       return (
         <>
-          <Avatar size={size} name={value || "Mira Rao"} />
+          <Avatar size={size} name={value || "John Doe"} />
           <Field
             label="Name"
             value={value}
             onChange={set}
-            placeholder="Mira Rao"
+            placeholder="John Doe"
           />
           <SegmentedControl
             label="Size"

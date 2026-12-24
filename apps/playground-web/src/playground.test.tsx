@@ -429,6 +429,8 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     async (slug) => {
       const user = mount("applications/" + slug);
       if (slug === "my-tasks") {
+        expect(screen.getByText("John Doe")).toBeTruthy();
+        expect(screen.getByText("JD")).toBeTruthy();
         expect(screen.getByText(/9:30 am/)).toBeTruthy();
         expect(
           screen
@@ -676,6 +678,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   });
   it("invites a local member after validation", async () => {
     const user = mount("patterns/team-access");
+    expect(screen.getByLabelText("Role for John Doe")).toBeTruthy();
     await user.click(screen.getByText("Invite member"));
     await user.click(screen.getByText("Invite"));
     expect(screen.getByText("Enter a valid email address.")).toBeTruthy();

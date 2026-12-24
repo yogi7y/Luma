@@ -13,7 +13,7 @@ const filters = ["All files", "Shared", "Starred"];
 export const roles = ["Viewer", "Editor", "Admin"];
 const names = [
   "Alex Chen",
-  "Mira Rao",
+  "John Doe",
   "Jamie Kim",
   "Arun Shah",
   "Amal Das",
@@ -106,7 +106,7 @@ export function useDocuments() {
   };
 }
 export const states = ["Planned", "In progress", "Done"],
-  owners = ["Mira Rao", "Alex Chen", "Jamie Kim"],
+  owners = ["John Doe", "Alex Chen", "Jamie Kim"],
   priorities = ["High", "Medium", "Low"],
   statuses = ["All issues", ...states];
 const issues: [string, number, number, number][] = [

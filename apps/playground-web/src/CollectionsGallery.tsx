@@ -534,7 +534,7 @@ function Preview({ name, variant }: { name: Example; variant?: string }) {
       ) : (
         <Row gap={16}>
           <Avatar name="Alex Chen" size="small" />
-          <Avatar name="Mira Rao" />
+          <Avatar name="John Doe" />
           <Avatar name="Jamie Kim" size="large" />
         </Row>
       );

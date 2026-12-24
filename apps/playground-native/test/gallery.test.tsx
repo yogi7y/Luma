@@ -299,6 +299,7 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     mount();
     tap("Team access");
     expect(current().getAllByLabelText(/^Role for /)).toHaveLength(8);
+    expect(current().getByLabelText("Role for John Doe")).toBeTruthy();
     tap("Role for Alex Chen");
     tap("Admin");
     expect(current().getByText("Role updated for Alex Chen")).toBeTruthy();
