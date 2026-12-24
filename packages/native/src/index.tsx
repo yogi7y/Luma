@@ -1,5 +1,6 @@
 import React, { createContext, useContext, PropsWithChildren } from "react";
 import {
+  StyleSheet,
   Text as RNText,
   TextProps,
   View,
@@ -88,8 +89,40 @@ export function Stack({
 }: ViewProps & { gap?: number }) {
   return <View {...props} style={[{ gap }, style]} />;
 }
-export function List(props: ViewProps) {
-  return <View {...props} />;
+export function List({
+  children,
+  style,
+  separatorInset = 16,
+  ...props
+}: ViewProps & { separatorInset?: number }) {
+  const c = useColors();
+  return (
+    <View
+      {...props}
+      style={[
+        { ...corners(), overflow: "hidden", backgroundColor: c.paper },
+        style,
+      ]}
+    >
+      {React.Children.toArray(children).map((child, index) => (
+        <React.Fragment
+          key={React.isValidElement(child) ? (child.key ?? index) : index}
+        >
+          {index > 0 && (
+            <View
+              style={{
+                height: StyleSheet.hairlineWidth,
+                marginStart: separatorInset,
+                marginEnd: 16,
+                backgroundColor: c.edge,
+              }}
+            />
+          )}
+          {child}
+        </React.Fragment>
+      ))}
+    </View>
+  );
 }
 export function ListItem({
   title,
@@ -107,13 +140,12 @@ export function ListItem({
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        borderBottomWidth: 0.5,
-        borderColor: c.edge,
+        paddingHorizontal: 16,
         backgroundColor: pressed ? c.soft : c.paper,
       })}
     >
       {children}
-      <Text kind="label-lg" style={{ flex: 1 }}>
+      <Text kind="body-md" style={{ flex: 1 }}>
         {title}
       </Text>
       <ChevronRight size={18} color={c.mute} />

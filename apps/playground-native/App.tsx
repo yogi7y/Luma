@@ -17,6 +17,19 @@ import {
   Space,
   SquareRoundCorner,
   Layers,
+  TextAlignStart,
+  Rows3,
+  List as ListIcon,
+  ListMinus,
+  MousePointerClick,
+  ToggleRight,
+  TextCursorInput,
+  Banknote,
+  KeyRound,
+  PanelsTopLeft,
+  CircleCheck,
+  MessageSquare,
+  PanelBottom,
 } from "lucide-react-native";
 import {
   Theme,
@@ -52,21 +65,27 @@ const foundations = {
   "Border radius": SquareRoundCorner,
   Elevation: Layers,
 };
-const components = [
-  "Text",
-  "Stack",
-  "List",
-  "List item",
-  "Button",
-  "Switch",
-  "Field",
-  "Currency field",
-  "OTP field",
-  "Tabs",
-  "Status",
-  "Dialog",
-  "Canvas",
-];
+const components = {
+  Text: TextAlignStart,
+  Stack: Rows3,
+  List: ListIcon,
+  "List item": ListMinus,
+  Button: MousePointerClick,
+  Switch: ToggleRight,
+  Field: TextCursorInput,
+  "Currency field": Banknote,
+  "OTP field": KeyRound,
+  Tabs: PanelsTopLeft,
+  Status: CircleCheck,
+  Dialog: MessageSquare,
+  Canvas: PanelBottom,
+};
+const sections = {
+  Foundations: foundations,
+  Components: components,
+  Patterns: null,
+  Applications: null,
+};
 export default function App() {
   const [theme, setTheme] = useState<Theme>("Sage Light");
   return (
@@ -96,7 +115,7 @@ function Gallery({ toggle }: { toggle: () => void }) {
     </Pressable>
   );
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.desk }}>
       <StatusBar barStyle={c.dark ? "light-content" : "dark-content"} />
       <View
         style={{
@@ -109,37 +128,29 @@ function Gallery({ toggle }: { toggle: () => void }) {
         <Text kind="display">Luma</Text>
         {action}
       </View>
-      <ScrollView contentContainerStyle={{ padding: 24, gap: 32 }}>
-        {["Foundations", "Components", "Patterns", "Applications"].map(
-          (title, i) => (
-            <Stack key={title} gap={8}>
-              <Text kind="heading-lg" accessibilityRole="header">
-                {title}
-              </Text>
-              <List>
-                {i === 0
-                  ? Object.entries(foundations).map(([name, Glyph]) => (
-                      <ListItem
-                        title={name}
-                        key={name}
-                        onPress={() => open(name)}
-                      >
-                        <Glyph color={c.brand} size={20} />
-                      </ListItem>
-                    ))
-                  : i === 1
-                    ? components.map((name) => (
-                        <ListItem
-                          title={name}
-                          key={name}
-                          onPress={() => open(name)}
-                        />
-                      ))
-                    : null}
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingVertical: 24,
+          gap: 28,
+        }}
+      >
+        {Object.entries(sections).map(([title, rows]) => (
+          <Stack key={title} gap={12}>
+            <Text kind="heading-md" accessibilityRole="header">
+              {title}
+            </Text>
+            {rows && (
+              <List separatorInset={48}>
+                {Object.entries(rows).map(([name, Glyph]) => (
+                  <ListItem title={name} key={name} onPress={() => open(name)}>
+                    <Glyph color={c.brand} size={20} strokeWidth={1.75} />
+                  </ListItem>
+                ))}
               </List>
-            </Stack>
-          ),
-        )}
+            )}
+          </Stack>
+        ))}
       </ScrollView>
       {page ? (
         <Modal visible onRequestClose={() => open("")}>
