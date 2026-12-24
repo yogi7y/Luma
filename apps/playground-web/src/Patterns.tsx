@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useRef, useEffect, useState, useSyncExternalStore } from "react";
 import {
   ChevronRight,
   LockKeyhole,
@@ -11,6 +11,11 @@ import {
   Plus,
   RefreshCw,
   ListChecks,
+  Check,
+  Circle,
+  NotebookPen,
+  Activity,
+  FileUp,
 } from "lucide-react";
 import { Button, Field, Icon, Row, Skeleton, Stack, Text } from "@luma/web";
 import "./Patterns.css";
@@ -152,26 +157,95 @@ function Files() {
   );
 }
 
-export function EmptyExample() {
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState("");
-  const [lists, setLists] = useState<string[]>([]);
+function WorkspaceArt({ offline = false }: { offline?: boolean }) {
   return (
-    <Stack className="pattern-message" gap={20}>
-      <span className="pattern-symbol">
-        <Icon icon={lists.length ? ListChecks : FolderOpen} size={32} />
+    <div aria-hidden="true" className="workspace-art">
+      <div className="workspace-sheet">
+        <Row>
+          <Icon icon={offline ? Activity : ListChecks} size={22} />
+          {offline ? "Activity" : "Launch plan"}
+        </Row>
+        {offline ? (
+          <svg viewBox="0 0 172 64">
+            <path
+              d="M4 44 Q16 42 26 29 T52 34 T84 24 M119 42 Q130 44 140 23 T168 15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
+        ) : (
+          ["Write the brief", "Review designs", "Share with team"].map(
+            (text, i) => (
+              <Row key={text}>
+                <Icon icon={i ? Circle : Check} size={16} />
+                {text}
+              </Row>
+            ),
+          )
+        )}
+      </div>
+      <span>
+        <Icon icon={offline ? CloudOff : Plus} size={24} />
       </span>
+    </div>
+  );
+}
+function Workspace({
+  activity = false,
+  recovered = false,
+  children,
+}: {
+  activity?: boolean;
+  recovered?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="pattern-workspace">
+      <div className="workspace-heading">
+        <Icon icon={activity ? Activity : FolderOpen} size={22} />
+        {activity ? "Team activity" : "My lists"}
+      </div>
+      <div className="workspace-layout">
+        <Stack className="pattern-message" gap={20}>
+          {children}
+        </Stack>
+        {!recovered && <WorkspaceArt offline={activity} />}
+      </div>
+    </div>
+  );
+}
+export function EmptyExample() {
+  const [editing, edit] = useState(false);
+  const [name, rename] = useState("");
+  const [lists, save] = useState<string[]>([]);
+  const origin = useRef<HTMLDivElement>(null);
+  function close() {
+    edit(false);
+    rename("");
+    requestAnimationFrame(() =>
+      origin.current?.querySelector("button")?.focus(),
+    );
+  }
+  return (
+    <Workspace recovered={!!lists.length}>
       <h1 tabIndex={-1}>
         {editing ? "New list" : lists.length ? "Your lists" : "No lists yet"}
       </h1>
       {editing ? (
         <form
-          onSubmit={(event) => {
-            event.preventDefault();
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              close();
+            }
+          }}
+          onSubmit={(e) => {
+            e.preventDefault();
             if (!name.trim()) return;
-            setLists((previous) => [...previous, name.trim()]);
-            setEditing(false);
-            setName("");
+            save([...lists, name.trim()]);
+            close();
           }}
         >
           <Stack gap={20}>
@@ -180,13 +254,14 @@ export function EmptyExample() {
               autoFocus
               maxLength={60}
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(e) => rename(e.target.value)}
+              placeholder="Weekend plans"
             />
-            <Row style={{ justifyContent: "center" }}>
+            <Row>
               <Button type="submit" disabled={!name.trim()}>
                 Save list
               </Button>
-              <Button variant="quiet" onPress={() => setEditing(false)}>
+              <Button variant="quiet" onPress={close}>
                 Cancel
               </Button>
             </Row>
@@ -197,42 +272,52 @@ export function EmptyExample() {
           {lists.length ? (
             <ul aria-live="polite">
               {lists.map((list, i) => (
-                <li key={i}>{list}</li>
+                <li key={i}>
+                  <ListChecks size={18} />
+                  {list}
+                </li>
               ))}
             </ul>
           ) : (
-            <p>Create a list to keep related tasks together.</p>
+            <p>
+              Start with a project or a few errands. Keep related tasks together
+              in one list.
+            </p>
           )}
-          <Button onPress={() => setEditing(true)}>
-            <Plus size={18} />
-            Create list
-          </Button>
+          <div ref={origin}>
+            <Button onPress={() => edit(true)}>
+              <Plus size={18} />
+              Create list
+            </Button>
+          </div>
         </>
       )}
-    </Stack>
+    </Workspace>
   );
 }
-
 export function ErrorExample() {
-  const [phase, setPhase] = useState<"error" | "loading" | "ready">("error");
+  const [phase, set] = useState<"error" | "loading" | "ready">("error");
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (phase !== "loading") return;
-    const timer = setTimeout(() => setPhase("ready"), 1200);
+    const timer = setTimeout(() => {
+      set("ready");
+      heading.current?.focus();
+    }, 1200);
     return () => clearTimeout(timer);
   }, [phase]);
-  const error = phase === "error";
   return (
-    <Stack className="pattern-message" gap={20}>
-      <span className={"pattern-symbol" + (error ? " pattern-offline" : "")}>
-        <Icon icon={error ? CloudOff : FileText} size={32} />
-      </span>
-      <h1 tabIndex={-1}>{error ? "Activity unavailable" : "Activity"}</h1>
-      {error ? (
+    <Workspace activity recovered={phase === "ready"}>
+      <h1 tabIndex={-1} ref={heading}>
+        {phase === "error" ? "Activity unavailable" : "Activity"}
+      </h1>
+      {phase === "error" ? (
         <>
           <p role="alert">
-            Check your connection and try again. Your edits are saved locally.
+            We couldn’t fetch the latest updates. Check your connection and try
+            again.
           </p>
-          <Button onPress={() => setPhase("loading")}>
+          <Button onPress={() => set("loading")}>
             <RefreshCw size={18} />
             Try again
           </Button>
@@ -248,14 +333,21 @@ export function ErrorExample() {
         <>
           <p role="status">Activity updated</p>
           <ul>
-            <li>Research notes edited</li>
-            <li>Project brief uploaded</li>
+            <li>
+              <NotebookPen size={18} />
+              Research notes edited
+            </li>
+            <li>
+              <FileUp size={18} />
+              Project brief uploaded
+            </li>
           </ul>
-          <Button variant="secondary" onPress={() => setPhase("loading")}>
-            Refresh activity
+          <Button variant="secondary" onPress={() => set("loading")}>
+            {" "}
+            <RefreshCw size={18} /> Refresh activity
           </Button>
         </>
       )}
-    </Stack>
+    </Workspace>
   );
 }

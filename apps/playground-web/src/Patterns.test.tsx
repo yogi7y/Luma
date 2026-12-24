@@ -114,6 +114,10 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
     mount("/empty");
     fireEvent.click(screen.getByText("Create list"));
     expect(document.activeElement).toBe(screen.getByLabelText("List name"));
+    fireEvent.keyDown(screen.getByLabelText("List name"), { key: "Escape" });
+    act(() => vi.advanceTimersByTime(32));
+    expect(document.activeElement).toBe(screen.getByText("Create list"));
+    fireEvent.click(screen.getByText("Create list"));
     expect(screen.getByText("Save list").hasAttribute("disabled")).toBe(true);
     fireEvent.change(screen.getByLabelText("List name"), {
       target: { value: "Weekend plans" },

@@ -74,25 +74,132 @@
   letter-spacing: var(--track-display);
   overflow-wrap: anywhere;
 }
-.pattern-message {
-  width: min(100%, 420px);
-  text-align: center;
+
+.pattern-workspace {
+  width: min(100%, 960px);
+  align-self: start;
+  margin-top: clamp(16px, 6vh, 80px);
+}
+.workspace-heading {
+  display: flex;
   align-items: center;
+  gap: 12px;
+  font: var(--heading-md);
+  padding-block: 20px;
+  border-bottom: 1px solid var(--edge);
+}
+.workspace-heading svg,
+.pattern-message li svg {
+  color: var(--brand);
+  flex-shrink: 0;
+}
+.workspace-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 32px;
+  min-height: 54dvh;
+  padding-block: 48px;
+}
+.pattern-message {
+  align-items: flex-start;
   overflow-wrap: anywhere;
+  width: min(100%, 360px);
+}
+.pattern-message:only-child {
+  width: min(100%, 620px);
+}
+.pattern-message h1 {
+  font: var(--heading-lg);
+  letter-spacing: var(--track-heading-lg);
 }
 .pattern-message form,
 .pattern-message ul {
   width: 100%;
-  text-align: left;
 }
-.pattern-message .pattern-symbol {
-  width: 72px;
-  height: 72px;
+.pattern-message li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.workspace-art {
+  position: relative;
+  width: 264px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  isolation: isolate;
+}
+.workspace-art::before,
+.workspace-art::after,
+.workspace-sheet {
+  grid-area: 1/1;
+  corner-shape: squircle;
   border-radius: 24px;
+  width: 218px;
+  min-height: 184px;
 }
-.pattern-message .pattern-offline {
+.workspace-art::before,
+.workspace-art::after {
+  content: "";
+  background: var(--background-selected);
+  transform: translate(-14px, -8px) rotate(-10deg);
+  z-index: -2;
+}
+.workspace-art::after {
+  background: var(--soft);
+  transform: translate(12px, -4px) rotate(9deg);
+  z-index: -1;
+}
+.workspace-sheet {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow) 12%, transparent);
+  border: 1px solid var(--edge);
+  font: var(--label-md);
+}
+.workspace-sheet > div:first-child {
+  font: var(--heading-sm);
+}
+.workspace-sheet > div {
+  color: var(--ink);
+}
+.workspace-sheet svg {
+  color: var(--brand);
+}
+.workspace-art > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 8px;
+  bottom: -12px;
+  width: 56px;
+  height: 56px;
+  background: var(--brand);
+  color: var(--on);
+  border-radius: 20px;
+  corner-shape: squircle;
+}
+[data-pattern="error"] .workspace-art > span {
   background: var(--feedback-error-tint);
   color: var(--error);
+}
+@media (max-width: 700px) {
+  .workspace-layout {
+    flex-direction: column-reverse;
+    gap: 48px;
+    align-items: flex-start;
+  }
+  .workspace-art {
+    align-self: center;
+  }
+  .pattern-workspace {
+    margin-top: 0;
+  }
 }
 .pattern-files {
   width: min(100%, 720px);
