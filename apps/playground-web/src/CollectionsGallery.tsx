@@ -11,8 +11,6 @@ import {
   Stack,
   Status,
   Text,
-} from "@luma/web";
-import {
   Accordion,
   Avatar,
   DataTable,
@@ -22,8 +20,8 @@ import {
   ListItem,
   ResizablePanels,
   Table,
-} from "../../../packages/web/src/Collections";
-import { Pagination } from "../../../packages/web/src/Controls";
+  Pagination,
+} from "@luma/web";
 
 const roles = ["Viewer", "Editor", "Admin"] as const;
 type Role = (typeof roles)[number];
@@ -472,7 +470,7 @@ export function CollectionsGallery() {
           ))}
         </div>
       </section>
-      <section id="patterns">
+      <section id="team-access">
         <div className="cap">
           <span className="num">13</span>
           <h2>Team access</h2>

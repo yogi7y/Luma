@@ -42,17 +42,27 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   }
   it("uses the desktop scale, the ruler and radius specimens in matching frames", async () => {
     const user = mount("foundations");
-    expect(document.querySelectorAll("#scale .specRow")).toHaveLength(8);
+
     expect(document.querySelectorAll("#space .frame li")).toHaveLength(9);
     expect(document.querySelectorAll("#radius .frame li")).toHaveLength(7);
     expect(
       document.querySelector("#radius strong")?.parentElement?.textContent,
     ).toContain("17 px");
     expect(screen.queryByText("Mobile")).toBeNull();
-    await user.click(screen.getByText("Show all styles"));
     expect(document.querySelectorAll("#scale .specRow")).toHaveLength(18);
-    await user.type(screen.getByPlaceholderText("Try your own text"), "Custom");
-    expect(screen.getAllByText("Custom")).toHaveLength(17);
+    expect(screen.queryByText("Show all styles")).toBeNull();
+    expect(screen.queryByPlaceholderText("Try your own text")).toBeNull();
+    expect(screen.queryByText("Show all colors")).toBeNull();
+    expect(screen.queryByLabelText("Expand colors")).toBeNull();
+    expect(document.querySelectorAll(".cg .palette button")).toHaveLength(22);
+    expect(document.querySelectorAll(".cg [data-token]")).toHaveLength(28);
+    const themeSelect = screen.getByRole("combobox", { name: "Theme" });
+    expect(within(themeSelect).getAllByRole("option")).toHaveLength(8);
+    themeSelect.focus();
+    await user.selectOptions(themeSelect, "Catppuccin Mocha");
+    expect(document.activeElement).toBe(themeSelect);
+    expect((themeSelect as HTMLSelectElement).value).toBe("Catppuccin Mocha");
+    await user.selectOptions(themeSelect, theme);
     await user.click(screen.getByText("Patterns"));
     expect(document.querySelector("main")).toBeNull();
     await user.click(screen.getByText("Applications"));
@@ -67,7 +77,9 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(screen.getAllByText("Save draft")).toHaveLength(3);
     await user.click(screen.getAllByText("Save changes")[0]);
     expect(screen.getByText("Changes saved")).toBeTruthy();
-    expect(screen.queryByRole("separator")).toBeNull();
+    expect(
+      screen.queryByRole("separator", { name: "Resize canvas" }),
+    ).toBeNull();
     const fav = screen.getByLabelText("Favorite");
     await user.click(fav);
     const trigger = screen.getByLabelText("Button details");
@@ -75,7 +87,9 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.keyboard("{Enter}");
     const pane = screen.getByRole("region", { name: "Button details" });
     expect(pane.style.width).toBe(innerWidth / 2 + "px");
-    expect(document.activeElement).toBe(screen.getByRole("separator"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("separator", { name: "Resize canvas" }),
+    );
     await user.selectOptions(
       within(pane).getByLabelText("Variant"),
       "destructive",
@@ -97,7 +111,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   it("resizes by drag and keyboard, collapses and restores proportion with reduced motion", async () => {
     const user = mount();
     await user.click(screen.getByText("Floating"));
-    const grip = screen.getByRole("separator");
+    const grip = screen.getByRole("separator", { name: "Resize canvas" });
     fireEvent.pointerDown(grip, { pointerId: 1, button: 0, clientX: 500 });
     fireEvent.pointerMove(window, { pointerId: 1, clientX: 460 });
     fireEvent.pointerUp(window, { pointerId: 1, clientX: 460 });
@@ -113,7 +127,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.keyboard("{End}");
     expect(grip.getAttribute("aria-valuenow")).toBe(String(innerWidth - 20));
     await user.click(screen.getByLabelText("Restore canvas"));
-    await user.click(screen.getByLabelText("Close canvas"));
+    await user.click(screen.getByRole("button", { name: "Close canvas" }));
     await user.click(screen.getByText("Flush"));
     expect(grip.getAttribute("aria-valuemax")).toBe(String(innerWidth));
     expect(grip.getAttribute("aria-valuenow")).toBe(
@@ -122,8 +136,9 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   });
   it("selects a real week after Sunday", async () => {
     const user = mount();
-    await user.click(screen.getByText("Sun"));
-    await user.click(screen.getByText("Month"));
+    const activity = within(screen.getByText("Activity").closest("section")!);
+    await user.click(activity.getByText("Sun"));
+    await user.click(activity.getByText("Month"));
     expect(screen.getByText("W1 · 84 tasks")).toBeTruthy();
   });
   it("focuses command search then returns focus on cancellation", async () => {

@@ -9,8 +9,6 @@ import {
   Tabs,
   Text,
   Select,
-} from "@luma/web";
-import {
   Callout,
   Confirmation,
   ContentState,
@@ -20,7 +18,8 @@ import {
   Skeleton,
   Toast,
   Tooltip,
-} from "../../../packages/web/src/Feedback";
+} from "@luma/web";
+
 import {
   House,
   Hotel,

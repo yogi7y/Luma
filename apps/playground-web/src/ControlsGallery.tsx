@@ -9,9 +9,6 @@ import {
   Stack,
   Switch,
   Tabs,
-} from "@luma/web";
-import { PanelRight } from "lucide-react";
-import {
   Breadcrumbs,
   Checkbox,
   Chip,
@@ -22,7 +19,8 @@ import {
   SegmentedControl,
   Slider,
   TextArea,
-} from "../../../packages/web/src/Controls";
+} from "@luma/web";
+import { PanelRight } from "lucide-react";
 
 const files = [
   "Release checklist",

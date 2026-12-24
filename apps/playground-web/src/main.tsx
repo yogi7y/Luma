@@ -1,10 +1,13 @@
+import { CollectionsGallery } from "./CollectionsGallery";
+import { ControlsGallery } from "./ControlsGallery";
+import { FeedbackGallery } from "./FeedbackGallery";
 import { Inspector, Sample, type ComponentName } from "./Inspector";
 import { Buttons, ButtonDetails, Motion } from "./Buttons";
 import { TypeScale } from "./TypeScale";
 import { ColorGuide } from "./ColorGuide";
 import React, { useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { SunMedium, Search, PanelRight } from "lucide-react";
+import { SunMedium, Search, PanelRight, ChevronDown } from "lucide-react";
 import {
   LumaProvider,
   Text,
@@ -115,6 +118,27 @@ export function Foundations({ theme }: { theme: Theme }) {
     </>
   );
 }
+function ThemeSelect({
+  label,
+  theme,
+  onChange,
+}: {
+  label: string;
+  theme: Theme;
+  onChange: (theme: Theme) => void;
+}) {
+  return (
+    <div className="theme-select">
+      <Select
+        label={label}
+        options={themeNames}
+        value={theme}
+        onChange={onChange}
+      />
+      <ChevronDown aria-hidden="true" size={16} />
+    </div>
+  );
+}
 export function Components({
   theme,
   onTheme,
@@ -154,12 +178,13 @@ export function Components({
         expanded={panel === "Button" && !collapsed}
         inspect={() => reveal("Button")}
       />
+      <ControlsGallery />
       <div className="grid">
         <Section title="Inputs">
           <Card>
             {sample(
               "Field",
-              <Field label="Project name" defaultValue="Studio library" />,
+              <Field label="Receipt note" defaultValue="Studio supplies" />,
             )}
             {sample(
               "CurrencyField",
@@ -232,6 +257,8 @@ export function Components({
           <p>Drag the divider or focus it and use the left and right arrows.</p>
         </Card>
       </Section>
+      <FeedbackGallery />
+      <CollectionsGallery />
       <Canvas
         title={
           panel && panel !== "Floating" && panel !== "Flush"
@@ -245,12 +272,7 @@ export function Components({
         onClose={() => open("")}
       >
         <div className="canvas-theme">
-          <Select
-            label="Canvas theme"
-            options={themeNames}
-            value={theme}
-            onChange={onTheme}
-          />
+          <ThemeSelect label="Canvas theme" theme={theme} onChange={onTheme} />
         </div>
         {panel === "Button" ? (
           <ButtonDetails />
@@ -338,12 +360,7 @@ export function App() {
             <Search size={17} />
             <span className="shortcut">⌘ K</span>
           </Button>
-          <Select
-            label="Theme"
-            options={themeNames}
-            value={theme}
-            onChange={setTheme}
-          />
+          <ThemeSelect label="Theme" theme={theme} onChange={setTheme} />
         </Row>
       </header>
       {page < 2 && (

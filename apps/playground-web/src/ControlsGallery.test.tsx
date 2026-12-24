@@ -8,8 +8,8 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LumaProvider } from "@luma/web";
-import { DatePicker } from "../../../packages/web/src/Controls";
+import { LumaProvider, DatePicker } from "@luma/web";
+
 import { ControlsGallery } from "./ControlsGallery";
 afterEach(cleanup);
 it.each(["Sage Light", "Rose Dark"] as const)(

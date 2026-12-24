@@ -1,4 +1,7 @@
 @import "@fontsource-variable/figtree/index.css";
+@import "./Controls.css";
+@import "./Feedback.css";
+@import "./Collections.css";
 .luma {
   font: var(--body-md);
   background: var(--desk);

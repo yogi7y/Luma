@@ -331,7 +331,6 @@ header {
 .canvas-theme select.lu-field {
   min-height: 34px;
   padding-block: 4px;
-  max-width: 155px;
 }
 .sample-link {
   min-height: 36px;
@@ -344,4 +343,33 @@ header {
 .sample-link:hover {
   background: var(--soft);
   border-radius: 12px;
+}
+
+.theme-select {
+  position: relative;
+  display: inline-flex;
+  color: var(--ink);
+}
+.theme-select select.lu-field {
+  appearance: none;
+  width: max-content;
+  min-width: 178px;
+  padding-inline: 16px 40px;
+  text-overflow: ellipsis;
+}
+.theme-select svg {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .theme-select select.lu-field {
+    appearance: auto;
+    padding-inline-end: 12px;
+  }
+  .theme-select svg {
+    display: none;
+  }
 }
