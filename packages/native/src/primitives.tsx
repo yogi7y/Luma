@@ -1,3 +1,4 @@
+import { sheetHeight } from "./sheet";
 import React, { createContext, useContext, PropsWithChildren } from "react";
 import {
   StyleSheet,
@@ -590,25 +591,45 @@ export function Canvas({
     { value, move, reduced } = useSpring(0, "smooth");
   const [expanded, set] = useState(false);
   const start = useRef(0);
-  const [size, resize] = useState(0);
-  const offset = size * (stacked ? 0.2 : 0.38);
+  const { height } = useWindowDimensions();
+  const [size, resize] = useState(height);
+  const [chrome, measure] = useState(0),
+    [content, extent] = useState(0);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null),
+    position = useRef(0);
+  const fitted = sheetHeight(size, topInset, chrome, content, expanded);
   const settle = (full: boolean, velocity = 0) => {
     set(full);
-    move(full ? 0 : offset, velocity);
+    move(0, velocity);
   };
   useEffect(() => {
-    if (visible && size) value.setValue(expanded ? 0 : offset);
-  }, [visible, offset, reduced]);
+    if (!visible) {
+      set(false);
+      value.setValue(0);
+      position.current = 0;
+      extent(0);
+      measure(0);
+    }
+  }, [visible, value]);
+  React.useLayoutEffect(() => {
+    const max = Math.max(0, content + chrome - fitted);
+    if (position.current > max) {
+      position.current = max;
+      scroll.current?.scrollTo({ y: max, animated: false });
+    }
+  }, [fitted, chrome, content]);
   const pan = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => !reduced && Math.abs(g.dy) > 4,
     onPanResponderGrant: () => value.stopAnimation((n) => (start.current = n)),
     onPanResponderMove: (_, g) =>
       value.setValue(Math.max(0, start.current + g.dy)),
     onPanResponderRelease: (_, g) => {
-      if (!expanded && g.dy > size * 0.23) onClose();
+      if (!expanded && g.dy > fitted * 0.23) onClose();
       else
         settle(
-          Math.abs(g.vy) > 0.4 ? g.vy < 0 : start.current + g.dy < offset / 2,
+          Math.abs(g.vy) > 0.4
+            ? g.vy < 0
+            : g.dy < -24 || (expanded && g.dy < 24),
           g.vy * 1000,
         );
     },
@@ -640,64 +661,74 @@ export function Canvas({
           AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
       }}
     >
-      <View
-        accessibilityViewIsModal
-        onAccessibilityEscape={onClose}
-        onLayout={(e) => resize(e.nativeEvent.layout.height)}
-        style={{
-          flex: 1,
-          paddingTop: Math.max(topInset + 12, 80),
-          backgroundColor: c["overlay-scrim"],
-        }}
+      <KeyboardAvoidingView
+        style={{ flex: 1, backgroundColor: c["overlay-scrim"] }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <Animated.View
-          style={{
-            flex: 1,
-            ...corners(28),
-            backgroundColor: c.paper,
-            paddingHorizontal: 20,
-            transform: [{ translateY: value }],
-          }}
+        <View
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+          onLayout={(e) => resize(e.nativeEvent.layout.height)}
+          style={{ flex: 1, justifyContent: "flex-end" }}
         >
-          <View
-            {...pan.panHandlers}
-            style={{ alignItems: "center", paddingVertical: 16, gap: 10 }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: c.edge,
-              }}
-            />
-            {!stacked && titleView}
-          </View>
-          <Stack
-            gap={stacked ? 4 : 12}
-            style={{ flexDirection: stacked ? "column" : "row" }}
-          >
-            <Button variant="secondary" onPress={() => settle(!expanded)}>
-              {expanded ? "Collapse" : "Expand"}
-            </Button>
-            <Button variant="quiet" onPress={onClose}>
-              Close
-            </Button>
-          </Stack>
-          <ScrollView
-            automaticallyAdjustKeyboardInsets
-            contentContainerStyle={{
-              paddingTop: 20,
-              gap: stacked ? 16 : 0,
-              paddingBottom:
-                (expanded ? 0 : offset) + Math.max(60, bottomInset + 24),
+          <Animated.View
+            style={{
+              maxHeight: fitted,
+              height: expanded ? fitted : undefined,
+              ...corners(28),
+              backgroundColor: c.paper,
+              paddingHorizontal: 20,
+              transform: [{ translateY: value }],
             }}
           >
-            {stacked && titleView}
-            {children}
-          </ScrollView>
-        </Animated.View>
-      </View>
+            <View onLayout={(e) => measure(e.nativeEvent.layout.height)}>
+              <View
+                {...pan.panHandlers}
+                style={{ alignItems: "center", paddingVertical: 16, gap: 10 }}
+              >
+                <View
+                  style={{
+                    width: 40,
+                    height: 4,
+                    borderRadius: 2,
+                    backgroundColor: c.edge,
+                  }}
+                />
+                {!stacked && titleView}
+              </View>
+              <Stack
+                gap={stacked ? 4 : 12}
+                style={{ flexDirection: stacked ? "column" : "row" }}
+              >
+                <Button variant="secondary" onPress={() => settle(!expanded)}>
+                  {expanded ? "Collapse" : "Expand"}
+                </Button>
+                <Button variant="quiet" onPress={onClose}>
+                  Close
+                </Button>
+              </Stack>
+            </View>
+            <ScrollView
+              ref={scroll}
+              style={{ flexGrow: expanded ? 1 : 0, flexShrink: 1 }}
+              keyboardShouldPersistTaps="handled"
+              onContentSizeChange={(_, height) => extent(height)}
+              onScroll={(e) => {
+                position.current = e.nativeEvent.contentOffset.y;
+              }}
+              scrollEventThrottle={32}
+              contentContainerStyle={{
+                paddingTop: 20,
+                gap: stacked ? 16 : 0,
+                paddingBottom: Math.max(24, bottomInset + 16),
+              }}
+            >
+              {stacked && titleView}
+              {children}
+            </ScrollView>
+          </Animated.View>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

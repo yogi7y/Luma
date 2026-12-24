@@ -43,7 +43,8 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 - Keep the same variants, states, settings and destinations on both platforms. Adapt the inspector to a scrollable bottom sheet on phones. Center the detail title and give the Info action an accessible name. Show the live example before its settings. Keep usage, rules, grouped props, defaults and code inside the sheet. Leave validation beside the input.
 - Preserve the example and its settings while the guide is open. Dismiss the keyboard before opening it. Move accessibility focus into the sheet and return it to Info on dismissal. Respect safe areas and reduced motion.
 - Show eight to ten distinct rows in list demonstrations. Use real destinations for navigation and independent choices for selection. Keep menus and option counts accurate.
-- Give full-page Patterns and Applications examples their own screen without gallery controls. Offer one Project tracker in Applications until it has been reviewed.
+- Give full-page Patterns and Applications examples their own screen without gallery controls. Follow the desktop and phone references for all thirteen applications. Keep legacy tracker data separate.
+- Fit short mobile sheets to their controls and content. Open long sheets at 90% of the available height, respecting safe areas and keyboard space. Keep actions pinned, allow manual expansion and make every item scrollable.
 
 ## Verification
 
