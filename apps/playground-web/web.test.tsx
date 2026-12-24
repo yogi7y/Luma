@@ -59,3 +59,16 @@ it("accepts only six digits in a pasted code", async () => {
   await user.paste("12-34567");
   expect(screen.getByDisplayValue("123456")).toBeTruthy();
 });
+import { colorGuide, palette } from "@luma/core";
+it.each(themeNames)("maps every swatch and role in %s", (theme) => {
+  const { ramps, groups } = colorGuide(theme);
+  expect(ramps.flatMap((r) => r.swatches)).toHaveLength(22);
+  expect(groups).toHaveLength(5);
+  expect(groups.flatMap((g) => g.items)).toHaveLength(28);
+  for (const role of groups.flatMap((g) => g.items)) {
+    expect(role.color).toMatch(/^#[a-f0-9]{6}([a-f0-9]{2})?$/);
+    expect(role.reference).toBeTruthy();
+  }
+  expect(palette(theme)["chart-primary"]).toBe(palette(theme).brand);
+  expect(palette(theme).good).toBe(palette(theme).dark ? "#8be0b7" : "#116548");
+});

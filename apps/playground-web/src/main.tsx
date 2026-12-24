@@ -32,7 +32,7 @@ import {
 } from "@luma/web";
 import {
   themeNames,
-  palette,
+  colorGuide,
   roleNames,
   typography,
   spacing,
@@ -64,59 +64,86 @@ function Foundations({ theme }: { theme: Theme }) {
   const [sample, write] = useState(""),
     [scale, setScale] = useState("Desktop"),
     [all, show] = useState(false),
+    [expanded, expand] = useState(false),
     [copied, copy] = useState("");
-  const colors = palette(theme);
+  const colors = colorGuide(theme);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => copy(""), 3000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  async function copyColor(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      copy("Copied " + value);
+    } catch {
+      copy("Copy manually · " + value);
+    }
+  }
   return (
     <>
-      <Section title="Color">
-        <Card gap={24}>
+      <section>
+        <Row className="between" style={{ marginBottom: 16 }}>
+          <h2>Colors</h2>
+          <Button
+            variant="secondary"
+            aria-expanded={expanded}
+            onPress={() => expand(!expanded)}
+          >
+            {expanded ? "Show fewer colors" : "Show all colors"}
+          </Button>
+        </Row>
+        <Card gap={20}>
           <Row className="between">
             <h3>{theme}</h3>
             <small role="status">
-              {copied || "Select a swatch to copy its value"}
+              {copied || "Select any swatch to copy its value"}
             </small>
           </Row>
-          <div className="swatches">
-            {(
-              [
-                ["Background", "desk"],
-                ["Canvas", "paper"],
-                ["Surface", "soft"],
-                ["Divider", "edge"],
-                ["Signature", "accent"],
-                ["Action", "brand"],
-                ["Secondary", "mute"],
-                ["Ink", "ink"],
-              ] as const
-            ).map(([label, k]) => (
-              <button
-                key={k}
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(colors[k]);
-                    copy("Copied " + colors[k]);
-                  } catch {
-                    copy(colors[k]);
-                  }
-                }}
-              >
-                <i style={{ background: colors[k] }} />
-                {label}
-                <small>{colors[k]}</small>
-              </button>
+          {colors.ramps.map((r) => (
+            <Stack key={r.name} gap={8}>
+              <Text kind="label-md">{r.name}</Text>
+              <div className="swatches">
+                {r.swatches.map(({ label, color, reference }) => (
+                  <button
+                    key={label}
+                    title={"Copy " + reference + " (" + color + ")"}
+                    aria-label={"Copy " + reference + " " + color}
+                    onClick={() => copyColor(color)}
+                  >
+                    <i style={{ background: color }} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </Stack>
+          ))}
+          {expanded &&
+            colors.groups.map((g) => (
+              <Stack key={g.name} gap={8}>
+                <h3>{g.name}</h3>
+                {g.items.map((item) => (
+                  <div key={item.key} className="role-row">
+                    <button
+                      title={"Copy " + item.color}
+                      onClick={() => copyColor(item.color)}
+                    >
+                      <i style={{ background: item.color }} />
+                      {item.label}
+                    </button>
+                    <small>{item.description}</small>
+                    <Text kind="code-sm">{item.reference}</Text>
+                  </div>
+                ))}
+              </Stack>
             ))}
-          </div>
-          <Row>
-            {(["success", "warning", "error", "info"] as const).map(
-              (tone, i) => (
-                <Status key={tone} tone={tone}>
-                  {["Saved", "Pending", "Failed", "In review"][i]}
-                </Status>
-              ),
-            )}
-          </Row>
         </Card>
-      </Section>
+        {copied && (
+          <button className="copy-note" onClick={() => copy("")}>
+            {copied}
+          </button>
+        )}
+      </section>
       <Section title="Typography">
         <Card gap={24}>
           <Row className="between">

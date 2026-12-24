@@ -60,7 +60,7 @@ section > h2 {
 }
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 10px;
 }
 .swatches button {
@@ -74,9 +74,9 @@ section > h2 {
 }
 .swatches i {
   display: block;
-  height: 94px;
+  height: 48px;
   border-radius: 17px;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
   border: 1px solid #8882;
 }
 .swatches small {
@@ -123,4 +123,67 @@ nav button[aria-pressed="true"] {
 }
 .swatches i {
   corner-shape: squircle;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--desk);
+}
+.swatches button {
+  font: var(--label-sm);
+  text-align: center;
+}
+.role-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(200px, 1fr) 2fr 120px;
+  gap: 12px;
+  border-top: 1px solid var(--edge);
+  padding-top: 8px;
+}
+.role-row button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--label-md);
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.role-row i {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+}
+.copy-note {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 17px;
+  border: none;
+  background: var(--ink);
+  color: var(--text-inverse);
+  z-index: 5;
+  font: var(--label-md);
+}
+@media (max-width: 700px) {
+  .swatches {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .role-row {
+    grid-template-columns: 1fr auto;
+  }
+  .role-row small {
+    grid-area: 2/1/3/3;
+  }
+  .role-row button {
+    text-align: left;
+  }
 }

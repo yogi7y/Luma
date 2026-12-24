@@ -294,7 +294,10 @@ export function Status({ tone, children }: Content & { tone: Tone }) {
     <span
       className="lu-status"
       role={tone === "error" ? "alert" : "status"}
-      style={{ color: "var(--" + tone + ")" }}
+      style={{
+        color: "var(--" + tone + ")",
+        background: "var(--feedback-" + tone + "-tint)",
+      }}
     >
       <Icon size={16} />
       {children}
@@ -430,7 +433,7 @@ export function Chart({ data, unit }: { data: Point[]; unit: string }) {
       <Text kind="label-md">
         {data[active]?.label} · {data[active]?.value ?? "No data"} {unit}
       </Text>
-      <svg viewBox="-10 -10 500 145" style={{ color: "var(--brand)" }}>
+      <svg viewBox="-10 -10 500 145" style={{ color: "var(--chart-primary)" }}>
         <path d={path} stroke="currentColor" fill="none" strokeWidth={3} />
         {points.map(
           ({ x, y, value }, i) =>

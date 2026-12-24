@@ -168,23 +168,257 @@ export interface ValueProps {
   error?: string;
 }
 export type Tone = "success" | "warning" | "error" | "info";
+function channels(hex: string) {
+  return hex
+    .slice(1)
+    .match(/../g)!
+    .map((x) => parseInt(x, 16));
+}
+function brightness(hex: string) {
+  const [r, g, b] = channels(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function tint(base: string, color: string, percent = 10) {
+  const c = channels(color);
+  return (
+    "#" +
+    channels(base)
+      .map((v, i) =>
+        Math.round((v * (100 - percent) + c[i] * percent) / 100)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
 export function palette(name: Theme) {
   const t = themes[name];
+  const [danger, warn, info, good] = t.dark
+    ? ["#ffa49b", "#ffd37e", "#94caff", "#8be0b7"]
+    : ["#ad3029", "#825000", "#175b9c", "#116548"];
   return {
     ...t,
-    ...(t.dark
-      ? {
-          success: "#8bd6a4",
-          warning: "#ffcb72",
-          error: "#ff9999",
-          info: "#96caff",
-        }
-      : {
-          success: "#256438",
-          warning: "#865300",
-          error: "#b42635",
-          info: "#235ca4",
-        }),
+    danger,
+    warn,
+    info,
+    good,
+    success: good,
+    error: danger,
+    warning: warn,
+    focus: t.brand,
+    "background-elevated": t.paper,
+    "background-selected": tint(t.paper, t.brand),
+    "background-hover": t.soft,
+    "overlay-scrim": "#11151b55",
+    "text-inverse": t.paper,
+    "action-destructive-background": danger,
+    "text-disabled": t.mute,
+    "feedback-success-tint": tint(t.paper, "#1da56f"),
+    "feedback-warning-tint": tint(t.paper, "#f2ad18", 15),
+    "feedback-info-tint": tint(t.paper, "#2692eb"),
+    "feedback-error-tint": tint(t.paper, "#ee5959"),
+    "chart-primary": t.brand,
+    "chart-comparison": t.mute,
+  };
+}
+export const accentScales = {
+  Sage: [
+    "#edf5ed",
+    "#cbd6cc",
+    "#aab8ab",
+    "#8a9b8c",
+    "#6b7f6e",
+    "#5a715f",
+    "#496451",
+    "#304938",
+    "#182f21",
+  ],
+  Rose: [
+    "#ffe9ed",
+    "#ffbbc7",
+    "#ff879f",
+    "#ff6680",
+    "#ff385c",
+    "#ea2650",
+    "#d50c45",
+    "#9d0836",
+    "#690525",
+  ],
+  Pine: [
+    "#e3f6ee",
+    "#b7d4c8",
+    "#8cb3a4",
+    "#619282",
+    "#357361",
+    "#276350",
+    "#195440",
+    "#103d2f",
+    "#08271e",
+  ],
+  Graphite: [
+    "#fefefe",
+    "#f7f7f7",
+    "#f0f0f0",
+    "#959595",
+    "#444444",
+    "#333333",
+    "#222222",
+    "#141414",
+    "#080808",
+  ],
+  Clay: [
+    "#fcf0e2",
+    "#efd8bd",
+    "#e2c197",
+    "#c7a175",
+    "#ad8255",
+    "#916a43",
+    "#765331",
+    "#5c3e20",
+    "#432910",
+  ],
+  Mauve: [
+    "#f7efff",
+    "#ecddfd",
+    "#e2cafb",
+    "#d6b8f9",
+    "#cba6f7",
+    "#a784d1",
+    "#8563ac",
+    "#644388",
+    "#452566",
+  ],
+};
+
+const groups = {
+  Surfaces: [
+    ["desk", "Background", "Sits behind the page canvas."],
+    ["paper", "Canvas", "Fills pages, cards and dialogs."],
+    ["background-elevated", "Elevated surface", "Fills menus and popovers."],
+    ["soft", "Subtle surface", "Groups related items with a tint."],
+    [
+      "background-selected",
+      "Selected surface",
+      "Marks the selected item.",
+      "Action 10%",
+    ],
+    [
+      "background-hover",
+      "Hover surface",
+      "Highlights the item under the pointer.",
+    ],
+    ["overlay-scrim", "Overlay", "Dims content behind dialogs.", "Dark 33%"],
+  ],
+  "Text & borders": [
+    ["ink", "Primary text", "Sets headings and body text."],
+    ["mute", "Secondary text", "Sets hints, dates and captions."],
+    ["text-inverse", "Inverse text", "Sets text on contrasting fills."],
+    ["line", "Control border", "Outlines fields and controls."],
+    ["edge", "Divider", "Separates rows and sections."],
+  ],
+  "Brand & actions": [
+    ["accent", "Brand accent", "Highlights details like saved icons."],
+    ["brand", "Action", "Fills primary buttons."],
+    ["on", "On action", "Colors primary button labels."],
+    [
+      "action-destructive-background",
+      "Destructive action",
+      "Marks actions like Delete or Remove.",
+    ],
+    ["focus", "Focus", "Marks the focused control."],
+    ["text-disabled", "Disabled", "Identifies unavailable controls."],
+  ],
+  Feedback: [
+    ["good", "Success", "Confirms a completed action."],
+    [
+      "feedback-success-tint",
+      "Success subtle",
+      "Tints success messages.",
+      "Green 10%",
+    ],
+    ["warn", "Warning", "Flags risks before you proceed."],
+    [
+      "feedback-warning-tint",
+      "Warning subtle",
+      "Tints warning messages.",
+      "Amber 15%",
+    ],
+    ["danger", "Error", "Flags errors that need fixing."],
+    ["feedback-error-tint", "Error subtle", "Tints error messages.", "Red 10%"],
+    ["info", "Information", "Highlights notes and updates."],
+    [
+      "feedback-info-tint",
+      "Information subtle",
+      "Tints informational notes.",
+      "Blue 10%",
+    ],
+  ],
+  "Data visualization": [
+    ["chart-primary", "Primary series", "Shows the main values in a chart."],
+    [
+      "chart-comparison",
+      "Comparison series",
+      "Shows a target, baseline or earlier period.",
+    ],
+  ],
+} as const;
+export function colorGuide(name: Theme) {
+  const t = palette(name);
+  const family =
+    name === "Catppuccin Mocha"
+      ? "Mauve"
+      : (name.split(" ")[0] as keyof typeof accentScales);
+  const neutrals = [
+    t.paper,
+    t.soft,
+    t.desk,
+    t.edge,
+    t.line,
+    t.dark ? "#919196" : "#757578",
+    t.mute,
+    t.ink,
+    name === "Rose Light" || name === "Graphite Light" ? "#efefef" : t.on,
+  ].sort((a, b) => brightness(b) - brightness(a));
+  const ramps = [
+    { name: "Neutral", colors: neutrals },
+    { name: family, colors: accentScales[family] },
+    { name: "Feedback", colors: [t.danger, t.warn, t.info, t.good] },
+  ].map(({ name, colors }) => ({
+    name,
+    swatches: colors.map((color, i) => {
+      const label =
+        name === "Feedback"
+          ? ["Red", "Amber", "Blue", "Green"][i] + " " + (t.dark ? 300 : 700)
+          : String((i + 1) * 100);
+      return {
+        label,
+        color,
+        reference: name === "Feedback" ? label : name + " " + label,
+      };
+    }),
+  }));
+  const labels = new Map(
+    ramps.flatMap((r) =>
+      r.swatches
+        .filter(
+          (s) =>
+            r.name !== family || s.color === t.accent || s.color === t.brand,
+        )
+        .map((s) => [s.color, s.reference] as const),
+    ),
+  );
+  return {
+    ramps,
+    groups: Object.entries(groups).map(([name, entries]) => ({
+      name,
+      items: entries.map(([key, label, description, reference]) => ({
+        key,
+        label,
+        description,
+        color: t[key],
+        reference: reference ?? labels.get(t[key]) ?? t[key],
+      })),
+    })),
   };
 }
 export const currency = (amount: number, code = "USD", locale = "en-US") =>

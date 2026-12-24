@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 .luma :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
   text-decoration: underline;
 }
@@ -45,7 +45,7 @@
   color: var(--mute);
 }
 .lu-btn.destructive {
-  background: var(--error);
+  background: var(--action-destructive-background);
 }
 .lu-btn:hover,
 .lu-btn:focus-visible {
@@ -159,7 +159,7 @@ select.lu-field {
   animation: enter 0.24s ease-out;
 }
 .lu-dialog::backdrop {
-  background: #10181542;
+  background: var(--overlay-scrim);
 }
 body:has(.lu-dialog[open]) {
   overflow: hidden;
