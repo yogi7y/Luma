@@ -73,9 +73,6 @@
   }
   .daybreak svg:not(.lucide) {
     height: 100%;
-    width: 72%;
-    left: auto;
-    right: 0;
   }
   .signin-body {
     padding: 0 12px;

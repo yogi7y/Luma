@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   act,
@@ -24,6 +26,19 @@ function navigate(path: string) {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 }
+it("keeps the daybreak artwork full bleed across breakpoints", () => {
+  const css = readFileSync(resolve(__dirname, "Authentication.css"), "utf8");
+  const rules = [
+    ...css.matchAll(/\.daybreak svg:not\(\.lucide\)\s*\{([^}]+)\}/g),
+  ].map((match) => match[1]);
+  expect(rules[0]).toContain("width: 100%");
+  expect(
+    rules.every(
+      (rule) => !rule.includes("width:") || rule.includes("width: 100%"),
+    ),
+  ).toBe(true);
+  expect(css).toMatch(/\.daybreak\s*\{[^}]*overflow: hidden/);
+});
 for (const theme of ["Sage Light", "Rose Dark"] as const) {
   function mount(path = "") {
     navigate(path);
@@ -132,6 +147,11 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
     expect(screen.queryByText("Try again")).toBeNull();
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("Activity updated")).toBeTruthy();
+    expect(
+      within(
+        screen.getByRole("list", { name: "Recent activity" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(8);
     expect(screen.queryByText("Simulate error")).toBeNull();
   });
 }

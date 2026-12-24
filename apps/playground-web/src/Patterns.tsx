@@ -1,3 +1,4 @@
+import { activity } from "../../playground-native/gallery-data";
 import { useRef, useEffect, useState, useSyncExternalStore } from "react";
 import {
   ChevronRight,
@@ -353,15 +354,26 @@ export function ErrorExample() {
       ) : (
         <>
           <p role="status">Activity updated</p>
-          <ul>
-            <li>
-              <NotebookPen size={18} />
-              Research notes edited
-            </li>
-            <li>
-              <FileUp size={18} />
-              Project brief uploaded
-            </li>
+          <ul aria-label="Recent activity">
+            {activity.map(([title, time]) => (
+              <li key={title}>
+                <Icon
+                  icon={title.startsWith("Added") ? FileUp : NotebookPen}
+                  size={18}
+                />
+                {title}
+                <Text
+                  kind="caption"
+                  style={{
+                    marginLeft: "auto",
+                    color: "var(--mute)",
+                    flexShrink: 0,
+                  }}
+                >
+                  {time}
+                </Text>
+              </li>
+            ))}
           </ul>
           <Button variant="secondary" onPress={() => set("loading")}>
             {" "}
