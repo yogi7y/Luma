@@ -160,3 +160,142 @@
     background: Highlight;
   }
 }
+
+.lu-stacks,
+.lu-pie {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+  font: var(--body-sm);
+  font-variant-numeric: tabular-nums;
+}
+.lu-stacks output,
+.lu-pie output {
+  color: var(--mute);
+}
+.lu-stack-columns {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  overflow: auto;
+  padding: 6px;
+  margin: -6px;
+}
+.lu-stack-column {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 30px;
+  color: var(--mute);
+  font: var(--label-sm);
+}
+.lu-stack-parts {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: min(80%, 52px);
+}
+.lu-stack-parts button {
+  border: 0;
+  padding: 0;
+  flex-basis: 0;
+  min-height: 0;
+  border-radius: 6px;
+  corner-shape: squircle;
+  cursor: pointer;
+}
+.lu-stack-parts button[data-active="true"] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
+.lu-stack-parts button:focus-visible {
+  box-shadow: none;
+}
+.lu-stack-key,
+.lu-stack-key span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lu-stack-key {
+  gap: 12px 24px;
+  justify-content: center;
+  font: var(--label-sm);
+}
+.lu-stack-key i,
+.lu-pie-list i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  corner-shape: squircle;
+}
+.lu-pie {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: center;
+  justify-content: center;
+  max-width: 640px;
+  margin-inline: auto;
+  width: 100%;
+}
+.lu-pie svg {
+  width: min(100%, 236px);
+  justify-self: center;
+  display: block;
+}
+.lu-pie svg > * {
+  cursor: pointer;
+  transform-origin: 0 0;
+}
+.lu-pie-list {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.lu-pie-list output {
+  margin: 0 12px 6px;
+}
+.lu-pie-list button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font: var(--label-md);
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-radius: 14px;
+  corner-shape: squircle;
+  background: none;
+  color: var(--ink);
+}
+.lu-pie-list button[data-active="true"] {
+  background: var(--background-selected);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lu-pie svg > * {
+    transition: transform 180ms var(--spring-quick);
+  }
+  .lu-pie-list button {
+    transition: background-color 140ms ease;
+  }
+}
+@media (forced-colors: active) {
+  .lu-stack-parts button,
+  .lu-stack-key i,
+  .lu-pie-list i,
+  .lu-pie svg {
+    forced-color-adjust: none;
+  }
+  .lu-stack-parts button[data-active="true"],
+  .lu-pie-list button[data-active="true"] {
+    outline: 2px solid Highlight;
+  }
+}

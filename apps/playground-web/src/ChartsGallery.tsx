@@ -1,6 +1,8 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import {
   BarChart,
+  StackedBarChart,
+  PieChart,
   TrendChart,
   Card,
   Stack,
@@ -35,10 +37,18 @@ const day = new Intl.DateTimeFormat("en-US", {
 });
 const ranges = ["7 days", "30 days", "90 days"] as const;
 const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
+const series = teams.map(({ label }) => label);
+const breakdown = weekly.map(({ label, value }, i) => {
+  const design = [3, 6, 5, 9, 7, 3, 2][i],
+    engineering = [2, 5, 3, 6, 5, 4, 1][i];
+  return { label, values: [design, engineering, value - design - engineering] };
+});
 export const chartTitles = [
-  "Completed tasks",
-  "Work by team",
-  "Daily visits",
+  "Line chart",
+  "Bar chart",
+  "Horizontal bar chart",
+  "Stacked bar chart",
+  "Pie chart",
 ] as const;
 type Title = (typeof chartTitles)[number];
 
@@ -99,21 +109,54 @@ function Traffic() {
 }
 
 function Example({ name }: { name: Title }) {
-  const horizontal = name === "Work by team";
-  const [selected, select] = useState(horizontal ? 0 : 3);
-  if (name === "Daily visits") return <Traffic />;
-  return (
-    <BarChart
-      label={name}
-      data={horizontal ? teams : weekly}
-      horizontal={horizontal}
-      unit="tasks"
-      selected={selected}
-      onSelect={select}
-    />
+  const [selected, select] = useState(
+    name === "Bar chart" ? 3 : name === "Stacked bar chart" ? 9 : 0,
   );
+  const props = { selected, onSelect: select, unit: "tasks" };
+  switch (name) {
+    case "Line chart":
+      return <Traffic />;
+    case "Bar chart":
+      return <BarChart {...props} label="Completed tasks" data={weekly} />;
+    case "Horizontal bar chart":
+      return (
+        <BarChart {...props} label="Work by team" data={teams} horizontal />
+      );
+    case "Stacked bar chart":
+      return (
+        <StackedBarChart
+          {...props}
+          label="Tasks by day and team"
+          data={breakdown}
+          series={series}
+        />
+      );
+    case "Pie chart":
+      return <PieChart {...props} label="Task share by team" data={teams} />;
+  }
 }
-
+const guides = {
+  "Line chart": [
+    "TrendChart",
+    "Compare a trend over evenly spaced dates. Use a complete previous period for percentage changes.",
+  ],
+  "Bar chart": [
+    "BarChart",
+    "Compare nonnegative counts in order. The tallest bar represents the largest value.",
+  ],
+  "Horizontal bar chart": [
+    "BarChart",
+    "Show how each team contributes to a total. Supply nonnegative counts in a consistent unit.",
+  ],
+  "Stacked bar chart": [
+    "StackedBarChart",
+    "Compare daily totals and the teams behind them. Give each day one nonnegative count per team in the same order as the series labels.",
+  ],
+  "Pie chart": [
+    "PieChart",
+    "Compare shares of one whole. Use a few mutually exclusive categories with nonnegative values and a positive total.",
+  ],
+} as const;
 const fields: Record<keyof BarChartProps, [string, string]> = {
   label: ["string", "Required"],
   data: ["readonly { label: string; value: number }[]", "Required"],
@@ -123,20 +166,37 @@ const fields: Record<keyof BarChartProps, [string, string]> = {
   horizontal: ["boolean", "false"],
 };
 function Guide({ name }: { name: Title }) {
-  const line = name === "Daily visits",
-    horizontal = name === "Work by team";
-  const component = line ? "TrendChart" : "BarChart";
+  const line = name === "Line chart",
+    horizontal = name === "Horizontal bar chart",
+    stacked = name === "Stacked bar chart";
+  const [component, description] = guides[name];
+  const props: Record<string, [string, string]> = { ...fields };
+  if (component !== "BarChart") delete props.horizontal;
+  if (stacked) {
+    props.series = ["readonly string[]", "Required · one label per segment"];
+    props.data = [
+      "readonly { label: string; values: readonly number[] }[]",
+      "Required",
+    ];
+    props.selected = [
+      "number",
+      "Required · day index × series count + series index",
+    ];
+  }
+
   const sample = line
     ? [
         { label: "Mar 1", value: 720 },
         { label: "Mar 2", value: 816 },
         { label: "Mar 3", value: 761 },
       ]
-    : horizontal
-      ? teams
-      : weekly;
+    : stacked
+      ? breakdown
+      : horizontal || name === "Pie chart"
+        ? teams
+        : weekly;
   const code = [
-    'import { Fragment, useState } from "react";',
+    'import { useState } from "react";',
     "import { " + component + ' } from "@luma/web";',
     "",
     "const data = " + JSON.stringify(sample, null, 2) + ";",
@@ -148,6 +208,7 @@ function Guide({ name }: { name: Title }) {
     '      label="' + name + '"',
     '      unit="' + (line ? "visits" : "tasks") + '"',
     "      data={data}",
+    ...(stacked ? ["      series={" + JSON.stringify(series) + "}"] : []),
     ...(horizontal ? ["      horizontal"] : []),
     "      selected={selected}",
     "      onSelect={select}",
@@ -158,13 +219,7 @@ function Guide({ name }: { name: Title }) {
   return (
     <Stack gap={24}>
       <Text kind="heading-lg">{component}</Text>
-      <p>
-        {line
-          ? "Compare a trend over evenly spaced dates. Use a complete previous period for percentage changes."
-          : horizontal
-            ? "Show how each team contributes to a total. Supply nonnegative counts in a consistent unit."
-            : "Compare nonnegative counts in order. The tallest bar represents the largest value."}
-      </p>
+      <p>{description}</p>
       <h3>Live preview</h3>
       <Example name={name} />
       <Stack gap={8}>
@@ -173,20 +228,20 @@ function Guide({ name }: { name: Title }) {
           Hover to preview a value. Click or tap to keep it selected. Use the
           arrow keys to move, or Home and End to jump to the first and last
           values.
+          {stacked &&
+            " Left and right move between days. Up and down move between teams."}
         </p>
         <CodeBlock code={code} />
       </Stack>
       <Stack>
         <h3>Props</h3>
-        {Object.entries(fields).map(([key, [type, status]]) =>
-          line && key === "horizontal" ? null : (
-            <Stack key={key} gap={4}>
-              <Text kind="label-md">{key}</Text>
-              <Text kind="code-sm">{type}</Text>
-              <small>{status}</small>
-            </Stack>
-          ),
-        )}
+        {Object.entries(props).map(([key, [type, status]]) => (
+          <Stack key={key} gap={4}>
+            <Text kind="label-md">{key}</Text>
+            <Text kind="code-sm">{type}</Text>
+            <small>{status}</small>
+          </Stack>
+        ))}
       </Stack>
     </Stack>
   );
@@ -198,34 +253,61 @@ export function ChartsGallery() {
     [collapsed, collapse] = useState(false);
   function chart(name: Title) {
     return (
-      <section id={name === "Completed tasks" ? "metrics" : undefined}>
-        <div className="cap">
-          <h2>
-            <button
-              className="inspect-title"
-              type="button"
-              aria-expanded={active === name && !collapsed}
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                open(name);
-                bump((n) => n + 1);
-              }}
-            >
-              {name}
-            </button>
-          </h2>
-        </div>
-        <Card>
+      <section
+        key={name}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          marginTop: 0,
+          gap: 12,
+          minWidth: 0,
+          gridColumn: name === "Line chart" ? "1/-1" : undefined,
+        }}
+      >
+        <h3>
+          <button
+            className="inspect-title"
+            type="button"
+            aria-expanded={active === name && !collapsed}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              open(name);
+              bump((n) => n + 1);
+            }}
+          >
+            {name}
+          </button>
+        </h3>
+        <Card style={{ flex: 1, justifyContent: "center" }}>
+          {name !== "Line chart" && (
+            <Text kind="label-md">
+              {
+                {
+                  "Bar chart": "Completed tasks",
+                  "Horizontal bar chart": "Work by team",
+                  "Stacked bar chart": "Tasks by day and team",
+                  "Pie chart": "Task share by team",
+                }[name]
+              }
+            </Text>
+          )}
           <Example name={name} />
         </Card>
       </section>
     );
   }
   return (
-    <>
-      {chartTitles.map((name) => (
-        <Fragment key={name}>{chart(name)}</Fragment>
-      ))}
+    <section id="metrics">
+      <h2>Charts</h2>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))",
+          gap: "32px 20px",
+        }}
+      >
+        {chartTitles.map(chart)}
+      </div>
       <Canvas
         title={active + " details"}
         requestKey={request}
@@ -235,6 +317,6 @@ export function ChartsGallery() {
       >
         {active && <Guide key={active} name={active} />}
       </Canvas>
-    </>
+    </section>
   );
 }

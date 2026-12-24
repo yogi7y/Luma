@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LumaProvider } from "@luma/web";
+import { LumaProvider, PieChart, StackedBarChart } from "@luma/web";
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
 afterEach(() => {
   cleanup();
@@ -66,6 +66,97 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s charts", (theme) => {
       expect(document.activeElement?.getAttribute("aria-pressed")).toBe("true");
     },
   );
+  it("pairs each search target with one chart card under Charts", () => {
+    setup();
+    const area = screen
+      .getByRole("heading", { name: "Charts" })
+      .closest("section")!;
+    expect(area.querySelectorAll(".lu-card")).toHaveLength(5);
+    expect(
+      Array.from(
+        area.querySelectorAll(".inspect-title"),
+        (el) => el.textContent,
+      ),
+    ).toEqual(chartTitles);
+  });
+  it("matches the weekly and team totals and navigates a stack in two dimensions", async () => {
+    const user = setup();
+    const plot = within(
+      screen.getByRole("group", { name: "Tasks by day and team" }),
+    );
+    const values = plot
+      .getAllByRole("button")
+      .map((b) => Number(b.getAttribute("aria-label")?.split(" ")[2]));
+    expect(values).toHaveLength(21);
+    const sum = (items: number[]) => items.reduce((a, b) => a + b, 0);
+    expect(
+      [0, 1, 2].map((i) => sum(values.filter((_, j) => j % 3 === i))),
+    ).toEqual([35, 26, 12]);
+    expect(
+      Array.from({ length: 7 }, (_, i) => sum(values.slice(i * 3, i * 3 + 3))),
+    ).toEqual([6, 13, 10, 18, 14, 8, 4]);
+    const mon = plot.getByRole("button", { name: "Mon Engineering 2 tasks" });
+    const tue = plot.getByRole("button", { name: "Tue Research 2 tasks" });
+    await user.click(mon);
+    await user.hover(tue);
+    expect(plot.getByRole("status").textContent).toBe(
+      "Tue · Research · 2 of 13 tasks",
+    );
+    await user.unhover(tue);
+    expect(plot.getByRole("status").textContent).toBe(
+      "Mon · Engineering · 2 of 6 tasks",
+    );
+    await user.keyboard("{ArrowRight}{ArrowUp}");
+    expect(document.activeElement).toBe(tue);
+    expect(tue.getAttribute("aria-pressed")).toBe("true");
+    await user.keyboard("{End}");
+    expect(document.activeElement).toBe(plot.getAllByRole("button")[20]);
+    await user.keyboard("{Home}");
+    expect(document.activeElement).toBe(plot.getAllByRole("button")[0]);
+  });
+  it("pins a slice on click and previews via the pie and keyboard legend", async () => {
+    const user = setup();
+    const group = screen.getByRole("group", { name: "Task share by team" });
+    const legend = within(group);
+    const slices = group.querySelectorAll("path");
+    expect(slices).toHaveLength(3);
+    const status = legend.getByRole("status");
+    await user.click(slices[1]);
+    await user.hover(slices[2]);
+    expect(status.textContent).toBe("Research · 12 of 73 tasks");
+    await user.unhover(slices[2]);
+    expect(status.textContent).toBe("Engineering · 26 of 73 tasks");
+    await user.keyboard("{ArrowRight}");
+    expect(legend.getAllByRole("button")[2].getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    await user.keyboard("{Home}");
+    expect(status.textContent).toBe("Design · 35 of 73 tasks");
+    await user.click(legend.getAllByRole("button")[2]);
+    expect(status.textContent).toBe("Research · 12 of 73 tasks");
+  });
+  it("handles empty series, one nonzero slice and invalid stacks", () => {
+    const props = {
+      label: "Tasks",
+      unit: "tasks",
+      selected: 0,
+      onSelect: vi.fn(),
+    };
+    const { container } = render(
+      <LumaProvider theme={theme}>
+        <PieChart {...props} data={[{ label: "Only", value: 10 }]} />
+        <PieChart {...props} data={[{ label: "None", value: 0 }]} />
+        <StackedBarChart
+          {...props}
+          series={["A", "B"]}
+          data={[{ label: "Today", values: [4] }]}
+        />
+      </LumaProvider>,
+    );
+    expect(container.querySelector("circle")).toBeTruthy();
+    expect(screen.getByText("No data")).toBeTruthy();
+    expect(screen.getByText(/one nonnegative value/)).toBeTruthy();
+  });
   it("compares adjacent periods and restores a pinned visit after pointer preview", async () => {
     const user = setup();
     for (const [label, total, max, first] of [

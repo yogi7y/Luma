@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 export type ChartDatum = { label: string; value: number };
 export type PlotProps = {
@@ -11,7 +11,11 @@ export type PlotProps = {
 export type BarChartProps = PlotProps & { horizontal?: boolean };
 
 const format = new Intl.NumberFormat("en-US").format;
-function usePoint({ data, selected, onSelect }: PlotProps) {
+function usePoint({
+  data,
+  selected,
+  onSelect,
+}: Pick<PlotProps, "selected" | "onSelect"> & { data: readonly unknown[] }) {
   const [hover, preview] = useState<number | null>(null);
   const pinned = Math.max(
     0,
@@ -22,12 +26,50 @@ function usePoint({ data, selected, onSelect }: PlotProps) {
     preview(null);
     onSelect(index);
   }
-  return { active, pinned, select, preview };
+  function navigate(
+    e: KeyboardEvent<HTMLButtonElement>,
+    i: number,
+    series = 1,
+  ) {
+    const count = data.length;
+    const column = i - (i % series);
+    const next: Record<string, number> = {
+      Home: 0,
+      End: count - 1,
+      ArrowLeft: i - series,
+      ArrowRight: i + series,
+      ArrowUp: series === 1 ? i - 1 : column + ((i + 1) % series),
+      ArrowDown: series === 1 ? i + 1 : column + ((i + series - 1) % series),
+    };
+    if (!Object.hasOwn(next, e.key)) return;
+    e.preventDefault();
+    const index = (next[e.key] + count) % count;
+    select(index);
+    e.currentTarget
+      .closest('[role="group"]')
+      ?.querySelectorAll<HTMLButtonElement>("button")
+      [index]?.focus();
+  }
+  function mark(i: number, series = 1) {
+    return {
+      "aria-pressed": i === pinned,
+      "data-active": i === active,
+      tabIndex: i === pinned ? 0 : -1,
+      onPointerEnter: () => preview(i),
+      onPointerLeave: () => preview(null),
+      onPointerCancel: () => preview(null),
+      onFocus: () => preview(null),
+      onClick: () => select(i),
+      onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) =>
+        navigate(e, i, series),
+    };
+  }
+  return { active, pinned, select, preview, mark };
 }
 
 export function BarChart(props: BarChartProps) {
   const { data, label, unit, horizontal } = props;
-  const { active, pinned, select, preview } = usePoint(props);
+  const { active, mark } = usePoint(props);
   if (!data.length) return <span>No data</span>;
   if (data.some((d) => !Number.isFinite(d.value) || d.value < 0))
     return <span>Bar values must be nonnegative numbers</span>;
@@ -45,11 +87,7 @@ export function BarChart(props: BarChartProps) {
         {format(data[active].value)} of {format(total)} {unit} ·{" "}
         {data[active].label}
       </output>
-      <div
-        className="lu-measures"
-        onPointerLeave={() => preview(null)}
-        onPointerCancel={() => preview(null)}
-      >
+      <div className="lu-measures">
         {data.map(({ value, label }, i) => {
           const size = (value / scale) * 100 + "%";
           return (
@@ -57,31 +95,7 @@ export function BarChart(props: BarChartProps) {
               key={i}
               type="button"
               aria-label={label + " " + format(value) + " " + unit}
-              aria-pressed={i === pinned}
-              data-active={i === active}
-              tabIndex={i === pinned ? 0 : -1}
-              onPointerEnter={() => preview(i)}
-              onFocus={() => preview(null)}
-              onClick={() => select(i)}
-              onKeyDown={(e) => {
-                const next: Record<string, number> = {
-                  Home: 0,
-                  End: data.length - 1,
-                  ArrowLeft: i - 1,
-                  ArrowRight: i + 1,
-                  ArrowUp: i - 1,
-                  ArrowDown: i + 1,
-                };
-                if (!Object.hasOwn(next, e.key)) return;
-                e.preventDefault();
-                const index = (next[e.key] + data.length) % data.length;
-                select(index);
-                (
-                  e.currentTarget.parentElement!.children[
-                    index
-                  ] as HTMLButtonElement
-                ).focus();
-              }}
+              {...mark(i)}
             >
               {horizontal ? (
                 <>
@@ -249,6 +263,175 @@ export function TrendChart(props: PlotProps) {
         />
         <output>{describe(active)}</output>
       </label>
+    </div>
+  );
+}
+
+const seriesColors = [
+  "var(--chart-primary)",
+  "color-mix(in srgb,var(--info) 70%,var(--paper))",
+  "color-mix(in srgb,var(--warn) 72%,var(--paper))",
+  "var(--chart-comparison)",
+  "var(--danger)",
+];
+const swatch = (index: number) => seriesColors[index % seriesColors.length];
+
+export type StackedBarChartProps = Omit<PlotProps, "data"> & {
+  series: readonly string[];
+  data: readonly { label: string; values: readonly number[] }[];
+};
+
+export function StackedBarChart(props: StackedBarChartProps) {
+  const { data, label, unit, series } = props;
+  const count = series.length;
+  const values = data.flatMap((row) => row.values);
+  const { active, mark } = usePoint({ ...props, data: values });
+  if (!data.length || !count) return <span>No data</span>;
+  if (
+    data.some((row) => row.values.length !== count) ||
+    values.some((v) => v < 0 || !Number.isFinite(v))
+  )
+    return <span>Provide one nonnegative value per series.</span>;
+  const totals = data.map((row) => row.values.reduce((a, b) => a + b, 0));
+  const max = Math.max(...totals);
+  if (!max) return <span>No data</span>;
+  const row = Math.floor(active / count);
+  return (
+    <div className="lu-stacks" role="group" aria-label={label}>
+      <output>
+        {data[row].label} · {series[active % count]} · {format(values[active])}{" "}
+        of {format(totals[row])} {unit}
+      </output>
+      <div className="lu-stack-columns">
+        {data.map(({ label, values }, i) => (
+          <div className="lu-stack-column" key={i}>
+            <span>{format(totals[i])}</span>
+            <div
+              className="lu-stack-parts"
+              style={{ height: (totals[i] / max) * 172 }}
+            >
+              {values.map((v, j) => (
+                <button
+                  type="button"
+                  key={j}
+                  {...mark(i * count + j, count)}
+                  aria-label={[label, series[j], format(v), unit].join(" ")}
+                  style={{ flexGrow: v, backgroundColor: swatch(j) }}
+                />
+              ))}
+            </div>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="lu-stack-key">
+        {series.map((s, i) => (
+          <span key={i}>
+            <i style={{ background: swatch(i) }} />
+            {s}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function sector(start: number, end: number) {
+  const span = end - start;
+  const radius = 94;
+  const inset = Math.min(0.055, span / 4);
+  const xy = (a: number, r: number) =>
+    [r * Math.cos(a), r * Math.sin(a)].join(",");
+  return [
+    "M",
+    xy(start, 6),
+    "L",
+    xy(start, radius - 5),
+    "Q",
+    xy(start, radius),
+    xy(start + inset, radius),
+    "A",
+    radius,
+    radius,
+    0,
+    span - 2 * inset > Math.PI ? 1 : 0,
+    1,
+    xy(end - inset, radius),
+    "Q",
+    xy(end, radius),
+    xy(end, radius - 5),
+    "L",
+    xy(end, 6),
+    "Q 0 0",
+    xy(start, 6),
+    "Z",
+  ].join(" ");
+}
+
+export function PieChart(props: PlotProps) {
+  const { label, data, unit } = props;
+  const { active, preview, select, mark } = usePoint(props);
+  const legend = useRef<HTMLDivElement>(null);
+  if (data.some((d) => !Number.isFinite(d.value) || d.value < 0))
+    return <span>Slice values must be nonnegative numbers</span>;
+  const total = data.reduce((sum, d) => sum + d.value, 0);
+  if (!total) return <span>No data</span>;
+  let angle = -Math.PI / 2;
+  return (
+    <div className="lu-pie" role="group" aria-label={label}>
+      <svg
+        viewBox="-105 -105 210 210"
+        aria-hidden="true"
+        onPointerLeave={() => preview(null)}
+        onPointerCancel={() => preview(null)}
+      >
+        {data.map(({ value }, i) => {
+          if (!value) return null;
+          const start = angle;
+          angle += (Math.PI * 2 * value) / total;
+          const middle = (start + angle) / 2;
+          const attrs = {
+            fill: swatch(i),
+            onPointerEnter: () => preview(i),
+            onClick: () => {
+              select(i);
+              legend.current
+                ?.querySelectorAll("button")
+                [i]?.focus({ preventScroll: true });
+            },
+            "data-active": i === active,
+          };
+          if (value === total) return <circle key={i} r={94} {...attrs} />;
+          return (
+            <path
+              key={i}
+              d={sector(start, angle)}
+              style={{
+                transform:
+                  "translate(" +
+                  Math.cos(middle) * (i === active ? 7 : 2) +
+                  "px," +
+                  Math.sin(middle) * (i === active ? 7 : 2) +
+                  "px)",
+              }}
+              {...attrs}
+            />
+          );
+        })}
+      </svg>
+      <div className="lu-pie-list" ref={legend}>
+        <output>
+          {data[active].label} · {format(data[active].value)} of {format(total)}{" "}
+          {unit}
+        </output>
+        {data.map(({ label, value }, i) => (
+          <button key={i} type="button" {...mark(i)}>
+            <i style={{ background: swatch(i) }} />
+            <span>{label}</span>
+            <span>{Math.round((value / total) * 1000) / 10}%</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
