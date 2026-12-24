@@ -9,6 +9,10 @@ Review the running app yourself. Leave the implementation untouched. Use reversi
 
 If you built the change, hand the review to a fresh reviewer. For a standalone review, reuse independent QA results for the same revision and flows or ask a separate QA agent for "local UI verification". Use GPT-6.3 Astra at medium effort for delegated work. If the orchestrator assigned the review, get QA evidence through it.
 
+## Enforce the design rules
+
+Read [DESIGN_RULES.md](../../DESIGN_RULES.md) before each pass. Treat every applicable violation as a blocker regardless of score. Inspect the smallest shapes, including spacing bars, for sharp corners and square ends in both themes. Record the screen, state and evidence for each failure. Only close a finding after reproducing the original steps on the fixed build. Reopen it if it still fails. A missing check stays unverified.
+
 ## Reproduce the task
 
 1. Read the brief, spec and [design philosophy](../../DESIGN_PHILOSOPHY.md) and [design rules](../../DESIGN_RULES.md). Ask which platform to review if unspecified. Record the revision, local edits, Playground reference sections, approved mockups and agreed exceptions.

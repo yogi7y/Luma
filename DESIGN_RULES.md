@@ -14,7 +14,8 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 
 ## Shared appearance
 
-- Use continuous squircle corners on cards, fields, buttons and checkboxes. Start with the 17-unit radius token. Use a smaller proportional radius on compact controls. Where continuous curves are unavailable, preserve the radius with rounded corners. Keep circles, pills and flush edges intentional.
+- **Never show sharp corners or square ends.** This applies to every visible Luma shape on web and mobile, including spacing samples, chart bars, swatches, skeletons, focus rings, tooltips and panels. Check nested content, clipping and every frame of a transition.
+- Use continuous squircle corners, starting at 17 units. Scale the radius down for compact shapes and round the ends of thin strokes. Preserve measured widths and heights. Use rounded corners where continuous curves are unavailable. Clip children to the parent curve wherever they meet its edge.
 - Use the shared spacing scale on a 4-point base with 2-point adjustments. Align neighboring headers, cards and content edges. Check horizontal and vertical padding at actual size.
 - Use Figtree roles for the target platform, semantic colors for every theme and Lucide for all interface icons. Give icon-only actions accessible names.
 - Prefer one visible focus treatment. Fields change their existing border color without an extra outer ring. Preserve visible keyboard focus and system high-contrast indicators.

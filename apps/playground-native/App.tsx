@@ -254,7 +254,14 @@ function Detail({ name }: { name: string }) {
     return spacing.map((n) => (
       <Stack key={n} style={{ flexDirection: "row", alignItems: "center" }}>
         <Text style={{ width: 64 }}>{n} pt</Text>
-        <View style={{ width: n, height: 24, backgroundColor: c.brand }} />
+        <View
+          style={{
+            ...corners(12),
+            width: n,
+            height: 24,
+            backgroundColor: c.brand,
+          }}
+        />
       </Stack>
     ));
   if (name === "Border radius")
