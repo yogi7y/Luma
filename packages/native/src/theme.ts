@@ -1,6 +1,6 @@
 import { palette } from "@luma/core";
 
-function mix(from: string, to: string, amount: number) {
+export function mix(from: string, to: string, amount: number) {
   if (from === to || from.length !== 7 || to.length !== 7) return to;
   const channel = (offset: number) => {
     const a = parseInt(from.slice(offset, offset + 2), 16);

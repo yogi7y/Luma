@@ -35,7 +35,13 @@ function highlight(code: string) {
   return parts;
 }
 
-function CopyCode({ code }: { code: string }) {
+function CopyCode({
+  code,
+  language = "TSX",
+}: {
+  code: string;
+  language?: string;
+}) {
   const [status, setStatus] = useState("");
   useEffect(() => {
     if (!status) return;
@@ -54,7 +60,7 @@ function CopyCode({ code }: { code: string }) {
   }
   return (
     <div className="exampleCodeBar">
-      <span>TSX</span>
+      <span>{language}</span>
       <span role="status">{status}</span>
       <Button
         size="small"
@@ -73,7 +79,13 @@ function CopyCode({ code }: { code: string }) {
   );
 }
 
-export function CodeBlock({ code }: { code: string }) {
+export function CodeBlock({
+  code,
+  language = "TSX",
+}: {
+  code: string;
+  language?: string;
+}) {
   const splitProps =
     code.length > 48 &&
     code.startsWith("<") &&
@@ -81,7 +93,7 @@ export function CodeBlock({ code }: { code: string }) {
     !code.includes("\n");
   return (
     <div className="exampleCode">
-      <CopyCode key={code} code={code} />
+      <CopyCode language={language} key={code} code={code} />
       <pre>
         <code className={splitProps ? "splitProps" : undefined}>
           {highlight(code)}

@@ -1,5 +1,8 @@
+import { ViewCode } from "./ViewCode";
+import { Approval, approvalDescription } from "./Approval";
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
-import { Patterns } from "./Patterns";
+
+import { Patterns, patterns, GalleryIndex, applications } from "./Patterns";
 import {
   FoundationGuide,
   FoundationTitle,
@@ -63,6 +66,7 @@ export function Measures() {
   return (
     <>
       <section id="space">
+        <ViewCode name={"Spacing"} />
         <Cap title="Spacing" />
         <div className="frame">
           <ul className="dimensions">
@@ -81,6 +85,7 @@ export function Measures() {
         </div>
       </section>
       <section id="radius">
+        <ViewCode name={"Border radius"} />
         <Cap title="Border radius" />
         <div className="frame">
           <ul className="dimensions">
@@ -96,6 +101,7 @@ export function Measures() {
         </div>
       </section>
       <section id="elevation">
+        <ViewCode name={"Elevation"} />
         <Cap title="Elevation" />
         <div className="frame elevations">
           {["Surface", "Control", "Menu", "Dialog"].map((n) => (
@@ -115,6 +121,61 @@ export function Foundations({ theme }: { theme: Theme }) {
       <Motion />
       <FeedbackGallery iconsOnly />
     </FoundationGuide>
+  );
+}
+function ApplicationTheme({
+  theme,
+  choose,
+}: {
+  theme: Theme;
+  choose: (t: Theme) => void;
+}) {
+  const [open, show] = useState(false),
+    root = React.useRef<HTMLDivElement>(null);
+  function close() {
+    show(false);
+    root.current?.querySelector("button")?.focus({ preventScroll: true });
+  }
+  React.useLayoutEffect(() => {
+    if (open) root.current?.querySelector("input")?.click();
+  }, [open]);
+  return (
+    <div
+      ref={root}
+      className="application-theme"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          show(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }
+      }}
+    >
+      <Button
+        variant="secondary"
+        className="code-float code-fixed"
+        title="Change theme"
+        aria-label="Change theme"
+        aria-expanded={open}
+        onPress={() => show(!open)}
+      >
+        <Palette size={18} />
+      </Button>
+      {open && (
+        <ThemeSelect
+          theme={theme}
+          label="Theme"
+          onChange={(t) => {
+            choose(t);
+            close();
+          }}
+        />
+      )}
+    </div>
   );
 }
 function ThemeSelect({
@@ -179,11 +240,13 @@ export function Components({
         <CurrencyField label="Amount (USD)" value={amount} onChange={set} />,
       )}
       <section id="canvas-example">
+        <ViewCode name={"Canvas"} />
         <div className="cap">
           <h2>
             <button
               type="button"
               className="inspect-title"
+              aria-description={approvalDescription("Canvas")}
               aria-expanded={panel === "Canvas" && !collapsed}
               onClick={(e) => {
                 e.currentTarget.focus({ preventScroll: true });
@@ -191,6 +254,7 @@ export function Components({
               }}
             >
               Canvas
+              <Approval name={"Canvas"} />
             </button>
           </h2>
         </div>
@@ -235,9 +299,16 @@ export function Components({
   );
 }
 function isCollectionLink(hash: string) {
-  return ["#buttons", "#tabs", "#calendar", "#cards", "#checkbox"].includes(
-    hash,
-  );
+  return [
+    "#buttons",
+    "#tabs",
+    "#calendar",
+    "#cards",
+    "#checkbox",
+    "#switch",
+    "#slider",
+    "#dropdown",
+  ].includes(hash);
 }
 function pageIndex(hash: string) {
   if (isCollectionLink(hash)) return pages.indexOf("Components");
@@ -266,9 +337,7 @@ const componentNames = [
   "Status",
   "Callout",
   "Toast",
-  "Tooltip",
   "Confirmation",
-  "Command menu",
   "Progress",
   "Card",
   "ListItem",
@@ -276,17 +345,18 @@ const componentNames = [
   "Accordion",
   "Divider",
 ];
-const patternNames = ["Loading", "Empty", "Error"];
+const patternNames = patterns.map((pattern) => pattern.name);
 const isPatternPage = () =>
-  patternNames.some(
-    (name) => location.hash === "#patterns/" + name.toLowerCase(),
-  );
+  patterns.find(({ slug }) => location.hash === "#patterns/" + slug);
+const currentApplication = () =>
+  applications.find(({ slug }) => location.hash === "#applications/" + slug);
 const commandIcons = {
   Foundations: Layers,
   Icons: Layers,
   Components: Component,
   Patterns: LayoutTemplate,
   Applications: AppWindow,
+  ...Object.fromEntries(applications.map(({ name, icon }) => [name, icon])),
   ...Object.fromEntries(
     patternNames.map((name) => [name + " pattern", LayoutTemplate]),
   ),
@@ -302,7 +372,8 @@ function initialTheme(): Theme {
   }
 }
 export function App() {
-  const fullPage = isPatternPage();
+  const application = currentApplication();
+  const fullPage = application || isPatternPage();
   const destination = React.useRef<string | null>(null);
   const previousRoute = React.useRef(location.hash);
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -319,14 +390,15 @@ export function App() {
       target?.focus({ preventScroll: true });
       return;
     }
-    if (navigation) {
+    if (navigation || fullPage) {
       const from = previousRoute.current;
       previousRoute.current = location.hash;
-      if (location.hash === "#patterns" && from.startsWith("#patterns/")) {
+      if (
+        (location.hash === "#patterns" && from.startsWith("#patterns/")) ||
+        (location.hash === "#applications" && from.startsWith("#applications/"))
+      ) {
         const link = Array.from(
-          document.querySelectorAll<HTMLAnchorElement>(
-            'main a[href^="#patterns/"]',
-          ),
+          document.querySelectorAll<HTMLAnchorElement>("main a.pattern-link"),
         ).find((a) => a.hash === from);
         if (link) {
           link.focus();
@@ -383,20 +455,22 @@ export function App() {
     function key(e: KeyboardEvent) {
       if (
         e.key === "Escape" &&
-        isPatternPage() &&
+        (isPatternPage() || currentApplication()) &&
         !e.defaultPrevented &&
-        !document.querySelector("dialog[open]")
+        !document.querySelector(
+          'dialog[open],.lu-canvas:not([data-state="closed"])',
+        )
       ) {
         e.preventDefault();
-        navigate(2);
+        navigate(currentApplication() ? 3 : 2);
         return;
       }
-      if (!(e.metaKey || e.ctrlKey)) return;
+      if (e.defaultPrevented || !(e.metaKey || e.ctrlKey)) return;
       if (e.key.toLowerCase() === "k") {
         e.preventDefault();
         open((v) => !v);
       } else if (
-        /^[1-3]$/.test(e.key) &&
+        /^[1-4]$/.test(e.key) &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
@@ -420,7 +494,7 @@ export function App() {
                 variant="quiet"
                 key={p}
                 aria-pressed={page === i}
-                title={i < 3 ? "⌘ / Ctrl + " + (i + 1) : undefined}
+                title={"⌘ / Ctrl + " + (i + 1)}
                 onPress={() => navigate(i)}
               >
                 {p}
@@ -443,13 +517,23 @@ export function App() {
       {fullPage && (
         <main
           className="full-pattern"
-          aria-label="Pattern preview"
+          aria-label={application ? "Application preview" : "Pattern preview"}
           tabIndex={-1}
         >
-          <Patterns />
+          {application && <ApplicationTheme theme={theme} choose={setTheme} />}
+          <ViewCode
+            key={location.hash}
+            name={(application ?? isPatternPage())!.name}
+            fixed
+          />
+          {application ? (
+            <application.Demo key={application.slug} />
+          ) : (
+            <Patterns />
+          )}
         </main>
       )}
-      {!fullPage && page < 3 && (
+      {!fullPage && (
         <main
           data-canvas-group=""
           onClick={(event) => {
@@ -488,6 +572,7 @@ export function App() {
               <Foundations theme={theme} />,
               <Components onNavigate={(href) => navigate(pageIndex(href))} />,
               <Patterns />,
+              <GalleryIndex section="Applications" />,
             ][page]
           }
         </main>
@@ -497,10 +582,16 @@ export function App() {
           icons={commandIcons}
           commands={Object.fromEntries([
             ...pages.map((p, i) => [p, () => navigate(i)]),
-            ...patternNames.map((name) => [
+            ...applications.map(({ name, slug }) => [
+              name,
+              () => {
+                location.hash = "#applications/" + slug;
+              },
+            ]),
+            ...patterns.map(({ name, slug }) => [
               name + " pattern",
               () => {
-                location.hash = "#patterns/" + name.toLowerCase();
+                location.hash = "#patterns/" + slug;
               },
             ]),
             [

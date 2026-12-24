@@ -95,13 +95,17 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       await user.click(choices[1]);
       expect(code.textContent).not.toBe(initial);
       if (name === "Avatar") {
-        for (const size of ["Small", "Medium", "Large"]) {
+        for (const [size, person] of Object.entries({
+          Small: "Alex Chen",
+          Medium: "John Doe",
+          Large: "Jamie Kim",
+        })) {
           await user.click(panel.getByRole("button", { name: size }));
-          expect(panel.getByRole("img").getAttribute("data-size")).toBe(
-            size.toLowerCase(),
-          );
+          expect(
+            panel.getByRole("img", { name: person }).getAttribute("data-size"),
+          ).toBe(size.toLowerCase());
           expect(code.textContent).toContain(
-            'size="' + size.toLowerCase() + '"',
+            `<Avatar name="${person}" size="${size.toLowerCase()}" />`,
           );
         }
       }
@@ -157,13 +161,13 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
     },
   );
-  it("shows five consistent navigation rows in " + theme, () => {
+  it("shows eight consistent navigation rows in " + theme, () => {
     setup();
     expect(
       within(
         screen.getByRole("list", { name: "Component links" }),
       ).getAllByRole("link"),
-    ).toHaveLength(5);
+    ).toHaveLength(8);
     expect(screen.queryByText(/Design notes/i)).toBeNull();
   });
   it("retains the public split panel keyboard API in " + theme, async () => {

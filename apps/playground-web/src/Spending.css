@@ -1,0 +1,185 @@
+.spendApp {
+  height: 100dvh;
+  display: flex;
+  font: var(--body-md);
+}
+.spendApp aside {
+  width: 212px;
+  background: var(--desk);
+  border-right: 1px solid var(--edge);
+  display: flex;
+  gap: 6px;
+  flex-direction: column;
+  padding: 28px 12px;
+  overflow: auto;
+}
+.spendApp h2,
+.spProfile,
+.spBar,
+.spRow,
+.spDay,
+.spRow > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.spendApp h2 {
+  font: var(--heading-xl);
+  margin: 0;
+}
+.spendApp aside h2 {
+  font: var(--heading-md);
+  margin: 4px 12px 24px;
+}
+.spendApp aside button,
+.spTotals button {
+  justify-content: flex-start;
+}
+.spendApp aside button span,
+.spTotals button span {
+  margin-left: auto;
+}
+.spendApp small {
+  display: block;
+  font: var(--caption);
+  color: var(--mute);
+}
+.spendApp aside > small {
+  margin: 28px 12px 5px;
+}
+.spProfile {
+  margin-top: auto;
+  padding: 12px;
+}
+.spendMain {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 26px 3% 104px;
+}
+.spBar,
+.spDay {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.spBar h2 {
+  margin-right: auto;
+}
+.spBar {
+  margin-bottom: 16px;
+  align-items: center;
+}
+.spCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 28%);
+  gap: 4%;
+  margin-top: 32px;
+}
+.spCols > div:first-child > .spBar > label {
+  flex: 1;
+  min-width: 135px;
+}
+.spDay {
+  padding: 12px;
+  background: var(--desk);
+  border-radius: 12px;
+  font: var(--label-sm);
+  margin-top: 16px;
+}
+.spRow {
+  border-bottom: 1px solid var(--edge);
+  gap: 4px;
+}
+.spRow > button:first-child {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--label-md);
+  padding: 14px 8px;
+  text-align: left;
+  flex: 1;
+  cursor: pointer;
+}
+.spRow > button > span:nth-child(2) {
+  flex: 1;
+}
+.spRow strong {
+  min-width: 90px;
+  text-align: right;
+}
+.spTotals {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  corner-shape: squircle;
+  padding: 18px;
+}
+.spTotals h3 {
+  font: var(--heading-md);
+  margin: 0;
+}
+.spTotals i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.spTotals hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  margin: 16px 0;
+}
+.spTrack {
+  height: 9px;
+  background: var(--desk);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.spTrack div {
+  height: 100%;
+}
+.spPair {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1050px) {
+  .spendApp {
+    flex-direction: column;
+  }
+  .spendApp aside {
+    flex-direction: row;
+    width: 100%;
+    padding: 10px;
+    flex: none;
+  }
+  .spendApp aside button {
+    flex: none;
+  }
+  .spendApp aside > :is(h2, small, .spProfile) {
+    display: none;
+  }
+  .spCols {
+    gap: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .spCols {
+    grid-template-columns: 1fr;
+  }
+  .spRow > button:first-child > small {
+    display: none;
+  }
+  .spRow strong {
+    min-width: 58px;
+  }
+  .spRow > button:first-child {
+    padding-inline: 0;
+    gap: 7px;
+  }
+  .spPair {
+    grid-template-columns: 1fr;
+  }
+}

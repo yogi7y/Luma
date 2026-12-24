@@ -1,3 +1,5 @@
+import { ViewCode } from "./ViewCode";
+import { Approval, approvalDescription } from "./Approval";
 import { useState } from "react";
 import {
   BarChart,
@@ -112,6 +114,7 @@ function Example({ name }: { name: Title }) {
   const [selected, select] = useState(
     name === "Bar chart" ? 3 : name === "Stacked bar chart" ? 9 : 0,
   );
+
   const props = { selected, onSelect: select, unit: "tasks" };
   switch (name) {
     case "Line chart":
@@ -264,9 +267,11 @@ export function ChartsGallery() {
           gridColumn: name === "Line chart" ? "1/-1" : undefined,
         }}
       >
+        <ViewCode name={name} />
         <h3>
           <button
             className="inspect-title"
+            aria-description={approvalDescription(name)}
             type="button"
             aria-expanded={active === name && !collapsed}
             onClick={(event) => {
@@ -276,6 +281,7 @@ export function ChartsGallery() {
             }}
           >
             {name}
+            <Approval name={name} />
           </button>
         </h3>
         <Card style={{ flex: 1, padding: 24 }}>

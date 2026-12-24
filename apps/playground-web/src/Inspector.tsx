@@ -1,3 +1,5 @@
+import { ViewCode } from "./ViewCode";
+import { Approval, approvalDescription } from "./Approval";
 import { CodeBlock } from "./CodeBlock";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
@@ -49,8 +51,10 @@ const catalog: Catalog = {
       title: ["string", "Required"],
       open: ["boolean", "true"],
       flush: ["boolean", "false"],
+      dismissOnOutsidePress: ["boolean", "true"],
       requestKey: ["number · change to reopen", "Optional"],
       onClose: ["() => void", "Required"],
+      onWidthChange: ["(pixels: number) => void · target width", "Optional"],
       onCollapsedChange: ["(collapsed: boolean) => void", "Optional"],
       children: ["ReactNode", "Optional"],
     },
@@ -69,11 +73,13 @@ export function Sample({
 }) {
   return (
     <section>
+      <ViewCode name={name} />
       <div className="cap">
         <h2>
           <button
             type="button"
             className="inspect-title"
+            aria-description={approvalDescription(name)}
             aria-expanded={expanded}
             onClick={(e) => {
               e.currentTarget.focus({ preventScroll: true });
@@ -81,6 +87,7 @@ export function Sample({
             }}
           >
             {name}
+            <Approval name={name} />
           </button>
         </h2>
       </div>

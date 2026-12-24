@@ -1,0 +1,385 @@
+#sales {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  --faint: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  --shadow: 0 2px 4px var(--shadow-subtle), 0 12px 36px #11182716;
+}
+#sales * {
+  box-sizing: border-box;
+}
+#sales button,
+#sales .flex,
+#sales .mark,
+#sales .face,
+#sales .phase,
+#sales .meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#sales button {
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  justify-content: center;
+  background: none;
+  padding: 5px 8px;
+  min-height: 30px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+#sales button:hover,
+#sales .nav.on,
+#sales .toggle.on {
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+#sales button.border {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--line) 20%, var(--paper));
+  box-shadow: 0 1px 2px #00000012;
+}
+#sales button.solid {
+  background: var(--brand);
+  color: var(--on);
+  font-weight: 600;
+  padding-inline: 12px;
+}
+#sales button.border:hover,
+#sales button.solid:hover {
+  filter: brightness(0.96);
+}
+#sales svg {
+  flex: none;
+}
+#sales .muted,
+#sales small,
+#sales .nav > svg,
+#sales .tool svg,
+#sales thead svg {
+  color: var(--mute);
+}
+#sales small {
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+}
+#sales .push {
+  margin-left: auto;
+}
+#sales .side {
+  flex: none;
+  width: 224px;
+  padding: 12px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--faint);
+  border-right: 1px solid var(--edge);
+  overflow: auto;
+}
+#sales .nav {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 10px;
+  padding: 7px 10px;
+  font-weight: 500;
+  min-height: 35px;
+}
+#sales .nav.on {
+  font-weight: 600;
+}
+#sales .heading {
+  color: var(--mute);
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  margin: 22px 11px 6px;
+}
+#sales .company {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 4px 18px 9px;
+  font: var(--label-lg);
+  letter-spacing: var(--track-label-lg);
+}
+#sales .bottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding: 14px 6px 0;
+  margin-top: auto;
+}
+#sales .bottom small {
+  display: block;
+}
+#sales .mark,
+#sales .face {
+  height: 25px;
+  width: 25px;
+  border-radius: 6px;
+  justify-content: center;
+  background: var(--c, var(--ink));
+  color: var(--text-on-media);
+  flex: none;
+}
+#sales .face {
+  background: color-mix(in srgb, var(--c) 19%, var(--paper));
+  color: color-mix(in srgb, var(--c) 63%, var(--ink));
+  border-radius: 50%;
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  width: 23px;
+  height: 23px;
+}
+#sales .main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+#sales .bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  min-height: 57px;
+  border-bottom: 1px solid var(--edge);
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+}
+#sales .bar strong {
+  font: var(--label-lg);
+  letter-spacing: var(--track-label-lg);
+}
+#sales .tool {
+  min-height: 50px;
+  gap: 5px;
+  padding: 0 16px;
+}
+#sales .divider {
+  width: 1px;
+  height: 18px;
+  background: var(--edge);
+  margin: 0 5px;
+}
+#sales .toggle.on svg,
+#sales .accent {
+  color: var(--brand);
+}
+#sales .scroll {
+  flex: 1;
+  overflow: auto;
+}
+#sales table {
+  border-spacing: 0;
+  white-space: nowrap;
+  width: 100%;
+  text-align: left;
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+#sales td,
+#sales th {
+  padding: 0 12px;
+  height: 47px;
+  border-bottom: 1px solid var(--edge);
+  border-right: 1px solid var(--edge);
+  font-weight: 400;
+}
+#sales th {
+  position: sticky;
+  top: 0;
+  background: var(--faint);
+  height: 36px;
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  z-index: 1;
+  color: var(--mute);
+  padding: 0 5px;
+}
+#sales th:first-child,
+#sales td:first-child {
+  width: 43px;
+  text-align: center;
+  padding: 0 11px;
+  border-right: 0;
+}
+#sales tbody tr {
+  cursor: pointer;
+}
+#sales tbody tr:hover,
+#sales .highlight {
+  background: var(--faint);
+}
+#sales tr.chosen {
+  background: var(--background-selected);
+}
+#sales td > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 320px;
+  overflow: hidden;
+}
+#sales td:nth-child(2) {
+  font-weight: 600;
+  min-width: 189px;
+}
+#sales td button {
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  padding: 3px 6px;
+  margin-left: -6px;
+}
+#sales .phase {
+  color: color-mix(in srgb, var(--c) 75%, var(--ink));
+  background: color-mix(in srgb, var(--c) 12%, var(--paper));
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  border-radius: 6px;
+  gap: 6px;
+  padding: 3px 8px;
+}
+#sales .phase i {
+  height: 9px;
+  width: 9px;
+  box-shadow: inset 0 0 0 2px var(--c);
+  border-radius: 50%;
+}
+#sales .meter {
+  gap: 3px;
+  margin-right: 4px;
+}
+#sales .meter i {
+  width: 4px;
+  height: 14px;
+  background: var(--edge);
+  border-radius: 2px;
+}
+#sales input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand);
+  cursor: pointer;
+  padding: 0;
+  vertical-align: middle;
+  margin: 0;
+}
+#sales .num {
+  color: var(--mute);
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+}
+
+#sales .foot {
+  min-height: 42px;
+  font: var(--caption);
+  letter-spacing: var(--track-caption);
+  color: var(--mute);
+  border-top: 1px solid var(--edge);
+  border-bottom: none;
+}
+#sales .board {
+  display: flex;
+  background: var(--faint);
+  height: 100%;
+  overflow: auto;
+}
+#sales .column {
+  flex: 1 0 267px;
+  border-right: 1px solid var(--edge);
+  padding: 12px 10px;
+  overflow: auto;
+}
+#sales .column.over {
+  background: var(--background-selected);
+}
+#sales button.card {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  background: var(--background-elevated);
+  border-color: var(--edge);
+  box-shadow: 0 1px 3px #00000012;
+  border-radius: 10px;
+  width: 100%;
+  padding: 14px;
+  gap: 11px;
+  margin-top: 9px;
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#sales .card:hover {
+  border-color: var(--brand);
+}
+#sales .full {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+#sales .empty {
+  padding: 60px;
+  text-align: center;
+  color: var(--mute);
+}
+#sales h1 {
+  font: var(--label-lg);
+  margin: 0;
+}
+#sales .side {
+  overflow: auto;
+}
+#sales .bar {
+  flex-wrap: wrap;
+  padding-block: 6px;
+}
+#sales .foot {
+  padding-bottom: 70px;
+}
+#sales .card {
+  margin: 10px 0;
+}
+#sales .mark {
+  color: var(--on);
+}
+#sales .lu-table-scroll {
+  overflow: visible;
+}
+#sales .lu-choice {
+  gap: 0;
+  font-size: 0;
+}
+.sales-log,
+.sales-note {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--edge);
+}
+.sales-note small {
+  font: var(--caption);
+  color: var(--mute);
+}
+@media (max-width: 800px) {
+  #sales .side {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 4;
+    background: var(--desk);
+  }
+  #sales .bar {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  #sales .foot {
+    padding-bottom: 72px;
+  }
+}

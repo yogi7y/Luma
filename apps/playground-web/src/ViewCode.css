@@ -1,0 +1,84 @@
+section:has(> .code-float) {
+  position: relative;
+}
+section:has(> .code-float) > :is(.cap, h3) {
+  padding-inline-end: 54px;
+  min-height: 44px;
+}
+.luma .lu-btn.code-float {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 42px;
+  width: 42px;
+  padding: 0;
+  z-index: 2;
+  border-radius: 16px;
+  corner-shape: squircle;
+  background: var(--paper);
+  color: var(--mute);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 3px 10px #0000000b;
+}
+.luma .lu-btn.code-float:hover {
+  background: var(--soft);
+  color: var(--brand);
+}
+.luma .lu-btn.code-fixed {
+  position: fixed;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  right: calc(env(safe-area-inset-right) + 16px);
+  z-index: 8;
+}
+.lu-canvas .lu-label,
+.lu-canvas .lu-label button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-width: 0;
+}
+.luma .application-theme .code-fixed {
+  right: calc(env(safe-area-inset-right) + 68px);
+}
+.application-theme .theme-select {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  right: calc(env(safe-area-inset-right) + 16px);
+  z-index: 10;
+  background: var(--paper);
+  border-radius: 16px;
+}
+.application-theme .theme-select .lu-options {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.full-pattern:has(.lu-canvas:is([data-state="normal"], [data-state="full"]))
+  .code-fixed {
+  visibility: hidden;
+}
+.source-path {
+  overflow-wrap: anywhere;
+  font: var(--caption);
+  color: var(--mute);
+}
+
+@media (min-width: 741px) {
+  .full-pattern:has(> :is(#stats, #bank, #office)) .lu-btn.code-fixed {
+    top: calc(env(safe-area-inset-top) + 15px);
+    bottom: auto;
+  }
+  .full-pattern:has(> :is(#stats, #bank, #office))
+    .application-theme
+    .theme-select {
+    top: calc(env(safe-area-inset-top) + 68px);
+    bottom: auto;
+  }
+  .full-pattern:has(> :is(#stats, #bank, #office))
+    .application-theme
+    .theme-select
+    .lu-options {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+}

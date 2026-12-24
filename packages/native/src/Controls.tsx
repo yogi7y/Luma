@@ -16,6 +16,7 @@ import {
   TextInput,
   Keyboard,
   GestureResponderEvent,
+  useWindowDimensions,
 } from "react-native";
 import { Check, Minus, Search, X, ChevronDown } from "lucide-react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
@@ -173,6 +174,8 @@ export function SegmentedControl<T extends string>({
   disabled,
 }: Group<T>) {
   const c = useColors();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= 1.3;
   return (
     <Stack gap={8}>
       <Text kind="label-md">{label}</Text>
@@ -182,7 +185,8 @@ export function SegmentedControl<T extends string>({
           ...corners(),
           padding: 4,
           backgroundColor: c.soft,
-          flexDirection: "row",
+          flexDirection: stacked ? "column" : "row",
+          flexWrap: stacked ? "nowrap" : "wrap",
         }}
       >
         {options.map((v) => (
@@ -194,7 +198,9 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(v)}
             style={{
               ...corners(14),
-              flex: 1,
+              flexGrow: stacked ? 0 : 1,
+              flexBasis: stacked || fontScale > 1 ? "auto" : 0,
+              maxWidth: "100%",
               minHeight: 44,
               justifyContent: "center",
               alignItems: "center",
@@ -203,7 +209,9 @@ export function SegmentedControl<T extends string>({
               opacity: disabled ? 0.5 : 1,
             }}
           >
-            <Text kind="label-md">{v}</Text>
+            <Text kind="label-md" style={{ textAlign: "center" }}>
+              {v}
+            </Text>
           </Pressable>
         ))}
       </Stack>
@@ -308,8 +316,9 @@ export function SearchField({
   label,
   value,
   onChange,
+  autoFocus,
   placeholder = label,
-}: Omit<ValueProps, "error"> & { placeholder?: string }) {
+}: Omit<ValueProps, "error"> & { autoFocus?: boolean; placeholder?: string }) {
   const c = useColors(),
     [focus, set] = useState(false);
   return (
@@ -326,6 +335,7 @@ export function SearchField({
     >
       <Search color={c.mute} size={20} />
       <TextInput
+        autoFocus={autoFocus}
         keyboardAppearance={c.dark ? "dark" : "light"}
         accessibilityLabel={label}
         accessibilityRole="search"
@@ -359,28 +369,35 @@ export function SearchField({
     </Stack>
   );
 }
-type DropdownProps<T extends string> = {
+export type DropdownProps<T extends string> = {
   label: string;
+  accessibilityLabel?: string;
   options: readonly T[];
   value: T | null;
   onChange: (v: T | null) => void;
   searchable?: boolean;
   disabled?: boolean;
   clearable?: boolean;
+  disabledOptions?: readonly T[];
+  placeholder?: string;
 };
 export function Dropdown<T extends string>({
+  trigger,
   label,
+  accessibilityLabel = label,
   options,
   value,
   onChange,
   searchable = true,
   disabled,
   clearable = true,
-}: DropdownProps<T>) {
+  disabledOptions = [],
+  placeholder = "Choose an option",
+}: DropdownProps<T> & { trigger?: React.ReactNode }) {
   const c = useColors(),
     [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
-  const matches = filterOptions(options, query);
+  const matches = filterOptions(options, searchable ? query : "");
   function close() {
     Keyboard.dismiss();
     setOpen(false);
@@ -388,55 +405,70 @@ export function Dropdown<T extends string>({
   }
   return (
     <Stack gap={8}>
-      <Text kind="label-md">{label}</Text>
-      <Stack
-        gap={0}
-        style={{
-          ...corners(),
-          borderColor: c.edge,
-          borderWidth: 1,
-          flexDirection: "row",
-          alignItems: "center",
-          opacity: disabled ? 0.5 : 1,
-        }}
-      >
+      {trigger ? (
         <Pressable
-          accessibilityRole="combobox"
-          accessibilityLabel={label}
-          accessibilityValue={{ text: value ?? "Choose an option" }}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          accessibilityValue={{ text: value ?? placeholder }}
           accessibilityState={{ expanded: open, disabled }}
           disabled={disabled}
           onPress={() => setOpen(true)}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flex: 1,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-          }}
         >
-          <Text style={{ flex: 1, color: value ? c.ink : c.mute }}>
-            {value ?? "Choose an option"}
-          </Text>
-          <ChevronDown color={c.brand} size={20} />
+          {trigger}
         </Pressable>
-        {clearable && value !== null && (
-          <Pressable
-            disabled={disabled}
-            accessibilityRole="button"
-            accessibilityLabel={"Clear " + label}
-            onPress={() => onChange(null)}
-            style={{ padding: 12 }}
+      ) : (
+        <>
+          <Text kind="label-md">{label}</Text>
+          <Stack
+            gap={0}
+            style={{
+              ...corners(),
+              borderColor: c.edge,
+              borderWidth: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              opacity: disabled ? 0.5 : 1,
+            }}
           >
-            <X size={20} color={c.mute} />
-          </Pressable>
-        )}
-      </Stack>
-      <Dialog visible={open} title={label} onClose={close}>
+            <Pressable
+              accessibilityRole="combobox"
+              accessibilityLabel={accessibilityLabel}
+              accessibilityValue={{ text: value ?? placeholder }}
+              accessibilityState={{ expanded: open, disabled }}
+              disabled={disabled}
+              onPress={() => setOpen(true)}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                flex: 1,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+              }}
+            >
+              <Text style={{ flex: 1, color: value ? c.ink : c.mute }}>
+                {value ?? placeholder}
+              </Text>
+              <ChevronDown color={c.brand} size={20} />
+            </Pressable>
+            {clearable && value !== null && (
+              <Pressable
+                disabled={disabled}
+                accessibilityRole="button"
+                accessibilityLabel={"Clear " + accessibilityLabel}
+                onPress={() => onChange(null)}
+                style={{ padding: 12 }}
+              >
+                <X size={20} color={c.mute} />
+              </Pressable>
+            )}
+          </Stack>
+        </>
+      )}
+      <Dialog visible={open} title={accessibilityLabel} onClose={close}>
         <Stack>
           {searchable && (
             <SearchField
-              label={"Search " + label}
+              label={"Search " + accessibilityLabel}
               value={query}
               onChange={setQuery}
             />
@@ -444,26 +476,40 @@ export function Dropdown<T extends string>({
           {!matches.length && (
             <Text accessibilityLiveRegion="polite">No matches found</Text>
           )}
-          {matches.map((v) => (
-            <Pressable
-              key={v}
-              accessibilityRole="button"
-              accessibilityState={{ selected: v === value }}
-              onPress={() => {
-                onChange(v);
-                close();
-              }}
-              style={{
-                minHeight: 48,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <Text style={{ flex: 1 }}>{v}</Text>
-              {v === value && <Check color={c.brand} size={20} />}
-            </Pressable>
-          ))}
+          {matches.map((v) => {
+            const blocked = disabledOptions.includes(v);
+            return (
+              <Pressable
+                key={v}
+                accessibilityRole="button"
+                disabled={blocked}
+                accessibilityState={{
+                  selected: v === value,
+                  disabled: blocked,
+                }}
+                onPress={() => {
+                  onChange(v);
+                  close();
+                }}
+                style={{
+                  minHeight: 48,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <Text style={{ flex: 1, color: blocked ? c.mute : c.ink }}>
+                  {v}
+                </Text>
+                {blocked && (
+                  <Text kind="caption" style={{ color: c.mute }}>
+                    Unavailable
+                  </Text>
+                )}
+                {v === value && <Check color={c.brand} size={20} />}
+              </Pressable>
+            );
+          })}
         </Stack>
       </Dialog>
     </Stack>
@@ -595,9 +641,6 @@ export function DatePicker(props: DatePickerProps) {
           style={{ transform: [{ rotate: cursor ? "180deg" : "0deg" }] }}
         />
       </Pressable>
-      {props.mode === "multiple" && dates.length > 0 && (
-        <Text kind="body-sm">{dates.map((d) => formatDate(d)).join(", ")}</Text>
-      )}
       {cursor && (
         <Stack gap={4}>
           <Stack
@@ -678,11 +721,62 @@ export function DatePicker(props: DatePickerProps) {
           ))}
         </Stack>
       )}
+      {props.mode === "multiple" && dates.length > 0 && (
+        <Text kind="body-sm">{dates.map((d) => formatDate(d)).join(", ")}</Text>
+      )}
       {clear && dates.length > 0 && (
         <Button variant="quiet" onPress={clear}>
           {range ? "Clear range" : "Clear"}
         </Button>
       )}
     </Stack>
+  );
+}
+
+export function Pagination({
+  page,
+  pages,
+  onChange,
+  label = "Pagination",
+}: {
+  page: number;
+  pages: number;
+  onChange: (page: number) => void;
+  label?: string;
+}) {
+  const total = Number.isFinite(pages) ? Math.max(0, Math.floor(pages)) : 0;
+  if (!total) return null;
+  const current = Number.isFinite(page)
+    ? Math.min(total, Math.max(1, Math.floor(page)))
+    : 1;
+  return (
+    <View
+      accessibilityLabel={label}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 8,
+      }}
+    >
+      <Button
+        variant="secondary"
+        disabled={current === 1}
+        onPress={() => onChange(current - 1)}
+      >
+        Previous
+      </Button>
+      <Text accessibilityLiveRegion="polite" kind="caption">
+        Page {current} of {total}
+      </Text>
+      <Button
+        variant="secondary"
+        disabled={current === total}
+        onPress={() => onChange(current + 1)}
+      >
+        Next
+      </Button>
+    </View>
   );
 }

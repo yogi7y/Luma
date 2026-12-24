@@ -3,10 +3,11 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "web": "pnpm --filter playground-web dev",
-    "build": "pnpm -r build",
-    "check": "tsc --noEmit",
-    "test": "vitest run",
-    "native": "pnpm --filter playground-native start"
+    "build": "node scripts/sources.mjs && pnpm -r build",
+    "check": "node scripts/sources.mjs && tsc --noEmit",
+    "test": "node scripts/sources.mjs && vitest run",
+    "native": "pnpm --filter playground-native start",
+    "postinstall": "node scripts/sources.mjs"
   },
   "devDependencies": {
     "@luma/core": "workspace:*",

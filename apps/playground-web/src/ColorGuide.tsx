@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { FoundationTitle } from "./FoundationGuide";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { colorGuide, type Theme } from "@luma/core";
@@ -82,6 +83,7 @@ export function ColorGuide({ theme }: { theme: Theme }) {
   }
   return (
     <section id="color" className="cg" aria-labelledby="colorTitle">
+      <ViewCode name={"Colors"} />
       <div className="cap">
         <FoundationTitle topic="Colors" id="colorTitle" />
         <span className="cg-tail">Select any swatch to copy its value</span>

@@ -1,0 +1,441 @@
+#office {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--desk);
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+#office header {
+  max-width: none;
+  margin: 0;
+  width: 100%;
+  flex-wrap: nowrap;
+  justify-content: center;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 3%;
+  gap: 28px;
+  border-bottom: 1px solid var(--edge);
+  flex: none;
+}
+#office header strong {
+  font: var(--heading-sm);
+  letter-spacing: var(--track-heading-sm);
+  flex: 1;
+}
+#office header button {
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding: 3px 6px 0;
+  font-weight: 500;
+  color: var(--mute);
+}
+#office header button.on {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+#office .officeBody {
+  overflow: auto;
+  padding: 22px 2.6% 36px;
+}
+#office .tools {
+  display: flex;
+  align-items: end;
+  gap: 18px;
+  margin-bottom: 19px;
+}
+#office .tools label,
+#office .officeCaption {
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  color: var(--mute);
+  text-transform: uppercase;
+  display: grid;
+  gap: 5px;
+}
+#office select {
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  color: var(--ink);
+  border-color: var(--line);
+  min-width: 150px;
+}
+#office .tools label:first-child {
+  width: 27%;
+}
+#office .metrics,
+#office section {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  overflow: hidden;
+}
+#office .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 19px 0;
+}
+#office .metrics > div {
+  padding: 0 8%;
+  border-right: 1px solid var(--edge);
+}
+#office .metrics strong {
+  font: var(--metric-sm);
+  letter-spacing: var(--track-metric-sm);
+}
+#office .plots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+#office h3 {
+  font: var(--heading-sm);
+  letter-spacing: var(--track-heading-sm);
+}
+#office .plots section {
+  padding: 17px 22px;
+}
+#office .figure {
+  height: clamp(158px, 20vh, 224px);
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  margin-top: 8px;
+}
+#office .ring {
+  width: 36%;
+  max-width: clamp(152px, 19vh, 214px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+}
+#office .ring div {
+  width: 70%;
+  height: 70%;
+  display: grid;
+  place-content: center;
+  background: var(--paper);
+  border-radius: 50%;
+  font: var(--heading-sm);
+  letter-spacing: var(--track-heading-sm);
+  text-align: center;
+}
+#office .legend {
+  flex: 1;
+  min-width: 0;
+}
+#office .legend button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+  padding: 6px 4px;
+}
+#office .legend button:hover,
+#office tr:hover {
+  background: var(--background-hover);
+}
+#office .legend strong {
+  margin-left: auto;
+}
+#office i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+#office .bars button > span {
+  width: 33%;
+  text-align: left;
+}
+#office .bar {
+  flex: 1;
+  background: var(--desk);
+  height: 14px;
+}
+#office .bar div {
+  height: 100%;
+}
+#office .bars strong {
+  min-width: 62px;
+  text-align: right;
+}
+#office .head {
+  padding: 13px 19px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#office .head .field {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  border-color: var(--line);
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+  color: var(--ink);
+}
+#office .field {
+  width: 190px;
+}
+#office .field > span {
+  display: flex;
+  color: var(--mute);
+}
+#office .field input {
+  min-width: 0;
+}
+#office .field:focus-within {
+  border-color: var(--focus);
+}
+#office #report {
+  overflow-x: auto;
+}
+#office table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font: var(--body-sm);
+  letter-spacing: var(--track-body-sm);
+}
+#office td,
+#office th {
+  padding: 0 16px;
+  height: clamp(36px, 4.5vh, 50px);
+  border-top: 1px solid var(--edge);
+  white-space: nowrap;
+}
+#office th {
+  background: var(--desk);
+  color: var(--mute);
+  font: var(--label-sm);
+  letter-spacing: var(--track-label-sm);
+}
+#office td:first-child,
+#office th:first-child {
+  text-align: left;
+}
+#office .group {
+  font-weight: 600;
+}
+#office .child td:first-child {
+  padding-left: 50px;
+}
+#office .child button {
+  color: var(--info);
+}
+#office td button:hover,
+#office th button:hover {
+  text-decoration: underline;
+}
+#office .pos {
+  color: var(--success);
+}
+#office .neg {
+  color: var(--danger);
+}
+@media (max-width: 1150px) {
+  #office .plots section {
+    padding: 12px;
+  }
+  #office .figure {
+    gap: 3%;
+  }
+  #office .tools {
+    gap: 9px;
+  }
+  #office td,
+  #office th {
+    padding: 0 10px;
+  }
+  #office .legend button {
+    font: var(--label-sm);
+    letter-spacing: var(--track-label-sm);
+    padding-block: 5px;
+  }
+  #office .bars button > span {
+    width: 36%;
+  }
+  #office .head {
+    gap: 8px;
+  }
+  #office .field {
+    width: 150px;
+  }
+}
+@media (max-height: 780px) {
+  #office header {
+    height: 49px;
+  }
+  #office .officeBody {
+    padding-top: 12px;
+  }
+  #office .metrics {
+    padding: 10px 0;
+  }
+  #office .tools {
+    margin-bottom: 12px;
+  }
+  #office .plots {
+    margin: 10px 0;
+  }
+  #office .figure {
+    height: 154px;
+  }
+  #office .legend button {
+    padding-block: 5px;
+  }
+  #office .head {
+    padding-block: 8px;
+  }
+}
+#office section,
+#office h3 {
+  margin: 0;
+}
+#office .officeBody {
+  padding-bottom: 100px;
+}
+#office .row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#office header {
+  padding-right: max(124px, 3%);
+}
+#office .lu-btn {
+  min-height: 0;
+  border-radius: 8px;
+  gap: 6px;
+}
+#office .tools label:nth-child(3) {
+  margin-left: auto;
+}
+#office .tools select {
+  width: 100%;
+  text-transform: none;
+}
+#office .lu-allocation {
+  width: 36%;
+  max-width: clamp(152px, 19vh, 214px);
+  font: var(--metric-sm);
+}
+#office .lu-allocation small {
+  display: block;
+}
+#office .bar,
+#office .bar span {
+  border-radius: 8px;
+}
+#office .legend button {
+  padding: 6px;
+  min-height: 30px;
+}
+#office .field input {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--body-sm);
+  width: 100%;
+}
+#office .head .field {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 10px;
+}
+#office .field input:focus-visible {
+  outline: none;
+}
+#office .head .field:focus-within {
+  border-color: var(--focus);
+}
+#office table .lu-btn {
+  font: inherit;
+  padding: 4px 0;
+  color: inherit;
+}
+#office td:not(:first-child),
+#office th:not(:first-child) {
+  text-align: right;
+}
+#office .child small {
+  display: block;
+  white-space: normal;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+#office .none {
+  padding: 20px;
+  text-align: center;
+}
+@media (max-width: 1000px) {
+  #office .plots {
+    grid-template-columns: 1fr;
+  }
+  #office .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+  #office .tools,
+  #office .head {
+    flex-wrap: wrap;
+  }
+  #office .tools label:first-child {
+    width: auto;
+  }
+  #office header span.row {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  #office {
+    height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  }
+  #office header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  #office header strong {
+    display: none;
+  }
+  #office .tools label,
+  #office .tools label:first-child {
+    flex: 1;
+    min-width: 135px;
+  }
+  #office .tools select {
+    min-width: 0;
+  }
+  #office .figure {
+    height: auto;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #office .legend {
+    width: 100%;
+  }
+  #office .lu-allocation {
+    width: 65%;
+  }
+  #office .metrics strong {
+    font: var(--heading-sm);
+    overflow-wrap: anywhere;
+  }
+  #office .head .field {
+    margin-left: 0;
+  }
+  #office .plots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

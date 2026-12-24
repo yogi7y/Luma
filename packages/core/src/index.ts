@@ -461,3 +461,51 @@ export function series(data: Point[], width: number, height: number) {
   });
   return { points, path };
 }
+
+export { commandScore } from "./commandScore.js";
+
+export const pipelineColors = [
+  "#777e90",
+  "#367de3",
+  "#9960d5",
+  "#dc8b13",
+  "#159561",
+  "#d65757",
+] as const;
+export const allocationColors = (brand: string) => [
+  brand,
+  "#318798",
+  "#6276bd",
+  "#bd863c",
+  "#8d73a7",
+  "#789758",
+];
+export type AllocationProps = {
+  label: string;
+  data: readonly { label: string; value: number; color: string }[];
+  onSelect?: (index: number) => void;
+};
+export function allocationSegments(data: AllocationProps["data"]) {
+  const total = data.reduce(
+    (sum, d) => sum + (Number.isFinite(d.value) && d.value > 0 ? d.value : 0),
+    0,
+  );
+  let start = 0;
+  return data
+    .map((d, index) => {
+      const share =
+        total && Number.isFinite(d.value) ? Math.max(0, d.value) / total : 0;
+      const segment = { ...d, start, share, index };
+      start += share;
+      return segment;
+    })
+    .filter((d) => d.share > 0);
+}
+
+export const wealthColors = (brand: string, ink: string) => [
+  brand,
+  tint(ink, "#cd9246", 82),
+  tint(ink, "#5796ae", 84),
+  "#ac82b4",
+  "#bd7060",
+];

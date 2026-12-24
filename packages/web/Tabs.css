@@ -59,12 +59,17 @@
   corner-shape: round;
   border-color: var(--edge);
 }
-.lu-tabs[data-variant="pill"] .lu-tab-indicator {
-  background: var(--background-selected);
-  box-shadow: none;
+@media (prefers-reduced-motion: no-preference) {
+  .lu-tabs[data-variant="pill"] .lu-btn {
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out;
+  }
 }
 .lu-tabs[data-variant="pill"]
   .lu-btn:is([aria-pressed="true"], [aria-selected="true"]) {
+  background-color: var(--background-selected);
   border-color: var(--brand);
   color: var(--brand);
 }

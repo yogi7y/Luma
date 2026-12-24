@@ -1,7 +1,12 @@
+import { ViewCode } from "./ViewCode";
+import { activity, documents } from "../../playground-native/gallery-data";
 import { Approval, approvalDescription } from "./Approval";
 import { useState, type ComponentProps } from "react";
 import {
   FileText,
+  ToggleRight,
+  SlidersHorizontal,
+  ListFilter,
   CalendarDays,
   MousePointerClick,
   PanelsTopLeft,
@@ -360,22 +365,25 @@ function ShapeName({ name }: { name: keyof typeof shapeIcons }) {
   );
 }
 function ListExample({ variant }: { variant: string }) {
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   if (variant === "Activity")
     return (
       <List density="compact" aria-label="Recent activity">
-        <ListItem
-          leading={<PencilLine size={16} />}
-          trailing={<small>2 min ago</small>}
-        >
-          Updated project brief
-        </ListItem>
-        <ListItem
-          leading={<FilePlus size={16} />}
-          trailing={<small>1 hr ago</small>}
-        >
-          Added a sketch
-        </ListItem>
+        {activity.map(([action, time]) => (
+          <ListItem
+            key={action}
+            leading={
+              action.startsWith("Added") ? (
+                <FilePlus size={16} />
+              ) : (
+                <PencilLine size={16} />
+              )
+            }
+            trailing={<small>{time}</small>}
+          >
+            {action}
+          </ListItem>
+        ))}
       </List>
     );
   if (variant === "Navigation")
@@ -390,9 +398,12 @@ function ListExample({ variant }: { variant: string }) {
               "#checkbox",
               SquareCheck,
             ],
-            ["Tabs", "Switch between views", "#tabs", PanelsTopLeft],
+            ["Tabs", "Move between views", "#tabs", PanelsTopLeft],
             ["DatePicker", "Pick dates or a range", "#calendar", CalendarDays],
             ["Card", "Group related content", "#cards", CreditCard],
+            ["Switch", "Turn a setting on or off", "#switch", ToggleRight],
+            ["Slider", "Adjust a numeric value", "#slider", SlidersHorizontal],
+            ["Dropdown", "Find an option by name", "#dropdown", ListFilter],
           ] as const
         ).map(([title, description, href, Icon]) => (
           <ListItem
@@ -409,12 +420,19 @@ function ListExample({ variant }: { variant: string }) {
     );
   return (
     <List aria-label="Select documents">
-      <ListItem
-        selection={{ checked, onChange: setChecked }}
-        leading={<FileText size={18} />}
-      >
-        Project brief
-      </ListItem>
+      {documents.map((title) => (
+        <ListItem
+          key={title}
+          selection={{
+            checked: !!checked[title],
+            onChange: (value) =>
+              setChecked((current) => ({ ...current, [title]: value })),
+          }}
+          leading={<FileText size={18} />}
+        >
+          {title}
+        </ListItem>
+      ))}
     </List>
   );
 }
@@ -499,6 +517,11 @@ export function PagedShapes({
     </Stack>
   );
 }
+const avatarNames: Record<string, string> = {
+  Small: "Alex Chen",
+  Medium: "John Doe",
+  Large: "Jamie Kim",
+};
 function Preview({ name, variant }: { name: Example; variant?: string }) {
   switch (name) {
     case "Card":
@@ -510,14 +533,14 @@ function Preview({ name, variant }: { name: Example; variant?: string }) {
     case "Avatar":
       return variant ? (
         <Avatar
-          name="Alex Chen"
+          name={avatarNames[variant]}
           size={variant.toLowerCase() as "small" | "medium" | "large"}
         />
       ) : (
         <Row gap={16}>
-          <Avatar name="Alex Chen" size="small" />
-          <Avatar name="Mira Rao" />
-          <Avatar name="Jamie Kim" size="large" />
+          <Avatar name={avatarNames.Small} size="small" />
+          <Avatar name={avatarNames.Medium} />
+          <Avatar name={avatarNames.Large} size="large" />
         </Row>
       );
     case "Accordion":
@@ -571,6 +594,7 @@ export function CollectionsGallery() {
                 : name.toLowerCase().replaceAll(" ", "-")
             }
           >
+            <ViewCode name={name} />
             <div className="cap" style={{ marginBottom: 12 }}>
               <h2>
                 <button
@@ -683,11 +707,12 @@ return (
   },
   List: listExamples,
   ListItem: listExamples,
-  Avatar: {
-    Small: '<Avatar name="Alex Chen" size="small" />',
-    Medium: '<Avatar name="Alex Chen" size="medium" />',
-    Large: '<Avatar name="Alex Chen" size="large" />',
-  },
+  Avatar: Object.fromEntries(
+    Object.entries(avatarNames).map(([size, name]) => [
+      size,
+      `<Avatar name="${name}" size="${size.toLowerCase()}" />`,
+    ]),
+  ),
   Accordion: {
     Closed:
       '<Accordion title="What is a polygon?">\n  A closed shape with straight sides.\n</Accordion>',

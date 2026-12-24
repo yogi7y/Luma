@@ -1,0 +1,342 @@
+.stayApp {
+  height: 100dvh;
+  overflow: auto;
+  padding: 34px 5% 108px;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--body-md);
+}
+.stayApp h2 {
+  font: var(--heading-xl);
+  margin: 0;
+}
+.stayApp h3 {
+  font: var(--heading-md);
+  margin: 0;
+}
+.stayApp small {
+  font: var(--caption);
+  color: var(--mute);
+  display: block;
+}
+.stBetween,
+.stayHead,
+.stayTabs,
+.stayHead > div,
+.stRule,
+.stPerks span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stBetween,
+.stayHead {
+  justify-content: space-between;
+}
+.stayHead {
+  flex-wrap: wrap;
+}
+.stayTabs button[aria-pressed="true"] {
+  background: var(--desk);
+  color: var(--ink);
+}
+.staySearch {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 7px 8px;
+  margin: 28px auto 40px;
+  max-width: 850px;
+  border: 1px solid var(--edge);
+  border-radius: 40px;
+  box-shadow: 0 3px 15px #0001;
+}
+.staySearch label {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 26px;
+  font: var(--label-sm);
+}
+.staySearch label + label {
+  border-left: 1px solid var(--edge);
+}
+.staySearch :is(input, select) {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font: var(--body-sm);
+  height: 24px;
+  min-width: 0;
+}
+.staySearch option {
+  background: var(--paper);
+}
+.staySearch button {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.stayRail + .stayRail {
+  margin-top: 34px;
+}
+.stayRail > .stBetween {
+  margin-bottom: 12px;
+  min-height: 32px;
+}
+.stayRail > .stBetween button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 0;
+  margin-left: 6px;
+}
+.stayTrack {
+  --count: 6;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + 18px) / var(--count) - 18px);
+  gap: 18px;
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 5px;
+  margin: -5px;
+  scroll-padding: 5px;
+}
+.stayTrack article {
+  position: relative;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.stayOpen,
+.stayPhotos button,
+.stayHeart {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+.stayOpen > span:first-child {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.18;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  corner-shape: squircle;
+}
+.stayOpen img,
+.stayPhotos img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stayOpen b {
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--caption);
+  padding: 4px 9px;
+  border-radius: 20px;
+}
+.stayHeart {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  color: white;
+  filter: drop-shadow(0 1px 2px #0007);
+  width: 40px;
+  height: 40px;
+  text-align: center;
+}
+.stayOpen strong {
+  font: var(--label-md);
+}
+.stayOpen .stBetween {
+  align-items: start;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.stayOpen small {
+  white-space: nowrap;
+}
+.stayListing {
+  max-width: 1120px;
+  margin: auto;
+}
+.stayPhotos {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: clamp(250px, 28vw, 440px);
+  gap: 8px;
+  border-radius: 22px;
+  corner-shape: squircle;
+  overflow: hidden;
+  margin: 24px 0 32px;
+}
+.stayPhotos button {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  outline-offset: -4px;
+}
+.stayPhotos button:first-child {
+  grid-row: span 2;
+}
+.stayDetails,
+.stayReview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 38%);
+  gap: 8%;
+  align-items: start;
+}
+.stRule {
+  padding: 20px 0;
+  border-top: 1px solid var(--edge);
+  margin-top: 14px;
+  font: var(--label-md);
+}
+.stRule img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.stPerks,
+.stDates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.stPerks {
+  margin-top: 20px;
+}
+.stDates {
+  gap: 6px;
+}
+.stDates input {
+  min-width: 0;
+  width: 100%;
+}
+.stayBill {
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  corner-shape: squircle;
+  box-shadow: 0 5px 24px #0001;
+  padding: 24px;
+}
+.stayBill small {
+  text-align: center;
+}
+.stayReview {
+  border-top: 1px solid var(--edge);
+  margin-top: 36px;
+  padding-top: 22px;
+  grid-template-columns: 1fr 2fr;
+  align-items: center;
+}
+.stayReview > div:first-child {
+  text-align: center;
+}
+.stayReview h2 {
+  font: var(--metric-lg);
+}
+.stayReview .stRule {
+  margin: 0;
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stayOpen img,
+  .stayPhotos img {
+    transition: transform 0.22s ease;
+  }
+  .stayOpen:hover img,
+  .stayPhotos button:hover img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 1400px) {
+  .stayTrack {
+    --count: 5;
+  }
+}
+@media (max-width: 1140px) {
+  .stayTrack {
+    --count: 4;
+  }
+}
+@media (max-width: 880px) {
+  .stayTrack {
+    --count: 3;
+  }
+  .stayTabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .stayDetails,
+  .stayReview {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+@media (max-width: 660px) {
+  .stayApp {
+    padding: 20px 16px 100px;
+  }
+  .stayTrack {
+    --count: 2;
+  }
+  .staySearch {
+    flex-wrap: wrap;
+    border-radius: 24px;
+    padding: 12px;
+  }
+  .staySearch label {
+    padding: 6px;
+    min-width: 46%;
+  }
+  .staySearch label:nth-child(3) {
+    border: 0;
+  }
+  .stayHead > div {
+    gap: 0;
+  }
+  .stayHead button {
+    padding-inline: 10px;
+  }
+  .stayOpen .stBetween {
+    display: block;
+  }
+  .stayOpen b {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  .stayPhotos {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 2fr 1fr 1fr;
+    height: 380px;
+  }
+  .stayPhotos button:first-child {
+    grid-row: auto;
+    grid-column: span 2;
+  }
+  .stayBill {
+    padding: 14px;
+  }
+  .stayListing h2 {
+    font: var(--heading-lg);
+  }
+}

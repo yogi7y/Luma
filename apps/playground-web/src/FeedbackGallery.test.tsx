@@ -37,11 +37,6 @@ it.each(["Sage Light", "Rose Dark"] as const)(
         <FeedbackGallery iconsOnly />
       </LumaProvider>,
     );
-    const show = screen.getByText("Save changes");
-    fireEvent.focus(show);
-    expect(screen.getByRole("tooltip").textContent).toBe("Save this draft");
-    fireEvent.keyDown(show, { key: "Escape" });
-    expect(screen.queryByRole("tooltip")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Success" }));
     const notification = screen.getByText("Changes saved");
     fireEvent.mouseEnter(notification);
@@ -84,7 +79,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     expect(panel.textContent).toContain("Variants");
   },
 );
-it("copies standalone SVG and runs a command from the keyboard", async () => {
+it("copies standalone SVG", async () => {
   const writeText = vi.fn();
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   HTMLDialogElement.prototype.showModal = function () {
@@ -108,11 +103,6 @@ it("copies standalone SVG and runs a command from the keyboard", async () => {
   expect(writeText).toHaveBeenCalledWith(
     expect.stringContaining('xmlns="http://www.w3.org/2000/svg"'),
   );
-  fireEvent.click(screen.getByText("Open command menu"));
-  const input = screen.getByRole("textbox");
-  fireEvent.keyDown(input, { key: "ArrowDown" });
-  fireEvent.keyDown(input, { key: "Enter" });
-  expect(screen.getByRole("dialog", { name: "Delete draft?" })).toBeTruthy();
 });
 it.each(["Sage Light", "Rose Dark"] as const)(
   "opens every inspector from its heading in %s",
@@ -135,7 +125,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     const buttons = container.querySelectorAll<HTMLButtonElement>(
       "section h2 button.inspect-title",
     );
-    expect(buttons).toHaveLength(8);
+    expect(buttons).toHaveLength(6);
     expect(screen.queryByText("Keyboard shortcuts")).toBeNull();
     expect(screen.queryByText("No lists yet")).toBeNull();
     const defaults: Record<string, string> = {
@@ -182,11 +172,6 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       expect(cards).toHaveLength(1);
       expect(cards[0].querySelector("pre")).toBeNull();
       const rows = panel.querySelector("dl")!.querySelectorAll("div:has(> dt)");
-      if (component === "CommandMenu") {
-        expect(cards[0].querySelectorAll("dl")[1].textContent).toContain(
-          "readonly string[]",
-        );
-      }
       expect(rows).toHaveLength(counts[component]);
       for (const row of rows) {
         const prop = row.querySelector("dt")!.textContent;

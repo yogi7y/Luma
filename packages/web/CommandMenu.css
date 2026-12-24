@@ -222,3 +222,13 @@
     outline-offset: -2px;
   }
 }
+.lu-dialog.lu-command[data-inline] {
+  position: relative;
+  inset: auto;
+  display: block;
+  margin: auto;
+  max-height: calc(100dvh - 110px);
+}
+.lu-command[data-inline] .lu-command-body {
+  max-height: calc(100dvh - 110px);
+}

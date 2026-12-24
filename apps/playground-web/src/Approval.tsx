@@ -1,7 +1,24 @@
-import { SquareCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
 const approved = new Set([
   "Type scale",
+  "Icons",
+  "Colors",
+  "Authentication",
+  "Loading",
+  "Empty",
+  "Error",
+  "Tabs",
+  "Toast",
+  "Confirmation",
+  "Progress",
+  "ListItem",
+  "Avatar",
+  "Accordion",
+  "Divider",
+  "Pie chart",
+  "Horizontal bar chart",
+  "Bar chart",
   "Spacing",
   "Border radius",
   "Elevation",
@@ -13,7 +30,13 @@ const approved = new Set([
   "SegmentedControl",
   "Chip",
   "Slider",
-  "Tabs",
+  "Field",
+  "Dropdown",
+  "TextArea",
+  "CurrencyField",
+  "Canvas",
+  "Status",
+  "Callout",
   "DatePicker",
   "Breadcrumbs",
   "Card",
@@ -22,7 +45,13 @@ const approved = new Set([
 export function Approval({ name }: { name: string }) {
   return approved.has(name) ? (
     <span className="approval" aria-hidden="true" title="Approved">
-      <SquareCheck size={16} aria-hidden="true" />
+      <CircleCheck
+        size={16}
+        fill="var(--success)"
+        color="var(--paper)"
+        strokeWidth={2.75}
+        aria-hidden="true"
+      />
     </span>
   ) : null;
 }

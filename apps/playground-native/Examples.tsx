@@ -1,20 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Animated, Pressable } from "react-native";
 import {
   CheckSquare,
   Tag,
   CircleDot,
   SlidersHorizontal,
-  Search,
   CalendarDays,
-  ChevronDown,
   ListFilter,
   Columns2,
   Info,
+  Heart,
   Bell,
-  LoaderCircle,
-  Inbox,
-  RefreshCw,
   Square,
 } from "lucide-react-native";
 import {
@@ -26,16 +22,13 @@ import {
   RadioGroup,
   Slider,
   Dropdown,
-  SearchField,
-  Select,
   Chip,
   SegmentedControl,
   DatePicker,
   type DatePickerRange,
+  Dialog,
   Callout,
   Toast,
-  ContentState,
-  Status,
   useColors,
   useSpring,
   springs,
@@ -48,23 +41,19 @@ export const examples = {
   "Radio group": CircleDot,
   Slider: SlidersHorizontal,
   Dropdown: ListFilter,
-  Select: ChevronDown,
   Chip: Tag,
   "Segmented control": Columns2,
-  Search,
   "Date picker": CalendarDays,
   Callout: Info,
   Toast: Bell,
-  Loading: LoaderCircle,
-  "Empty state": Inbox,
-  "Retryable error": RefreshCw,
   Card: Square,
 };
 export const usage = {
+  Icons:
+    "Use Lucide for every interface icon. Import the named icon from lucide-react-native. Give an icon-only button an accessibility label that describes its action.",
   Text: "Choose a role for the meaning of each line. Use metric roles for aligned numbers.",
   Stack:
     "Group related items vertically and adjust the gap to show how closely they belong together.",
-  List: "Group related destinations under one heading. Place dividers only between rows.",
   "List item":
     "Give the whole row one action. Use the leading icon to help readers scan.",
   Button:
@@ -75,8 +64,6 @@ export const usage = {
     "Label the value above the input. Keep the entry visible when validation fails.",
   "Currency field":
     "Include the currency in the label. Keep the editable amount separate from its formatted display.",
-  "OTP field":
-    "Use one field for a six-digit code so people can paste it or use autofill.",
   Tabs: "Switch between related views while keeping the current screen open.",
   Status: "Describe the result in words so color is never the only signal.",
   Dialog:
@@ -91,24 +78,14 @@ export const usage = {
     "Drag or tap the track for an approximate value. Assistive controls adjust one step at a time.",
   Dropdown:
     "Filter a long list by typing. Clear the search to see all options or clear the selection to start over.",
-  Select:
-    "Use a short list when one choice is required and search would add extra work.",
   Chip: "Toggle a single filter without leaving the current view.",
   "Segmented control":
     "Switch between a few short, related options in the same space.",
-  Search:
-    "Filter as people type and leave the query intact when no results match.",
   "Date picker":
     "Choose one date, toggle several dates or select both ends of a range. Use the arrows to move between months.",
   Callout: "Keep important context next to the action it affects.",
   Toast:
     "Confirm a completed action briefly. Keep critical information on screen instead.",
-  Loading:
-    "Show a placeholder while the duration is unknown. Replace it with the result when ready.",
-  "Empty state":
-    "Explain why the list is empty and offer a useful first action.",
-  "Retryable error":
-    "Keep the current work intact and offer a retry when a request fails.",
   Card: "Group related content on a single surface. Use padding to separate it from neighboring content.",
 };
 const cities = [
@@ -125,25 +102,25 @@ const cities = [
 export function ControlDemo({ name }: { name: string }) {
   const [checked, check] = useState(false),
     [disabled, disable] = useState(false),
-    [mixed, mix] = useState(false);
-  const [level, setLevel] = useState(40),
+    [mixed, mix] = useState(true);
+  const [updates, subscribe] = useState(true),
+    [digest, weekly] = useState(false),
+    [topics, changeTopics] = useState(["Design"]),
+    [owner, assign] = useState<string | null>("Maya Chen"),
+    [expanded, expand] = useState(false);
+  const [level, setLevel] = useState(65),
     [city, setCity] = useState<string | null>(null),
-    [query, search] = useState(""),
-    [choice, choose] = useState("Daily"),
+    [choice, choose] = useState(name === "Radio group" ? "Can edit" : "Day"),
     [date, pick] = useState<Date | null>(new Date()),
     [mode, setMode] = useState("Single"),
     [multiple, setMultiple] = useState<Date[]>([]),
     [range, setRange] = useState<DatePickerRange>([]);
-  const [retry, setRetry] = useState<"error" | "loading" | "done">("error");
-  useEffect(() => {
-    if (retry === "loading") {
-      const timer = setTimeout(() => setRetry("done"), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [retry]);
   const group = {
-    label: "Summary",
-    options: ["Daily", "Weekly", "Monthly"],
+    label: name === "Radio group" ? "Access" : "Period",
+    options:
+      name === "Radio group"
+        ? ["Can edit", "Can view"]
+        : ["Day", "Week", "Month"],
     value: choice,
     onChange: choose,
     disabled,
@@ -151,15 +128,25 @@ export function ControlDemo({ name }: { name: string }) {
   const settings = (
     <Switch label="Disabled" value={disabled} onChange={disable} />
   );
-  const matches = cities.filter((v) =>
-    v.toLowerCase().includes(query.trim().toLowerCase()),
-  );
   switch (name) {
     case "Checkbox":
       return (
         <>
           <Checkbox
-            label="Select all reminders"
+            label="Email updates"
+            checked={updates}
+            onChange={subscribe}
+            disabled={disabled}
+          />
+          <Checkbox
+            label="Weekly digest"
+            checked={digest}
+            onChange={weekly}
+            disabled={disabled}
+          />
+          <Checkbox label="Required" checked disabled onChange={() => {}} />
+          <Checkbox
+            label="Select all files"
             checked={checked}
             disabled={disabled}
             indeterminate={mixed}
@@ -186,13 +173,6 @@ export function ControlDemo({ name }: { name: string }) {
           {settings}
         </>
       );
-    case "Select":
-      return (
-        <>
-          <Select {...group} />
-          {settings}
-        </>
-      );
     case "Dropdown":
       return (
         <>
@@ -201,11 +181,22 @@ export function ControlDemo({ name }: { name: string }) {
             options={cities}
             value={city}
             onChange={setCity}
-            searchable={!checked}
+            placeholder="Choose a city"
+            disabledOptions={["Madrid"]}
+            clearable={!checked}
             disabled={disabled}
           />
+          <Dropdown
+            label="Project owner"
+            options={["Maya Chen", "Alex Kim", "Sam Rivera", "Priya Rao"]}
+            value={owner}
+            onChange={assign}
+            disabledOptions={["Alex Kim"]}
+            disabled={disabled}
+            clearable={!checked}
+          />
           <Switch
-            label="Searchable"
+            label="Allow clearing"
             value={!checked}
             onChange={(v) => check(!v)}
           />
@@ -215,12 +206,23 @@ export function ControlDemo({ name }: { name: string }) {
     case "Chip":
       return (
         <>
-          <Chip
-            checked={checked}
-            label="Unread"
-            onChange={check}
-            disabled={disabled}
-          />
+          <Stack gap={8} style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {["Design", "Research", "Engineering"].map((topic) => (
+              <Chip
+                key={topic}
+                label={topic}
+                checked={topics.includes(topic)}
+                onChange={(on) =>
+                  changeTopics(
+                    on
+                      ? [...topics, topic]
+                      : topics.filter((item) => item !== topic),
+                  )
+                }
+                disabled={disabled}
+              />
+            ))}
+          </Stack>
           {settings}
         </>
       );
@@ -228,41 +230,18 @@ export function ControlDemo({ name }: { name: string }) {
       return (
         <>
           <Slider
-            label="Volume"
+            label="Progress"
             value={level}
             onChange={setLevel}
-            step={5}
             disabled={disabled}
             format={(n) => n + "%"}
           />
           {settings}
         </>
       );
-    case "Search":
-      return (
-        <>
-          <SearchField label="Search cities" value={query} onChange={search} />
-          {matches.length ? (
-            matches.map((v) => <Text key={v}>{v}</Text>)
-          ) : (
-            <ContentState
-              state="empty"
-              title="No matching cities"
-              description="Try a shorter name."
-              action={<Button onPress={() => search("")}>Clear search</Button>}
-            />
-          )}
-        </>
-      );
     case "Date picker":
       return (
         <>
-          <SegmentedControl
-            label="Selection mode"
-            options={["Single", "Multiple", "Range"]}
-            value={mode}
-            onChange={setMode}
-          />
           {mode === "Range" ? (
             <DatePicker
               key={mode}
@@ -289,6 +268,12 @@ export function ControlDemo({ name }: { name: string }) {
               </Button>
             </>
           )}
+          <SegmentedControl
+            label="Selection mode"
+            options={["Single", "Multiple", "Range"]}
+            value={mode}
+            onChange={setMode}
+          />
         </>
       );
     case "Callout":
@@ -316,59 +301,24 @@ export function ControlDemo({ name }: { name: string }) {
           )}
         </>
       );
-    case "Loading":
-      return (
-        <>
-          {checked ? (
-            <Status tone="success">Reminders loaded</Status>
-          ) : (
-            <ContentState
-              state="loading"
-              title="Loading reminders…"
-              lines={3}
-            />
-          )}
-          <Button onPress={() => check(!checked)}>
-            {checked ? "Load again" : "Finish loading"}
-          </Button>
-        </>
-      );
-    case "Empty state":
-      return checked ? (
-        <>
-          <Text>Morning walk</Text>
-          <Button onPress={() => check(false)}>Remove reminder</Button>
-        </>
-      ) : (
-        <ContentState
-          state="empty"
-          title="No reminders yet"
-          description="Add a reminder for your morning walk."
-          action={<Button onPress={() => check(true)}>Add reminder</Button>}
-        />
-      );
-    case "Retryable error":
-      return retry === "error" ? (
-        <ContentState
-          state="error"
-          title="Couldn’t load reminders"
-          description="Check your connection and try again."
-          onRetry={() => setRetry("loading")}
-        />
-      ) : retry === "loading" ? (
-        <ContentState state="loading" title="Loading reminders…" />
-      ) : (
-        <>
-          <Status tone="success">Reminders loaded</Status>
-          <Button onPress={() => setRetry("error")}>Simulate error</Button>
-        </>
-      );
     case "Card":
       return (
         <>
           <Card style={{ padding: checked ? 12 : 20 }}>
-            <Text kind="heading-sm">Meeting notes</Text>
-            <Text>Review open questions before Friday.</Text>
+            <Text kind="heading-sm">Circle</Text>
+            <Text>A circle has no corners.</Text>
+          </Card>
+          <Card style={{ padding: checked ? 12 : 20 }}>
+            <Text kind="heading-sm">Square</Text>
+            <Text>A square has four equal sides.</Text>
+            {expanded && <Text>Each corner is a right angle.</Text>}
+            <Button
+              size="small"
+              variant="secondary"
+              onPress={() => expand(!expanded)}
+            >
+              {expanded ? "Show less" : "Show more"}
+            </Button>
           </Card>
           <Switch label="Compact" value={checked} onChange={check} />
         </>
@@ -376,11 +326,44 @@ export function ControlDemo({ name }: { name: string }) {
   }
 }
 export function Motion() {
+  const c = useColors(),
+    [saved, save] = useState(false),
+    [alerts, toggle] = useState(false),
+    [delivery, open] = useState(false),
+    spring = useSpring(1, "snappy");
   return (
     <>
-      <Text>
-        Tap a track to move its marker. Tap again during motion to reverse it.
-      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={saved ? "Saved" : "Save"}
+        accessibilityState={{ selected: saved }}
+        onPress={() => {
+          save(!saved);
+          if (!spring.reduced) spring.value.setValue(0.76);
+          spring.move(1, 3);
+        }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          alignSelf: "flex-start",
+          gap: 8,
+          padding: 14,
+          backgroundColor: c.soft,
+          ...corners(16),
+        }}
+      >
+        <Animated.View style={{ transform: [{ scale: spring.value }] }}>
+          <Heart color={c.brand} fill={saved ? c.brand : "none"} size={20} />
+        </Animated.View>
+        <Text kind="label-md">{saved ? "Saved" : "Save"}</Text>
+      </Pressable>
+      <Switch label="Alerts" value={alerts} onChange={toggle} />
+      <Button variant="secondary" onPress={() => open(true)}>
+        Delivery
+      </Button>
+      <Dialog title="Delivery" visible={delivery} onClose={() => open(false)}>
+        <Text>Free delivery in 2–4 days.</Text>
+      </Dialog>
       {(Object.keys(springs) as (keyof typeof springs)[]).map((p) => (
         <Track preset={p} key={p} />
       ))}

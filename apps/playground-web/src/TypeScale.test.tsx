@@ -15,7 +15,9 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       </LumaProvider>,
     );
     expect(container.querySelectorAll(".specText")).toHaveLength(17);
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("button").getAttribute("aria-label")).toBe(
+      "View code for Type scale",
+    );
     expect(screen.queryByRole("searchbox")).toBeNull();
     expect(screen.queryByText("Mobile")).toBeNull();
     expect(screen.getByText("Quarterly review").style.fontSize).toBe("36px");
