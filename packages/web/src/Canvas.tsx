@@ -128,6 +128,7 @@ export function Canvas({
     function show(active: boolean, flush: boolean) {
       detach();
       if (active) {
+        el.dataset.layout = flush ? "flush" : "floating";
         inset = flush ? 0 : 10;
         if (!el.contains(document.activeElement))
           origin = document.activeElement as HTMLElement;
@@ -295,7 +296,6 @@ export function Canvas({
       role="region"
       aria-label={title}
       className="lu-canvas"
-      data-layout={flush ? "flush" : "floating"}
       data-state={mode}
     >
       <div

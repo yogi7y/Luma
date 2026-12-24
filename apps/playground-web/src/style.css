@@ -227,8 +227,6 @@ header {
   align-items: center;
   justify-items: start;
   gap: 15.12px 10px;
-  min-width: 660px;
-  padding: 7px;
 }
 .matrix .lu-btn {
   min-width: 114px;
@@ -281,6 +279,7 @@ header {
 }
 @media (max-width: 960px) {
   .matrix {
+    padding: 7px;
     min-width: 560px;
     grid-template-columns: 76px repeat(4, 1fr);
     gap: 15px 6px;

@@ -4,6 +4,8 @@
   background: var(--desk);
   color: var(--ink);
   accent-color: var(--brand);
+  --action-primary-hover: #0001;
+  --action-primary-pressed: #0002;
 }
 .luma * {
   box-sizing: border-box;
@@ -35,6 +37,7 @@
   white-space: nowrap;
 }
 .lu-btn::after {
+  transition: background 100ms;
   content: "";
   position: absolute;
   inset: -1px;
@@ -56,10 +59,10 @@
   background: var(--action-destructive-background);
 }
 .lu-btn:is(:hover, .matrix .hover):not(:disabled)::after {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: var(--action-primary-hover);
 }
 .lu-btn:is(:active, .matrix .pressed):not(:disabled)::after {
-  background: color-mix(in srgb, currentColor 21%, transparent);
+  background: var(--action-primary-pressed);
 }
 .lu-btn:is(.secondary, .quiet):is(:hover, .matrix .hover):not(
     :disabled

@@ -164,3 +164,32 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s", (theme) => {
     expect(container.querySelector("circle")?.getAttribute("cx")).toBe("240");
   });
 });
+import { Canvas } from "@luma/web";
+it.each(["Sage Light", "Rose Dark"] as const)(
+  "keeps the outgoing flush layout during a closing spring in %s",
+  (theme) => {
+    vi.stubGlobal("matchMedia", () =>
+      Object.assign(new EventTarget(), { matches: false }),
+    );
+    let frame: FrameRequestCallback;
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      frame = cb;
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    const show = (open: boolean) => (
+      <LumaProvider theme={theme}>
+        <Canvas title="Test" flush={open} open={open} onClose={() => {}} />
+      </LumaProvider>
+    );
+    const { rerender } = render(show(true));
+    const pane = screen.getByRole("region");
+    frame!(performance.now() + 1000);
+    rerender(show(false));
+    frame!(performance.now() + 35);
+    expect(pane.hidden).toBe(false);
+    expect(pane.dataset.layout).toBe("flush");
+    frame!(performance.now() + 1000);
+    expect(pane.hidden).toBe(true);
+  },
+);
