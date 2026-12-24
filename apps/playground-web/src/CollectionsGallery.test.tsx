@@ -5,7 +5,11 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Divider, LumaProvider, ResizablePanels, Row, Stack } from "@luma/web";
-import { CollectionsGallery } from "./CollectionsGallery";
+import {
+  CollectionsGallery,
+  ShapeTable,
+  PagedShapes,
+} from "./CollectionsGallery";
 const css = readFileSync(
   resolve(__dirname, "../../../packages/web/Collections.css"),
   "utf8",
@@ -56,18 +60,7 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
   }
   it("opens each heading and restores keyboard focus in " + theme, async () => {
     const user = setup();
-    for (const name of [
-      "Card",
-      "List",
-      "ListItem",
-      "Avatar",
-      "Accordion",
-      "Divider",
-      "Table",
-      "DataTable",
-      "Filters",
-      "Pagination",
-    ]) {
+    for (const name of ["Card", "ListItem", "Avatar", "Accordion", "Divider"]) {
       const label = name === "Pagination" ? "Paginated table" : name;
       const heading = screen.getByRole("heading", { name: label });
       const trigger = within(heading).getByRole("button", { name: label });
@@ -91,27 +84,6 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
         expect(within(row).getByText(/^(Required|Optional)/)).toBeTruthy();
         expect(within(row).getByRole("code").textContent).toBeTruthy();
       }
-      function check(prop: string, type: string, status: string) {
-        const row = within(catalog.getByText(prop).closest("li")!);
-        expect(row.getByRole("code").textContent).toBe(type);
-        expect(row.getByText(status)).toBeTruthy();
-      }
-      if (name === "DataTable") {
-        check("pageSize", "number", "Optional · Default · 10");
-        check("rowKey", "(row: T) => string", "Required");
-        check("columns[].compare", "(a: T, b: T) => number", "Optional");
-        check(
-          "filters[].matches",
-          "(row: T, value: string) => boolean",
-          "Required",
-        );
-        check("selection.onChange", "(keys: string[]) => void", "Required");
-      }
-
-      if (name === "Filters")
-        check("onChange", "(value: T) => void", "Required");
-      if (name === "Pagination")
-        check("onChange", "(page: number) => void", "Required");
       const code = within(
         panel.getByRole("group", { name: "Example" }),
       ).getByRole("code");
@@ -140,7 +112,12 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
   it(
     "keeps sorting, filtering, paging and selection independent in " + theme,
     async () => {
-      const user = setup();
+      render(
+        <LumaProvider theme={theme}>
+          <ShapeTable />
+        </LumaProvider>,
+      );
+      const user = userEvent.setup();
       const table = within(screen.getByRole("table", { name: "Shapes" }));
       table.getByRole("button", { name: "Shape" }).focus();
       await user.keyboard("{Enter}{Enter}");
@@ -180,29 +157,15 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
     },
   );
-  it(
-    "renders compact activity, links and keyboard-selectable rows in " + theme,
-    async () => {
-      const user = setup();
-      expect(
-        screen.queryByRole("heading", { name: "Resizable panels" }),
-      ).toBeNull();
-      expect(
-        screen
-          .getByRole("list", { name: "Recent activity" })
-          .getAttribute("data-density"),
-      ).toBe("compact");
-      expect(
-        screen.getByRole("link", { name: /Tables/ }).getAttribute("href"),
-      ).toBe("#table");
-      const select = screen.getByRole("checkbox", { name: "Design notes" });
-      select.focus();
-      await user.keyboard(" ");
-      expect((select as HTMLInputElement).checked).toBe(true);
-      await user.click(screen.getByText("Design notes"));
-      expect((select as HTMLInputElement).checked).toBe(false);
-    },
-  );
+  it("shows five consistent navigation rows in " + theme, () => {
+    setup();
+    expect(
+      within(
+        screen.getByRole("list", { name: "Component links" }),
+      ).getAllByRole("link"),
+    ).toHaveLength(5);
+    expect(screen.queryByText(/Design notes/i)).toBeNull();
+  });
   it("retains the public split panel keyboard API in " + theme, async () => {
     const user = userEvent.setup();
     render(
@@ -225,6 +188,12 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
     expect(
       screen.getByText("What is a polygon?").getAttribute("aria-expanded"),
     ).toBe("true");
+    render(
+      <LumaProvider theme={theme}>
+        <PagedShapes showFilter />
+        <PagedShapes />
+      </LumaProvider>,
+    );
     await user.selectOptions(screen.getByLabelText("Edge type"), "Curved");
     expect(screen.getByText("2 shapes")).toBeTruthy();
     expect(

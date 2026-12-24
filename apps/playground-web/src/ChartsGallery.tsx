@@ -233,7 +233,7 @@ function Guide({ name }: { name: Title }) {
         </p>
         <CodeBlock code={code} />
       </Stack>
-      <Stack>
+      <Stack className="inspector-props">
         <h3>Props</h3>
         {Object.entries(props).map(([key, [type, status]]) => (
           <Stack key={key} gap={4}>

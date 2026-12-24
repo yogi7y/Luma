@@ -113,6 +113,7 @@ export function Foundations({ theme }: { theme: Theme }) {
       <ColorGuide theme={theme} />
       <Measures />
       <Motion />
+      <FeedbackGallery iconsOnly />
     </FoundationGuide>
   );
 }
@@ -234,7 +235,9 @@ export function Components({
   );
 }
 function isCollectionLink(hash: string) {
-  return hash === "#table" || hash === "#filters";
+  return ["#buttons", "#tabs", "#calendar", "#cards", "#checkbox"].includes(
+    hash,
+  );
 }
 function pageIndex(hash: string) {
   if (isCollectionLink(hash)) return pages.indexOf("Components");
@@ -253,15 +256,11 @@ const componentNames = [
   "Chip",
   "Slider",
   "Field",
-  "Select",
   "Dropdown",
   "TextArea",
   "Tabs",
   "DatePicker",
   "Breadcrumbs",
-  "SearchField",
-  "Pagination",
-  "Paginated table",
   "CurrencyField",
   "Canvas",
   "Status",
@@ -270,18 +269,12 @@ const componentNames = [
   "Tooltip",
   "Confirmation",
   "Command menu",
-  "Icons",
   "Progress",
-  "Skeleton",
   "Card",
-  "List",
   "ListItem",
   "Avatar",
   "Accordion",
   "Divider",
-  "Table",
-  "DataTable",
-  "Filters",
 ];
 const patternNames = ["Loading", "Empty", "Error"];
 const isPatternPage = () =>
@@ -290,6 +283,7 @@ const isPatternPage = () =>
   );
 const commandIcons = {
   Foundations: Layers,
+  Icons: Layers,
   Components: Component,
   Patterns: LayoutTemplate,
   Applications: AppWindow,
@@ -509,6 +503,13 @@ export function App() {
                 location.hash = "#patterns/" + name.toLowerCase();
               },
             ]),
+            [
+              "Icons",
+              () => {
+                destination.current = "Icons";
+                navigate(0);
+              },
+            ],
             ...componentNames.map((name) => [
               name,
               () => {

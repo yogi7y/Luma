@@ -1,3 +1,4 @@
+import { Approval, approvalDescription } from "./Approval";
 import { Editor } from "./Inspector";
 import { CodeBlock } from "./CodeBlock";
 import { useId, useState, type ComponentProps } from "react";
@@ -8,7 +9,6 @@ import {
   Card,
   Field,
   Row,
-  Select,
   Stack,
   Switch,
   Breadcrumbs,
@@ -16,9 +16,7 @@ import {
   Chip,
   DatePicker,
   type DatePickerRange,
-  Pagination,
   RadioGroup,
-  SearchField,
   SegmentedControl,
   Slider,
   TextArea,
@@ -44,16 +42,6 @@ export function ReportingPeriod() {
   );
 }`,
 };
-const files = [
-  "Release checklist",
-  "Research notes",
-  "Customer interviews",
-  "Roadmap",
-  "Design review",
-  "Project brief",
-  "Launch copy",
-  "Brand assets",
-];
 const variants = ["segmented", "underline", "pill"] as const;
 type Variant = (typeof variants)[number];
 const tabExamples = {
@@ -157,13 +145,6 @@ const details = {
     code: '<Field label="Project" value={name} onChange={e => setName(e.target.value)} />',
     variants: "Text, invalid email and disabled workspace ID",
   },
-  Select: {
-    purpose: "Choose one item from a short list.",
-    usage:
-      "Supply the current value in the options. Use Dropdown for longer lists.",
-    code: '<Select label="Role" options={["Editor", "Viewer"]} value={role} onChange={setRole} />',
-    variants: "Native option menu",
-  },
   Dropdown: {
     purpose: "Find and choose one item.",
     usage:
@@ -202,21 +183,6 @@ const details = {
     variants:
       "Segmented for compact choices, underline for page sections and pill for filters.",
   },
-  SearchField: {
-    purpose: "Filter a collection as the user types.",
-    usage:
-      "Show matching files while typing and restore the full list when cleared.",
-    code: '<SearchField label="Search files" value={query} onChange={setQuery} />',
-    variants: "Empty, filtered and no matches",
-  },
-  Pagination: {
-    purpose: "Browse a list one page at a time.",
-    usage:
-      "Start at page one and reset after filtering. For more than seven pages, enter a page number and press Enter to jump.",
-    code: "<Pagination page={page} pages={48} onChange={setPage} />",
-    variants:
-      "Previous and Next, numbered pages, and a jump field for longer lists.",
-  },
 };
 const components = {
   Checkbox,
@@ -226,14 +192,11 @@ const components = {
   Chip,
   Slider,
   Field,
-  Select,
   Dropdown,
   TextArea,
   DatePicker,
   Breadcrumbs,
   Tabs,
-  SearchField,
-  Pagination,
 };
 type PropNames<T> = T extends unknown ? keyof T : never;
 type Prop = readonly [type: string, defaultValue: string];
@@ -267,7 +230,6 @@ const props = {
     panelId: ["string", "Optional"],
   },
   SegmentedControl: { ...choice, label },
-  Select: { ...choice, label },
   Slider: {
     label,
     value: ["number", "Required"],
@@ -303,7 +265,6 @@ const props = {
     maxLength: ["number", "Optional"],
     error: ["string", "Optional"],
   },
-  SearchField: { ...text, placeholder: ["string", "label"] },
   DatePicker: {
     label: ["string", "Choose date"],
     mode: ['"single" | "multiple" | "range"', "single"],
@@ -328,12 +289,6 @@ const props = {
       "(href: string) => void",
       "Optional · browser navigation by default",
     ],
-  },
-  Pagination: {
-    label: ["string", "Pagination"],
-    page: ["number", "Required"],
-    pages: ["number", "Required"],
-    onChange: ["(page: number) => void", "Required"],
   },
 } satisfies {
   [K in keyof typeof components]: Partial<
@@ -360,19 +315,12 @@ export function ControlsGallery({
   const [project, rename] = useState("Studio library"),
     [email, write] = useState("alex@"),
     [owner, setOwner] = useState<string | null>("Maya Chen"),
-    [role, assign] = useState("Editor"),
     [notes, edit] = useState(""),
     [mode, setMode] = useState<CalendarMode>("Single"),
     [date, setDate] = useState<Date | null>(() => new Date()),
     [dates, setDates] = useState<Date[]>([]),
     [range, setRange] = useState<DatePickerRange>([]),
-    [variant, setVariant] = useState<Variant>("segmented"),
-    [page, go] = useState(1),
-    [previewPage, previewGo] = useState(12),
-    [query, search] = useState("");
-  const matches = files.filter((name) =>
-    name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+    [variant, setVariant] = useState<Variant>("segmented");
   const examples = {
     Checkbox: (
       <Row>
@@ -458,17 +406,6 @@ export function ControlsGallery({
         />
       </Stack>
     ),
-    Select: (
-      <label className="lu-label">
-        Default role
-        <Select
-          label="Default role"
-          options={["Editor", "Viewer", "Admin"]}
-          value={role}
-          onChange={assign}
-        />
-      </label>
-    ),
     Dropdown: (
       <Dropdown
         label="Project owner"
@@ -527,54 +464,26 @@ export function ControlsGallery({
     ),
     Tabs: (
       <Stack gap={20}>
-        <label className="lu-label">
-          Variant
-          <Select
-            label="Variant"
-            options={variants}
-            value={variant}
-            onChange={setVariant}
-          />
-        </label>
+        <Dropdown
+          clearable={false}
+          label="Variant"
+          options={variants}
+          value={variant}
+          onChange={(option) => {
+            if (option) setVariant(option);
+          }}
+        />
         <TabExample key={variant} variant={variant} />
       </Stack>
     ),
-    SearchField: (
-      <SearchField label="Search files" value={query} onChange={search} />
-    ),
-    Pagination: (
-      <Pagination
-        page={page}
-        pages={Math.ceil(files.length / 3)}
-        onChange={go}
-      />
-    ),
   };
   const workspace = <Field label="Workspace ID" disabled value="WS-1024" />;
-  function results(items: string[]) {
-    return (
-      <div aria-live="polite">
-        {items.length
-          ? items.map((file) => (
-              <div
-                key={file}
-                style={{
-                  paddingBlock: 10,
-                  borderBottom: "1px solid var(--edge)",
-                }}
-              >
-                {file}
-              </div>
-            ))
-          : "No matching files"}
-      </div>
-    );
-  }
   function trigger(name: Name) {
     return (
       <button
         type="button"
         className="inspect-title"
+        aria-description={approvalDescription(name)}
         aria-expanded={detail === name}
         onClick={(e) => {
           e.currentTarget.focus({ preventScroll: true });
@@ -583,6 +492,7 @@ export function ControlsGallery({
         }}
       >
         {name}
+        <Approval name={name} />
       </button>
     );
   }
@@ -594,27 +504,18 @@ export function ControlsGallery({
     "Chip",
     "Slider",
     "Field",
-    "Select",
     "Dropdown",
     "TextArea",
     "Tabs",
     "DatePicker",
     "Breadcrumbs",
-    "SearchField",
-    "Pagination",
   ] as const satisfies readonly Name[];
   return (
     <>
       {names.map((name) => (
         <section
           key={name}
-          id={
-            name === "DatePicker"
-              ? "calendar"
-              : name === "Pagination"
-                ? "file-pagination"
-                : name.toLowerCase()
-          }
+          id={name === "DatePicker" ? "calendar" : name.toLowerCase()}
         >
           <div className="cap">
             <h2>{trigger(name)}</h2>
@@ -634,11 +535,8 @@ export function ControlsGallery({
               </div>
             ) : (
               <>
-                {name === "Pagination" &&
-                  results(files.slice((page - 1) * 3, page * 3))}
                 {examples[name]}
                 {name === "Field" && workspace}
-                {name === "SearchField" && results(matches)}
               </>
             )}
           </Card>
@@ -657,16 +555,7 @@ export function ControlsGallery({
             ) : (
               <>
                 <h3>Live preview</h3>
-                {detail === "Pagination" ? (
-                  <Pagination
-                    page={previewPage}
-                    pages={48}
-                    onChange={previewGo}
-                  />
-                ) : (
-                  examples[detail]
-                )}
-                {detail === "SearchField" && results(matches)}
+                {examples[detail]}
               </>
             )}
             <Stack gap={8}>
@@ -689,30 +578,32 @@ export function ControlsGallery({
                 }
               />
             </Stack>
-            <h3>Props</h3>
-            {Object.entries(props[detail]).map(([key, [type, status]]) => (
-              <Stack
-                key={key}
-                gap={4}
-                style={{
-                  borderTop: "1px solid var(--edge)",
-                  paddingTop: 12,
-                  overflowWrap: "anywhere",
-                }}
-              >
-                <Row style={{ justifyContent: "space-between" }}>
-                  <strong>{key}</strong>
-                  <small>
-                    {["Required", "Optional"].includes(status)
-                      ? status
-                      : status.startsWith("Optional")
+            <div className="inspector-props">
+              <h3>Props</h3>
+              {Object.entries(props[detail]).map(([key, [type, status]]) => (
+                <Stack
+                  key={key}
+                  gap={4}
+                  style={{
+                    borderTop: "1px solid var(--edge)",
+                    paddingTop: 12,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  <Row style={{ justifyContent: "space-between" }}>
+                    <strong>{key}</strong>
+                    <small>
+                      {["Required", "Optional"].includes(status)
                         ? status
-                        : "Optional · Default " + status}
-                  </small>
-                </Row>
-                <code style={{ font: "var(--code-sm)" }}>{type}</code>
-              </Stack>
-            ))}
+                        : status.startsWith("Optional")
+                          ? status
+                          : "Optional · Default " + status}
+                    </small>
+                  </Row>
+                  <code style={{ font: "var(--code-sm)" }}>{type}</code>
+                </Stack>
+              ))}
+            </div>
             <h3>Variants</h3>
             <p>{details[detail].variants}</p>
           </Stack>

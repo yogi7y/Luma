@@ -39,21 +39,10 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     );
     fireEvent.change(screen.getByRole("slider"), { target: { value: "77" } });
     expect(screen.getByText("77%")).toBeTruthy();
-    await user.type(screen.getByRole("searchbox"), "studio");
-    expect(screen.getByText("No matching files")).toBeTruthy();
-    await user.clear(screen.getByRole("searchbox"));
     await user.type(screen.getByLabelText("Project notes"), "Ready");
     expect(
       screen.getByLabelText<HTMLTextAreaElement>("Project notes").value,
     ).toBe("Ready");
-    await user.click(screen.getByText("Next"));
-    expect(
-      within(
-        screen.getByRole("navigation", { name: "Pagination" }).parentElement!,
-      ).getByText("Roadmap"),
-    ).toBeTruthy();
-    await user.type(screen.getByRole("searchbox"), "e");
-    expect(screen.getByText("Page 2 of 3")).toBeTruthy();
     const trigger = screen.getByRole("button", { name: "Checkbox" });
     await user.click(trigger);
     const panel = within(
@@ -96,7 +85,7 @@ it("opens every control with a working preview and documentation", async () => {
     .getAllByRole("heading")
     .filter((heading) => within(heading).queryByRole("button"))
     .map((heading) => within(heading).getByRole("button"));
-  expect(triggers).toHaveLength(15);
+  expect(triggers).toHaveLength(12);
   for (const button of triggers) {
     const section = button.closest("section")!;
     expect(section.querySelectorAll(":scope > .lu-card")).toHaveLength(1);
@@ -277,7 +266,8 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     ).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Tabs" }));
     const pane = within(screen.getByRole("region", { name: "Tabs details" }));
-    await user.selectOptions(pane.getByLabelText("Variant"), "pill");
+    await user.click(pane.getByRole("combobox", { name: "Variant" }));
+    await user.keyboard("pill{Enter}");
     await user.click(pane.getByRole("tab", { name: "Unread" }));
     expect(pane.getByRole("tabpanel").textContent).toContain("3 unread");
     expect(

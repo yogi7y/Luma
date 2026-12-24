@@ -15,7 +15,7 @@ import {
   Stack,
   Status,
   Text,
-  Select,
+  Dropdown,
   Callout,
   Confirmation,
   ContentState,
@@ -191,6 +191,7 @@ const props = {
     message: ["string"],
     onDismiss: callback,
     duration: ["number", "4000 ms"],
+    tone: [tone[0], "info"],
   },
   Tooltip: {
     label: ["string"],
@@ -285,7 +286,15 @@ function Preview({ name }: { name: Example }) {
     case "Callout":
       return (
         <Stack>
-          <Select label="Tone" value={tone} options={tones} onChange={choose} />
+          <Dropdown
+            clearable={false}
+            label="Tone"
+            value={tone}
+            options={tones}
+            onChange={(option) => {
+              if (option) choose(option);
+            }}
+          />
           {name === "Status" ? (
             <Row>
               <Status tone={tone}>{label}</Status>
@@ -364,15 +373,32 @@ function Overlays({
   const [message, notify] = useState("");
   const dismiss = useCallback(() => notify(""), []);
   const close = () => open(null);
+  const [notificationTone, setTone] =
+    useState<(typeof tones)[number]>("success");
   const save = () => notify("Changes saved");
   const confirm = () => open("confirm");
   return (
     <Row>
-      {only === "Toast" && (
-        <Button variant="secondary" onPress={save}>
-          Show notification
-        </Button>
-      )}
+      {only === "Toast" &&
+        tones.map((tone) => (
+          <Button
+            key={tone}
+            variant="secondary"
+            onPress={() => {
+              setTone(tone);
+              notify(
+                {
+                  success: "Changes saved",
+                  warning: "Storage is almost full",
+                  info: "Maintenance starts at 6 pm",
+                  error: "Couldn’t save changes",
+                }[tone],
+              );
+            }}
+          >
+            {tone[0].toUpperCase() + tone.slice(1)}
+          </Button>
+        ))}
       {only === "Tooltip" && (
         <Tooltip label="Save this draft">
           <Button variant="secondary" onPress={save}>
@@ -411,7 +437,14 @@ function Overlays({
           onClose={close}
         />
       )}
-      {message && <Toast message={message} onDismiss={dismiss} />}
+      {message && (
+        <Toast
+          key={message}
+          tone={notificationTone}
+          message={message}
+          onDismiss={dismiss}
+        />
+      )}
     </Row>
   );
 }
@@ -495,7 +528,7 @@ const guide = {
   Toast: [
     "Acknowledge a completed action briefly.",
     "Clear the toast on dismissal. Keep errors that require action visible in a callout.",
-    '<Toast message="Changes saved" onDismiss={dismiss} />',
+    '<Toast tone="success" message="Changes saved" onDismiss={dismiss} />',
   ],
   Tooltip: [
     "Explain a control on hover or focus.",
@@ -563,7 +596,11 @@ const grid = {
   gridTemplateColumns: "repeat(auto-fit,minmax(min(240px,100%),1fr))",
   gap: 24,
 };
-export function FeedbackGallery() {
+export function FeedbackGallery({
+  iconsOnly = false,
+}: {
+  iconsOnly?: boolean;
+}) {
   const [collapsed, collapse] = useState(false);
   const [panel, set] = useState<{
     name: Example;
@@ -596,43 +633,48 @@ export function FeedbackGallery() {
   const name = panel.name;
   return (
     <>
-      {sample(
-        "Status",
-        <Row>
-          {tones.map((tone) => (
-            <Status key={tone} tone={tone}>
-              {samples[tone][0]}
-            </Status>
-          ))}
-        </Row>,
+      {iconsOnly ? (
+        sample("Icon", <Symbols />, "Icons")
+      ) : (
+        <>
+          {sample(
+            "Status",
+            <Row>
+              {tones.map((tone) => (
+                <Status key={tone} tone={tone}>
+                  {samples[tone][0]}
+                </Status>
+              ))}
+            </Row>,
+          )}
+          {sample(
+            "Callout",
+            <div
+              style={{
+                ...grid,
+                gridTemplateColumns:
+                  "repeat(auto-fit,minmax(min(320px,100%),1fr))",
+                gap: 16,
+              }}
+            >
+              {tones.map((tone) => (
+                <Callout key={tone} tone={tone} title={samples[tone][1]}>
+                  {samples[tone][2]}
+                </Callout>
+              ))}
+            </div>,
+          )}
+          {(["Toast", "Tooltip", "Confirmation", "CommandMenu"] as const).map(
+            (item) =>
+              sample(
+                item,
+                <Overlays only={item} />,
+                item === "CommandMenu" ? "Command menu" : item,
+              ),
+          )}
+          {sample("Progress", <ImportExample />)}
+        </>
       )}
-      {sample(
-        "Callout",
-        <div
-          style={{
-            ...grid,
-            gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))",
-            gap: 16,
-          }}
-        >
-          {tones.map((tone) => (
-            <Callout key={tone} tone={tone} title={samples[tone][1]}>
-              {samples[tone][2]}
-            </Callout>
-          ))}
-        </div>,
-      )}
-      {(["Toast", "Tooltip", "Confirmation", "CommandMenu"] as const).map(
-        (item) =>
-          sample(
-            item,
-            <Overlays only={item} />,
-            item === "CommandMenu" ? "Command menu" : item,
-          ),
-      )}
-      {sample("Icon", <Symbols />, "Icons")}
-      {sample("Progress", <ImportExample />)}
-      {sample("Skeleton", <Skeleton lines={3} />)}
       <FeedbackInspector
         name={name}
         request={panel.request}
@@ -678,18 +720,18 @@ export function FeedbackInspector({
             <h3>Live preview</h3>
             <Preview key={name} name={name} />
           </Stack>
-          <Stack gap={8}>
+          <Stack className="inspector-props" gap={8}>
             <h3>Props</h3>
             <PropList name={name} />
+            {name === "CommandMenu" && (
+              <>
+                <h3>Shortcut props</h3>
+                <Text>{guide.Shortcut[1]}</Text>
+                <PropList name="Shortcut" />
+              </>
+            )}
           </Stack>
-          {name === "CommandMenu" && (
-            <Stack gap={8}>
-              <h3>Shortcut props</h3>
-              <Text>{guide.Shortcut[1]}</Text>
-              <PropList name="Shortcut" />
-              <CodeBlock code={snippet("Shortcut")} />
-            </Stack>
-          )}
+          {name === "CommandMenu" && <CodeBlock code={snippet("Shortcut")} />}
           <Stack gap={8}>
             <h3>Variants</h3>
             <Text>{variants[name]}</Text>

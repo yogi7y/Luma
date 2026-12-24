@@ -1,3 +1,4 @@
+import { Approval, approvalDescription } from "./Approval";
 import { CodeBlock } from "./CodeBlock";
 import { FoundationTitle } from "./FoundationGuide";
 import {
@@ -15,7 +16,7 @@ import {
   Text,
   Field,
   Switch,
-  Select,
+  Dropdown,
   Status,
   Toast,
 } from "@luma/web";
@@ -64,26 +65,26 @@ export function ButtonDetails() {
           maxLength={40}
           onChange={(e) => write(e.target.value)}
         />
-        <Row>
-          <label>
-            Variant{" "}
-            <Select
-              label="Variant"
-              options={variants}
-              value={variant}
-              onChange={choose}
-            />
-          </label>
-          <label>
-            Size{" "}
-            <Select
-              label="Size"
-              options={sizes}
-              value={size}
-              onChange={resize}
-            />
-          </label>
-        </Row>
+        <div className="grid">
+          <Dropdown
+            clearable={false}
+            label="Variant"
+            options={variants}
+            value={variant}
+            onChange={(option) => {
+              if (option) choose(option);
+            }}
+          />
+          <Dropdown
+            clearable={false}
+            label="Size"
+            options={sizes}
+            value={size}
+            onChange={(option) => {
+              if (option) resize(option);
+            }}
+          />
+        </div>
         <Row>
           <Switch label="Disabled" checked={disabled} onChange={disable} />
           <Switch label="Loading" checked={loading} onChange={load} />
@@ -110,7 +111,7 @@ export function ButtonDetails() {
           }
         />
       </Stack>
-      <Stack>
+      <Stack className="inspector-props">
         <h3>Props</h3>
         <p>
           All props are optional. Native button attributes are supported. Use an
@@ -157,6 +158,7 @@ export function Buttons({
           <h2>
             <button
               className="inspect-title"
+              aria-description={approvalDescription("Buttons")}
               type="button"
               onClick={(event) => {
                 event.currentTarget.focus({ preventScroll: true });
@@ -165,6 +167,7 @@ export function Buttons({
               aria-expanded={expanded}
             >
               Buttons
+              <Approval name="Buttons" />
             </button>
           </h2>
         </div>

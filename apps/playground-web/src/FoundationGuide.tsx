@@ -1,3 +1,4 @@
+import { Approval, approvalDescription } from "./Approval";
 import { CodeBlock } from "./CodeBlock";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Canvas, Stack, Text, useTheme } from "@luma/web";
@@ -195,6 +196,7 @@ export function FoundationTitle({
         <button
           type="button"
           className="inspect-title"
+          aria-description={approvalDescription(topic)}
           aria-expanded={ctx.active === topic}
           onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
@@ -202,6 +204,7 @@ export function FoundationTitle({
           }}
         >
           {topic}
+          <Approval name={topic} />
         </button>
       ) : (
         topic

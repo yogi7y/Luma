@@ -1,8 +1,12 @@
+import { Approval, approvalDescription } from "./Approval";
 import { useState, type ComponentProps } from "react";
 import {
   FileText,
-  Table2,
-  ListFilter,
+  CalendarDays,
+  MousePointerClick,
+  PanelsTopLeft,
+  CreditCard,
+  SquareCheck,
   ChevronRight,
   FilePlus,
   PencilLine,
@@ -216,7 +220,7 @@ const props: CollectionProps = {
 };
 function PropList({ name }: { name: Example }) {
   return (
-    <Stack gap={8}>
+    <Stack className="inspector-props" gap={8}>
       <h3>Props</h3>
       {name === "DataTable" && (
         <p>
@@ -295,7 +299,7 @@ function Cards({ variant }: { variant?: string }) {
     </div>
   );
 }
-function ShapeTable({ variant }: { variant?: string }) {
+export function ShapeTable({ variant }: { variant?: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <DataTable
@@ -364,7 +368,7 @@ function ListExample({ variant }: { variant: string }) {
           leading={<PencilLine size={16} />}
           trailing={<small>2 min ago</small>}
         >
-          Updated design notes
+          Updated project brief
         </ListItem>
         <ListItem
           leading={<FilePlus size={16} />}
@@ -376,23 +380,31 @@ function ListExample({ variant }: { variant: string }) {
     );
   if (variant === "Navigation")
     return (
-      <List aria-label="Collection links">
-        <ListItem
-          href="#table"
-          leading={<Table2 size={20} />}
-          supporting="Compare rows and columns"
-          trailing={<ChevronRight size={16} />}
-        >
-          Tables
-        </ListItem>
-        <ListItem
-          href="#filters"
-          leading={<ListFilter size={20} />}
-          supporting="Narrow a collection"
-          trailing={<ChevronRight size={16} />}
-        >
-          Filters
-        </ListItem>
+      <List aria-label="Component links">
+        {(
+          [
+            ["Buttons", "Trigger an action", "#buttons", MousePointerClick],
+            [
+              "Checkbox",
+              "Choose one or more options",
+              "#checkbox",
+              SquareCheck,
+            ],
+            ["Tabs", "Switch between views", "#tabs", PanelsTopLeft],
+            ["DatePicker", "Pick dates or a range", "#calendar", CalendarDays],
+            ["Card", "Group related content", "#cards", CreditCard],
+          ] as const
+        ).map(([title, description, href, Icon]) => (
+          <ListItem
+            key={href}
+            href={href}
+            leading={<Icon size={20} />}
+            supporting={description}
+            trailing={<ChevronRight size={16} />}
+          >
+            {title}
+          </ListItem>
+        ))}
       </List>
     );
   return (
@@ -401,7 +413,7 @@ function ListExample({ variant }: { variant: string }) {
         selection={{ checked, onChange: setChecked }}
         leading={<FileText size={18} />}
       >
-        Design notes
+        Project brief
       </ListItem>
     </List>
   );
@@ -446,7 +458,7 @@ function ShapeRows({
     </Table>
   );
 }
-function PagedShapes({
+export function PagedShapes({
   initialPage = 1,
   initialEdge = options[0],
   showFilter = false,
@@ -494,14 +506,7 @@ function Preview({ name, variant }: { name: Example; variant?: string }) {
     case "List":
       return <ListExample variant={variant ?? "Activity"} />;
     case "ListItem":
-      return variant ? (
-        <ListExample variant={variant} />
-      ) : (
-        <Stack>
-          <ListExample variant="Navigation" />
-          <ListExample variant="Selectable" />
-        </Stack>
-      );
+      return <ListExample variant={variant ?? "Navigation"} />;
     case "Avatar":
       return variant ? (
         <Avatar
@@ -556,37 +561,43 @@ export function CollectionsGallery() {
     [request, setRequest] = useState(0);
   return (
     <>
-      {(Object.keys(docs) as Example[]).map((name) => (
-        <section
-          key={name}
-          id={
-            name === "Card" ? "cards" : name.toLowerCase().replaceAll(" ", "-")
-          }
-        >
-          <div className="cap" style={{ marginBottom: 12 }}>
-            <h2>
-              <button
-                className="inspect-title"
-                type="button"
-                style={{ minHeight: 36 }}
-                onClick={() => {
-                  setDetail(name);
-                  setRequest(request + 1);
-                }}
-              >
-                {name === "Pagination" ? "Paginated table" : name}
-              </button>
-            </h2>
-          </div>
-          {name === "Card" ? (
-            <Cards />
-          ) : (
-            <Card>
-              <Preview name={name} />
-            </Card>
-          )}
-        </section>
-      ))}
+      {(["Card", "ListItem", "Avatar", "Accordion", "Divider"] as const).map(
+        (name) => (
+          <section
+            key={name}
+            id={
+              name === "Card"
+                ? "cards"
+                : name.toLowerCase().replaceAll(" ", "-")
+            }
+          >
+            <div className="cap" style={{ marginBottom: 12 }}>
+              <h2>
+                <button
+                  className="inspect-title"
+                  aria-description={approvalDescription(name)}
+                  type="button"
+                  style={{ minHeight: 36 }}
+                  onClick={() => {
+                    setDetail(name);
+                    setRequest(request + 1);
+                  }}
+                >
+                  {name}
+                  <Approval name={name} />
+                </button>
+              </h2>
+            </div>
+            {name === "Card" ? (
+              <Cards />
+            ) : (
+              <Card>
+                <Preview name={name} />
+              </Card>
+            )}
+          </section>
+        ),
+      )}
       <Canvas
         title={(detail ?? "Collection") + " details"}
         open={!!detail}
@@ -602,22 +613,22 @@ const listExamples = {
   Activity: `<List density="compact" aria-label="Recent activity">
   <ListItem leading={<PencilLine size={16} />}
     trailing={<small>2 min ago</small>}>
-    Updated design notes
+    Updated project brief
   </ListItem>
 </List>`,
   Navigation: `<List>
-  <ListItem href="#table"
-    leading={<Table2 size={20} />}
-    supporting="Compare rows and columns"
+  <ListItem href="#calendar"
+    leading={<CalendarDays size={20} />}
+    supporting="Pick dates or a range"
     trailing={<ChevronRight size={16} />}>
-    Tables
+    DatePicker
   </ListItem>
 </List>`,
   Selectable: `const [checked, setChecked] = useState(false);
 return (
   <List>
     <ListItem selection={{ checked, onChange: setChecked }}>
-      Design notes
+      Project brief
     </ListItem>
   </List>
 );`,

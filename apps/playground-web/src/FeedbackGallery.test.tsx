@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
+  within,
   fireEvent,
   render,
   screen,
@@ -33,6 +34,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     render(
       <LumaProvider theme={theme}>
         <FeedbackGallery />
+        <FeedbackGallery iconsOnly />
       </LumaProvider>,
     );
     const show = screen.getByText("Save changes");
@@ -40,7 +42,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     expect(screen.getByRole("tooltip").textContent).toBe("Save this draft");
     fireEvent.keyDown(show, { key: "Escape" });
     expect(screen.queryByRole("tooltip")).toBeNull();
-    fireEvent.click(screen.getByText("Show notification"));
+    fireEvent.click(screen.getByRole("button", { name: "Success" }));
     const notification = screen.getByText("Changes saved");
     fireEvent.mouseEnter(notification);
     act(() => vi.advanceTimersByTime(4000));
@@ -48,6 +50,20 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     fireEvent.mouseLeave(notification);
     act(() => vi.advanceTimersByTime(4000));
     expect(screen.queryByText("Changes saved")).toBeNull();
+    for (const [label, message] of [
+      ["Info", "Maintenance starts at 6 pm"],
+      ["Warning", "Storage is almost full"],
+      ["Error", "Couldn’t save changes"],
+    ]) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      const toast = screen
+        .getByText(message)
+        .closest(".lu-toast") as HTMLElement;
+      expect(toast.style.backgroundColor).toBe(
+        "var(--feedback-" + label.toLowerCase() + "-tint)",
+      );
+      fireEvent.click(within(toast).getByLabelText("Dismiss notification"));
+    }
     const trigger = screen.getByText("Open confirmation");
     act(() => trigger.focus());
     fireEvent.click(trigger);
@@ -59,9 +75,11 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     fireEvent.click(screen.getByLabelText("Dismiss notification"));
     fireEvent.click(screen.getByRole("button", { name: "Callout" }));
     const panel = screen.getByRole("region", { name: "Callout details" });
-    fireEvent.change(screen.getByLabelText("Tone"), {
+    const picker = screen.getByLabelText("Tone");
+    fireEvent.change(picker, {
       target: { value: "warning" },
     });
+    fireEvent.keyDown(picker, { key: "Enter" });
     expect(panel.textContent).toContain("Storage almost full");
     expect(panel.textContent).toContain("Variants");
   },
@@ -78,6 +96,7 @@ it("copies standalone SVG and runs a command from the keyboard", async () => {
   render(
     <LumaProvider>
       <FeedbackGallery />
+      <FeedbackGallery iconsOnly />
     </LumaProvider>,
   );
   expect(screen.getByRole("button", { name: "Icons" })).toBeTruthy();
@@ -105,6 +124,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     const { container } = render(
       <LumaProvider theme={theme}>
         <FeedbackGallery />
+        <FeedbackGallery iconsOnly />
       </LumaProvider>,
     );
     expect(screen.queryByRole("slider")).toBeNull();
@@ -115,10 +135,11 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     const buttons = container.querySelectorAll<HTMLButtonElement>(
       "section h2 button.inspect-title",
     );
-    expect(buttons).toHaveLength(9);
+    expect(buttons).toHaveLength(8);
     expect(screen.queryByText("Keyboard shortcuts")).toBeNull();
     expect(screen.queryByText("No lists yet")).toBeNull();
     const defaults: Record<string, string> = {
+      "Toast.tone": "info",
       "Toast.duration": "4000 ms",
       "CommandMenu.icons": "undefined",
       "Confirmation.destructive": "false",
@@ -132,7 +153,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     const counts: Record<string, number> = {
       Status: 2,
       Callout: 3,
-      Toast: 3,
+      Toast: 4,
       Tooltip: 2,
       Confirmation: 6,
       CommandMenu: 3,
@@ -157,9 +178,12 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       ])
         expect(panel.textContent).toContain(heading);
       const component = panel.getAttribute("aria-label")!.split(" ")[0];
+      const cards = panel.querySelectorAll(".inspector-props");
+      expect(cards).toHaveLength(1);
+      expect(cards[0].querySelector("pre")).toBeNull();
       const rows = panel.querySelector("dl")!.querySelectorAll("div:has(> dt)");
       if (component === "CommandMenu") {
-        expect(panel.querySelectorAll("dl")[1].textContent).toContain(
+        expect(cards[0].querySelectorAll("dl")[1].textContent).toContain(
           "readonly string[]",
         );
       }

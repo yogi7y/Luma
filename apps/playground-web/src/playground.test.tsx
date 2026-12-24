@@ -41,6 +41,58 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     ).toBe(String(theme === "Rose Dark"));
     return userEvent.setup();
   }
+  it("marks only explicit approvals and routes Icons to Foundations", async () => {
+    const user = mount();
+    const marked = () =>
+      Array.from(document.querySelectorAll(".inspect-title .approval"), (el) =>
+        el.parentElement?.textContent?.trim(),
+      ).sort();
+    expect(marked()).toEqual(
+      [
+        "Buttons",
+        "Checkbox",
+        "RadioGroup",
+        "Switch",
+        "SegmentedControl",
+        "Chip",
+        "Slider",
+        "Tabs",
+        "DatePicker",
+        "Breadcrumbs",
+        "Card",
+      ].sort(),
+    );
+    for (const name of [
+      "Select",
+      "SearchField",
+      "Pagination",
+      "Paginated table",
+      "DateRange",
+      "Skeleton",
+      "List",
+      "Table",
+      "DataTable",
+      "Filters",
+      "Icons",
+    ])
+      expect(screen.queryByRole("heading", { name })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Field" }));
+    expect(
+      screen.getByText("Props").closest(".inspector-props")?.textContent,
+    ).toContain("Required");
+    await user.keyboard("{Escape}{Control>}k{/Control}icons{Enter}");
+    expect(location.hash).toBe("#foundations");
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Icons" }),
+    );
+    expect(marked()).toEqual(
+      ["Type scale", "Spacing", "Border radius", "Elevation", "Motion"].sort(),
+    );
+    await user.keyboard("{Enter}");
+    expect(
+      screen.getByRole("region", { name: "Icon details" }).textContent,
+    ).toContain("Lucide");
+  });
   it("keeps category icons when filtering commands", async () => {
     const user = mount("foundations");
     await user.click(screen.getByRole("button", { name: "Search playground" }));
@@ -171,10 +223,8 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(document.activeElement).toBe(
       screen.getByRole("separator", { name: "Resize canvas" }),
     );
-    await user.selectOptions(
-      within(pane).getByLabelText("Variant"),
-      "destructive",
-    );
+    await user.click(within(pane).getByRole("combobox", { name: "Variant" }));
+    await user.keyboard("destr{Enter}");
     expect(
       within(pane).getByText("Save changes").classList.contains("destructive"),
     ).toBe(true);
@@ -289,7 +339,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     const headings = Array.from(
       document.querySelectorAll("main section .inspect-title"),
     );
-    expect(headings.length).toBeGreaterThan(35);
+    expect(headings.length).toBeGreaterThan(25);
     expect(new Set(headings.map((h) => h.textContent)).size).toBe(
       headings.length,
     );
@@ -394,8 +444,8 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       0,
     );
   });
-  it.each(["Table", "Filters"])(
-    "opens and refocuses %s via deep link, List and ListItem navigation",
+  it.each(["Buttons", "Tabs"])(
+    "opens and refocuses %s via deep link and ListItem navigation",
     async (title) => {
       const id = title.toLowerCase();
       const scroll = vi.fn();
@@ -409,7 +459,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
         expect(target()).not.toBeNull();
         expect(document.activeElement).toBe(target());
         expect(scroll.mock.contexts.at(-1)).toBe(target());
-        for (const name of ["List", "ListItem"]) {
+        for (const name of ["ListItem"]) {
           await user.click(screen.getByRole("button", { name }));
           const pane = within(
             screen.getByRole("region", { name: name + " details" }),

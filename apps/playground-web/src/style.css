@@ -339,12 +339,6 @@ header {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
-.lu-content label:has(> select) {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  font: var(--label-md);
-}
 .lu-content .lu-btn {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -394,4 +388,31 @@ main.full-pattern {
 }
 main .inspect-title {
   scroll-margin-top: 32px;
+}
+
+.approval {
+  display: inline-flex;
+  color: var(--success);
+  vertical-align: middle;
+}
+.lu-content .inspector-props {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px !important;
+  border-radius: 17px;
+  corner-shape: squircle;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.inspector-props > div + div {
+  border-top: 1px solid var(--edge);
+  padding-block-start: 12px;
+}
+.inspector-props :is(code, small, strong, span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inspector-props > dl > div:last-child {
+  padding-bottom: 0 !important;
 }

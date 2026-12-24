@@ -215,7 +215,7 @@ export function Inspector({
         <p>{guidance}</p>
         <CodeBlock code={usage} />
       </Stack>
-      <Stack>
+      <Stack className="inspector-props">
         <h3>Props</h3>
         {Object.entries(props).map(([key, [type, status]]) => (
           <Stack
