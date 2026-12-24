@@ -491,7 +491,12 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Done");
     tap("Back");
     tap("Project tracker");
+    tap("In progress · 3");
     tap("Search issues");
+    fireEvent.change(current().getByLabelText("Search issues"), {
+      target: { value: "PRO-248" },
+    });
+    expect(current().getByText("Build the workspace switcher")).toBeTruthy();
     fireEvent.change(current().getByLabelText("Search issues"), {
       target: { value: "PRO-249" },
     });

@@ -162,15 +162,24 @@ export function Kanban({ back }: { back: () => void }) {
       Status: s ?? filters.Status ?? 2,
     });
   }
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const laneRefs = React.useRef<
+    Record<number, React.ComponentRef<typeof ScrollView> | null>
+  >({});
+  const [reveal, locate] = useState<number>();
   function save(t: Issue) {
     const next = t.id
       ? issues.map((v) => (v.id === t.id ? t : v))
       : [{ ...t, id: Math.max(...issues.map((v) => v.id)) + 1 }, ...issues];
     flag(!writeLocal("kanban", next));
+    if (search) query(null);
+    if (keys.some((k) => filters[k] != null && filters[k] !== t[k])) filter({});
+    locate(t.id || next[0].id);
     set(next);
     fold(closed.filter((i) => i !== t.Status));
     close();
   }
+  const laneOffsets = React.useRef<Record<number, number>>({});
   const lanes = fields.Status.map((name, i) => {
     const items = visible.filter((t) => t.Status === i),
       open = !closed.includes(i),
@@ -219,7 +228,26 @@ export function Kanban({ back }: { back: () => void }) {
               person = fields.Assignee[t.Assignee];
             return (
               <View
-                key={t.id}
+                key={t.id + "-" + (t.id === reveal)}
+                onLayout={(e) => {
+                  if (reveal !== t.id) return;
+                  const y = e.nativeEvent.layout.y;
+                  if (board) {
+                    scroller.current?.scrollTo({
+                      x: i * (Math.max(240, width * 0.82) + 8),
+                      animated: false,
+                    });
+                    laneRefs.current[i]?.scrollTo({
+                      y: Math.max(0, y - 48),
+                      animated: false,
+                    });
+                  } else
+                    scroller.current?.scrollTo({
+                      y: Math.max(0, (laneOffsets.current[i] ?? 0) + y - 48),
+                      animated: false,
+                    });
+                  locate(undefined);
+                }}
                 style={{
                   ...row,
                   gap: 0,
@@ -285,6 +313,10 @@ export function Kanban({ back }: { back: () => void }) {
     return board ? (
       <ScrollView
         key={name}
+        ref={(node) => {
+          laneRefs.current[i] = node;
+        }}
+        contentContainerStyle={{ paddingBottom: 80 }}
         style={{
           width: Math.max(240, width * 0.82),
           backgroundColor: c.desk,
@@ -294,7 +326,14 @@ export function Kanban({ back }: { back: () => void }) {
         {body}
       </ScrollView>
     ) : (
-      <View key={name}>{body}</View>
+      <View
+        key={name}
+        onLayout={(e) => {
+          laneOffsets.current[i] = e.nativeEvent.layout.y;
+        }}
+      >
+        {body}
+      </View>
     );
   });
   return (
@@ -342,7 +381,15 @@ export function Kanban({ back }: { back: () => void }) {
       </View>
       {search !== null && (
         <Stack style={{ padding: 16 }}>
-          <SearchField label="Search issues" value={search} onChange={query} />
+          <SearchField
+            autoFocus
+            label="Search issues"
+            value={search}
+            onChange={(v) => {
+              fold([]);
+              query(v);
+            }}
+          />
           <Button variant="quiet" onPress={() => query(null)}>
             Cancel
           </Button>
@@ -363,6 +410,7 @@ export function Kanban({ back }: { back: () => void }) {
         </Stack>
       ) : (
         <ScrollView
+          ref={scroller}
           key={mode}
           horizontal={board}
           contentContainerStyle={{ paddingBottom: board ? 0 : 80 }}
@@ -389,7 +437,8 @@ export function Kanban({ back }: { back: () => void }) {
           {moving ? (
             fields.Status.map((status, i) => (
               <Button
-                variant="quiet"
+                variant={moving.Status === i ? "secondary" : "quiet"}
+                selected={moving.Status === i}
                 key={status}
                 onPress={() => save({ ...moving, Status: i })}
               >
@@ -401,6 +450,7 @@ export function Kanban({ back }: { back: () => void }) {
               {draft && (
                 <>
                   <Field
+                    autoFocus
                     label="Issue title"
                     value={draft.title}
                     onChange={(title) => edit({ ...draft, title })}
@@ -411,6 +461,19 @@ export function Kanban({ back }: { back: () => void }) {
                     onChange={(body) => edit({ ...draft, body })}
                   />
                 </>
+              )}
+              {choices && (
+                <Button
+                  variant="quiet"
+                  onPress={() => {
+                    pick({});
+                    filter({});
+                    fold([]);
+                    close();
+                  }}
+                >
+                  Reset
+                </Button>
               )}
               {keys.map((k) => (
                 <Dropdown

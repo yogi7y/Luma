@@ -316,8 +316,9 @@ export function SearchField({
   label,
   value,
   onChange,
+  autoFocus,
   placeholder = label,
-}: Omit<ValueProps, "error"> & { placeholder?: string }) {
+}: Omit<ValueProps, "error"> & { autoFocus?: boolean; placeholder?: string }) {
   const c = useColors(),
     [focus, set] = useState(false);
   return (
@@ -334,6 +335,7 @@ export function SearchField({
     >
       <Search color={c.mute} size={20} />
       <TextInput
+        autoFocus={autoFocus}
         keyboardAppearance={c.dark ? "dark" : "light"}
         accessibilityLabel={label}
         accessibilityRole="search"

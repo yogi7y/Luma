@@ -361,6 +361,21 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.keyboard("{Control>}b{/Control}");
     expect(document.querySelectorAll(".board .lane")).toHaveLength(5);
     const target = document.querySelectorAll(".lane")[0];
+    const tickets = target.querySelectorAll<HTMLElement>(".ticket");
+    fireEvent.dragOver(tickets[0]);
+    expect(target.classList.contains("over")).toBe(true);
+    fireEvent.drop(tickets[0], {
+      dataTransfer: { getData: () => tickets[1].dataset.id },
+    });
+    expect(target.querySelector(".ticket")).toBe(tickets[1]);
+    const priority = tickets[0].querySelector<HTMLButtonElement>(
+      '[data-field="Priority"]',
+    )!;
+    priority.focus();
+    await user.keyboard("p");
+    await user.click(within(screen.getByRole("dialog")).getByText("Urgent"));
+    expect(priority.getAttribute("aria-label")).toContain("Urgent");
+
     fireEvent.drop(target, { dataTransfer: { getData: () => "186" } });
     expect(target.textContent).toContain(
       "Remember the last workspace on launch",

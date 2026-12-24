@@ -157,6 +157,7 @@ function matches(t: Ticket, view: string) {
 export function Kanban() {
   const [model, set, temporary] = useWorkspace("kanban", initial),
     { tasks, stars, board, order, labels } = model;
+  const [over, hover] = useState<number>();
   const [view, choose] = useState("All issues"),
     [side, rail] = useState(() => window.innerWidth > 720),
     [hidden, hide] = useState<string[]>([]),
@@ -252,7 +253,11 @@ export function Kanban() {
     const items = Array.from(
         root.current!.querySelectorAll<HTMLButtonElement>(".ticket .title"),
       ),
-      i = items.indexOf(e.target as HTMLButtonElement);
+      i = items.findIndex(
+        (item) =>
+          item.closest(".ticket") ===
+          (e.target as HTMLElement).closest?.(".ticket"),
+      );
     if (["j", "k", "arrowdown", "arrowup"].includes(key)) {
       const step = ["j", "arrowdown"].includes(key) ? 1 : -1;
       items[
@@ -627,8 +632,18 @@ export function Kanban() {
               return (
                 <div
                   key={i}
-                  className="lane"
-                  onDragOver={(e) => e.preventDefault()}
+                  className={over === i ? "lane over" : "lane"}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    hover(i);
+                  }}
+                  onDragLeave={(e) => {
+                    if (
+                      !e.currentTarget.contains(e.relatedTarget as Node | null)
+                    )
+                      hover(undefined);
+                  }}
+                  onDragEnd={() => hover(undefined)}
                   onDrop={(e) => {
                     e.preventDefault();
                     const t = tasks.find(
@@ -638,7 +653,35 @@ export function Kanban() {
                           e.dataTransfer.getData("application/x-luma-ticket"),
                         ),
                     );
-                    if (t) save({ ...t, Status: i });
+                    hover(undefined);
+                    const anchor = (
+                      e.target as HTMLElement
+                    ).closest<HTMLElement>("[data-id]");
+                    if (!t || anchor?.dataset.id === String(t.id)) return;
+                    const list = tasks.filter((item) => item !== t);
+                    let at = anchor
+                      ? list.findIndex(
+                          (item) => item.id === Number(anchor.dataset.id),
+                        )
+                      : list.reduce(
+                          (n, item, j) => (item.Status === i ? j + 1 : n),
+                          0,
+                        );
+                    if (
+                      anchor &&
+                      e.clientY >
+                        anchor.getBoundingClientRect().top +
+                          anchor.offsetHeight / 2
+                    )
+                      at++;
+                    list.splice(at, 0, { ...t, Status: i });
+                    undo(tasks);
+                    set({
+                      ...model,
+                      tasks: list,
+                      order: i === t.Status ? 0 : order,
+                    });
+                    fold(closed.filter((n) => n !== i));
                   }}
                 >
                   <div className="groupHead">

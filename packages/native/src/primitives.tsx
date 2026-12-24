@@ -234,8 +234,13 @@ export function Button({
   size = "medium",
   disabled,
   loading,
+  selected,
   onPress,
-}: ActionProps & { children: string; size?: "small" | "medium" | "large" }) {
+}: ActionProps & {
+  selected?: boolean;
+  children: string;
+  size?: "small" | "medium" | "large";
+}) {
   const c = useColors(),
     { value, move } = useSpring(1, "snappy");
   const bg = {
@@ -257,7 +262,11 @@ export function Button({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={children}
-        accessibilityState={{ disabled: disabled || loading, busy: loading }}
+        accessibilityState={{
+          selected,
+          disabled: disabled || loading,
+          busy: loading,
+        }}
         disabled={disabled || loading}
         onPress={onPress}
         onPressIn={() => move(0.97)}
