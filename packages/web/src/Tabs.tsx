@@ -24,6 +24,7 @@ export function Tabs<T extends string>({
     const list = root.current!;
     const before = list.children[options.indexOf(previous.current)];
     previous.current = value;
+    if (variant === "pill") return;
     const marker = list.querySelector<HTMLElement>(".lu-tab-indicator");
     if (
       !before ||
@@ -51,7 +52,7 @@ export function Tabs<T extends string>({
           "ease-out",
       },
     );
-  }, [value, options]);
+  }, [value, options, variant]);
   return (
     <div
       className="lu-tabs"
@@ -103,7 +104,9 @@ export function Tabs<T extends string>({
               onChange(options[next]);
             }}
           >
-            {selected && <span className="lu-tab-indicator" aria-hidden />}
+            {selected && variant !== "pill" && (
+              <span className="lu-tab-indicator" aria-hidden />
+            )}
             {option}
           </Button>
         );
