@@ -16,6 +16,7 @@ import {
   TextInput,
   Keyboard,
   GestureResponderEvent,
+  useWindowDimensions,
 } from "react-native";
 import { Check, Minus, Search, X, ChevronDown } from "lucide-react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
@@ -173,6 +174,8 @@ export function SegmentedControl<T extends string>({
   disabled,
 }: Group<T>) {
   const c = useColors();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= 1.3;
   return (
     <Stack gap={8}>
       <Text kind="label-md">{label}</Text>
@@ -182,7 +185,8 @@ export function SegmentedControl<T extends string>({
           ...corners(),
           padding: 4,
           backgroundColor: c.soft,
-          flexDirection: "row",
+          flexDirection: stacked ? "column" : "row",
+          flexWrap: stacked ? "nowrap" : "wrap",
         }}
       >
         {options.map((v) => (
@@ -194,7 +198,9 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(v)}
             style={{
               ...corners(14),
-              flex: 1,
+              flexGrow: stacked ? 0 : 1,
+              flexBasis: stacked || fontScale > 1 ? "auto" : 0,
+              maxWidth: "100%",
               minHeight: 44,
               justifyContent: "center",
               alignItems: "center",
@@ -203,7 +209,9 @@ export function SegmentedControl<T extends string>({
               opacity: disabled ? 0.5 : 1,
             }}
           >
-            <Text kind="label-md">{v}</Text>
+            <Text kind="label-md" style={{ textAlign: "center" }}>
+              {v}
+            </Text>
           </Pressable>
         ))}
       </Stack>

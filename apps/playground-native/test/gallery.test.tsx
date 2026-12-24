@@ -9,7 +9,7 @@ import {
   cleanup,
   fireEvent,
 } from "@testing-library/react";
-import { Keyboard } from "react-native";
+import { Keyboard, useWindowDimensions } from "react-native";
 import { writeLocal } from "../storage";
 import App from "../App";
 
@@ -79,10 +79,15 @@ vi.mock("react-native", () => {
     style,
     accessibilityRole,
   }: PropsWithChildren<{
-    style?: { width?: number; alignSelf?: string };
+    style?: { width?: number; alignSelf?: string; flexDirection?: string };
     accessibilityRole?: string;
   }>) => (
     <div
+      data-direction={
+        Array.isArray(style)
+          ? Object.assign({}, ...style).flexDirection
+          : style?.flexDirection
+      }
       data-width={style?.width}
       data-align={style?.alignSelf}
       data-role={accessibilityRole}
@@ -92,6 +97,12 @@ vi.mock("react-native", () => {
   );
   return {
     View,
+    useWindowDimensions: vi.fn(() => ({
+      width: 402,
+      height: 874,
+      fontScale: 1,
+      scale: 3,
+    })),
     ScrollView: View,
     KeyboardAvoidingView: View,
     Text: ({ children }: PropsWithChildren) => <span>{children}</span>,
@@ -467,6 +478,37 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     expect(current().getByText("Each corner is a right angle.")).toBeTruthy();
     tap("Show less");
   });
+  it(
+    "stacks whole tab choices at accessibility sizes without losing selection in " +
+      theme,
+    () => {
+      const dimensions = vi.mocked(useWindowDimensions);
+      const normal = dimensions();
+      try {
+        mount();
+        tap("Tabs");
+        const option = () =>
+          current().getByRole("button", { name: "underline" });
+        expect(option().parentElement?.dataset.direction).toBe("row");
+        dimensions.mockReturnValue({ ...normal, fontScale: 1.95 });
+        tap("underline");
+        expect(option().parentElement?.dataset.direction).toBe("column");
+        expect(option().getAttribute("aria-pressed")).toBe("true");
+        tap("pill");
+        expect(current().getByText("8 conversations")).toBeTruthy();
+        dimensions.mockReturnValue(normal);
+        tap("Unread");
+        expect(option().parentElement?.dataset.direction).toBe("row");
+        expect(
+          current()
+            .getByRole("button", { name: "pill" })
+            .getAttribute("aria-pressed"),
+        ).toBe("true");
+      } finally {
+        dimensions.mockReturnValue(normal);
+      }
+    },
+  );
   it("opens each destination and returns to List item in " + theme, () => {
     mount();
     tap("List item");
