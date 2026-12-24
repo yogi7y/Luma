@@ -1,3 +1,12 @@
+import {
+  stages,
+  priorities,
+  people,
+  projects,
+  type Issue,
+  loadIssues,
+  matches,
+} from "../../playground-native/issues";
 import { useEffect, useRef, useState } from "react";
 import { Button, Field, Stack, Dialog, Dropdown, Row } from "@luma/web";
 import {
@@ -20,24 +29,6 @@ import {
 } from "lucide-react";
 import "./ProjectTracker.css";
 
-const stages = ["In progress", "Todo", "Backlog", "Done"] as const;
-const priorities = ["High", "Medium", "Low"] as const;
-const people = [
-  "Alex Chen",
-  "Mira Rao",
-  "Jamie Kim",
-  "Sam Park",
-  "Unassigned",
-] as const;
-const projects = ["Website", "Mobile", "Platform"] as const;
-type Issue = {
-  id: number;
-  title: string;
-  status: (typeof stages)[number];
-  priority: (typeof priorities)[number];
-  assignee: (typeof people)[number];
-  project: (typeof projects)[number];
-};
 const icons = {
   "In progress": CircleDot,
   Todo: Circle,
@@ -47,71 +38,17 @@ const icons = {
   Medium: SignalMedium,
   Low: SignalLow,
 };
-const seed: Issue[] = [
-  "Refine the pricing page layout",
-  "Preserve filters on return",
-  "Add previews to shared links",
-  "Improve mobile keyboard navigation",
-  "Check contrast in dark mode",
-  "Move email delivery to a queue",
-  "Update product screenshots",
-  "Add offline drafts",
-  "Include a timezone in exports",
-  "Simplify account recovery",
-  "Make search results easier to scan",
-  "Restore the last open workspace",
-].map((title, i) => ({
-  id: 142 - i,
-  title,
-  status: stages[Math.floor(i / 3)],
-  priority: priorities[(i + Math.floor(i / 3)) % 3],
-  assignee: people[i % 5],
-  project: projects[i % 3],
-}));
 const key = "luma.project-tracker.v1";
-function load(): Issue[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (
-      Array.isArray(saved) &&
-      saved.length &&
-      new Set(saved.map((issue) => issue.id)).size === saved.length &&
-      saved.every(
-        (issue) =>
-          Number.isSafeInteger(issue.id) &&
-          typeof issue.title === "string" &&
-          projects.includes(issue.project) &&
-          people.includes(issue.assignee) &&
-          priorities.includes(issue.priority) &&
-          stages.includes(issue.status),
-      )
-    )
-      return saved;
-  } catch {
-    /* Storage may be disabled. */
-  }
-  return seed;
-}
 const views = [
   ["All issues", Layers],
   ["My issues", UserRound],
   ["Active", Inbox],
   ...projects.map((p) => [p, Folder] as const),
 ] as const;
-function matches(issue: Issue, view: string) {
-  switch (view) {
-    case "All issues":
-      return true;
-    case "My issues":
-      return issue.assignee === people[0];
-    case "Active":
-      return issue.status === "In progress" || issue.status === "Todo";
-    default:
-      return view === issue.project;
-  }
-}
 export function ProjectTracker() {
-  const [issues, update] = useState(load);
+  const [issues, update] = useState(() =>
+    loadIssues(() => localStorage.getItem(key)),
+  );
   const [view, choose] = useState<string>("All issues");
   const [search, query] = useState("");
   const [filter, filtering] = useState(false);

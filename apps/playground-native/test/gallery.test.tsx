@@ -378,6 +378,40 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     render(<App />);
     expect(screen.getByText("Graphite Light")).toBeTruthy();
   });
+  it("filters, creates, edits and reloads issues in " + theme, () => {
+    mount();
+    tap("Project tracker");
+    tap("My issues");
+    expect(current().getByText("My issues · 3")).toBeTruthy();
+    tap("All issues");
+    tap("New issue");
+    fireEvent.change(current().getByLabelText("Issue title"), {
+      target: { value: "Review onboarding" },
+    });
+    tap("Create issue");
+    fireEvent.click(
+      current().getByRole("button", { name: /LUM-143, Review onboarding/ }),
+    );
+    tap("Status");
+    tap("Done");
+    tap("Save changes");
+    tap("Back");
+    tap("Project tracker");
+    fireEvent.change(current().getByLabelText("Search issues"), {
+      target: { value: "LUM-143" },
+    });
+    expect(
+      current().getByRole("button", {
+        name: /LUM-143, Review onboarding.*Done/,
+      }),
+    ).toBeTruthy();
+    tap("Filter");
+    tap("Priority");
+    tap("High");
+    expect(current().getByText("No matching issues")).toBeTruthy();
+    tap("Clear all");
+    expect(current().getByText("All issues · 13")).toBeTruthy();
+  });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();
     tap("List item");
