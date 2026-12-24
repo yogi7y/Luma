@@ -12,6 +12,14 @@ import {
 import { Keyboard } from "react-native";
 import App from "../App";
 
+vi.mock("../../../packages/native/node_modules/react-native-svg", () => ({
+  default: "svg",
+  Polyline: "polyline",
+  Line: "line",
+  Circle: "circle",
+  Rect: "rect",
+  Path: "path",
+}));
 vi.mock("@luma/native", () => import("../../../packages/native/src/index"));
 vi.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 34 }),
@@ -217,6 +225,34 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Close");
     expect(current().getByLabelText("Sample")).toBe(input);
     expect((input as HTMLInputElement).value).toBe("QA");
+  });
+  it("inspects every chart and changes the visits period in " + theme, () => {
+    mount();
+    tap("Line chart");
+    tap("90 days");
+    expect(current().getByText("Visits in the last 90 days")).toBeTruthy();
+    tap("Previous");
+    tap("Next");
+    tap("Back");
+    for (const [name, initial, next] of [
+      ["Bar chart", "Thu · 18 tasks", "Fri · 14 tasks"],
+      ["Horizontal bar chart", "Design · 35 tasks", "Engineering · 26 tasks"],
+      [
+        "Stacked bar chart",
+        "Thu · Design · 9 of 18 tasks",
+        "Thu · Engineering · 6 of 18 tasks",
+      ],
+      ["Pie chart", "Design · 35 tasks · 48%", "Engineering · 26 tasks · 36%"],
+    ]) {
+      tap(name);
+      expect(current().getAllByText(initial).length).toBeGreaterThan(0);
+      tap("Next");
+      expect(current().getAllByText(next).length).toBeGreaterThan(0);
+      tap(name + " info");
+      expect(current().getByText("Props")).toBeTruthy();
+      tap("Close");
+      tap("Back");
+    }
   });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();

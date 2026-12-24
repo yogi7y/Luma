@@ -4,6 +4,16 @@ import { usage } from "./Examples";
 
 const rules = {
   ...usage,
+  "Line chart":
+    "Use evenly spaced samples and compare complete periods. Slide across the line to preview a day and release to keep it selected.",
+  "Bar chart":
+    "Start bars at zero. Select a bar or use Previous and Next to inspect a value.",
+  "Horizontal bar chart":
+    "Keep category names visible beside values. Select a row to inspect its total.",
+  "Stacked bar chart":
+    "Keep a consistent series order in every column. Select a segment to compare its value with the daily total.",
+  "Pie chart":
+    "Use a small set of positive shares. Select a slice or its matching label for the exact count.",
   Typography:
     "Choose the role by meaning. Keep text scaling enabled and let long labels wrap.",
   Colors:
@@ -52,7 +62,43 @@ const guide = (description: string, props: Prop[], code: string): Guide => ({
   props,
   code,
 });
+const plot: Prop[] = [
+  label,
+  ["unit", "string"],
+  ["data", "readonly ChartDatum[]"],
+  ["selected", "number"],
+  ["onSelect", "(index: number) => void"],
+];
 const guides: Record<keyof typeof rules, Guide> = {
+  "Line chart": guide(
+    "Show change over time.",
+    plot,
+    '<TrendChart label="Daily visits" unit="visits" data={days} selected={day} onSelect={select} />',
+  ),
+  "Bar chart": guide(
+    "Compare daily totals.",
+    [...plot, ["horizontal", "boolean", "false"]],
+    '<BarChart label="Completed tasks" unit="tasks" data={days} selected={day} onSelect={select} />',
+  ),
+  "Horizontal bar chart": guide(
+    "Compare categories with longer names.",
+    [...plot, ["horizontal", "boolean", "false"]],
+    '<BarChart horizontal label="Work by team" unit="tasks" data={teams} selected={index} onSelect={select} />',
+  ),
+  "Stacked bar chart": guide(
+    "Break totals down by team.",
+    [
+      ...plot.filter(([key]) => key !== "data"),
+      ["data", "readonly { label: string, values: readonly number[] }[]"],
+      ["series", "readonly string[]"],
+    ],
+    '<StackedBarChart label="Tasks by day and team" unit="tasks" data={days} series={teams} selected={index} onSelect={select} />',
+  ),
+  "Pie chart": guide(
+    "Compare each team’s share of a total.",
+    plot,
+    '<PieChart label="Task share by team" unit="tasks" data={teams} selected={index} onSelect={select} />',
+  ),
   Typography: guide(
     "Figtree roles set size, weight and line height together.",
     [["kind", "Role", "body-md"], content],

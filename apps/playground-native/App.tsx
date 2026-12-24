@@ -1,3 +1,4 @@
+import { charts, ChartExample } from "./ChartExamples";
 import { activity, documents } from "./gallery-data";
 import { IconGallery } from "./IconGallery";
 import { GuideContent, type GuideName } from "./Guide";
@@ -82,6 +83,7 @@ const foundations = {
   Motion: Activity,
 };
 const components = {
+  ...charts,
   Text: TextAlignStart,
   Stack: Rows3,
   "List item": ListMinus,
@@ -275,6 +277,7 @@ function Detail({
 }) {
   const c = useColors(),
     guide = colorGuide(useTheme());
+  if (name in charts) return <ChartExample name={name} />;
   if (name === "Icons") return <IconGallery />;
   if (name === "List item") return <ListDemo open={open} />;
   if (name === "Motion") return <Motion />;
