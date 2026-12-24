@@ -133,6 +133,31 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     const buttons =
       container.querySelectorAll<HTMLButtonElement>("section h3 button");
     expect(buttons).toHaveLength(13);
+    const defaults: Record<string, string> = {
+      "Toast.duration": "4000 ms",
+      "Confirmation.destructive": "false",
+      "Icon.size": "20 px",
+      "Icon.label": "undefined",
+      "Shortcut.label": "undefined",
+      "Loading.lines": "2",
+      "Skeleton.lines": "2",
+      "Empty.action": "undefined",
+    };
+    const counts: Record<string, number> = {
+      Status: 2,
+      Callout: 3,
+      Toast: 3,
+      Tooltip: 2,
+      Confirmation: 6,
+      CommandMenu: 2,
+      Icon: 3,
+      Shortcut: 2,
+      Loading: 3,
+      Empty: 4,
+      Error: 4,
+      Progress: 2,
+      Skeleton: 1,
+    };
     for (const button of buttons) {
       button.focus();
       await user.keyboard("{Enter}");
@@ -145,7 +170,22 @@ it.each(["Sage Light", "Rose Dark"] as const)(
         "Example",
       ])
         expect(panel.textContent).toContain(heading);
-      expect(panel.querySelector("code")?.textContent).toContain(
+      const component = panel.getAttribute("aria-label")!.split(" ")[0];
+      const rows = panel.querySelectorAll("dl > div");
+      expect(rows).toHaveLength(counts[component]);
+      for (const row of rows) {
+        const prop = row.querySelector("dt")!.textContent;
+        const type = row.querySelector("code")!.textContent;
+        const fallback = defaults[component + "." + prop];
+        expect(type).toBeTruthy();
+        expect(row.textContent).toContain(
+          fallback ? "Optional · Default " + fallback : "Required",
+        );
+        if (prop.startsWith("on")) expect(type).toBe("() => void");
+        if (prop === "commands")
+          expect(type).toBe("Record<string, () => void>");
+      }
+      expect(panel.querySelector("pre code")?.textContent).toContain(
         'from "@luma/web";\n',
       );
       if (button.textContent?.includes("Lucide"))

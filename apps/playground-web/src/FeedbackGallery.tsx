@@ -1,4 +1,10 @@
-import { useState, useEffect, useCallback, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import {
   Button,
   Canvas,
@@ -289,52 +295,115 @@ function ImportExample() {
     </Stack>
   );
 }
-const details = {
-  Status: ["tone: Tone, children: ReactNode", "success, warning, info, error"],
-  Callout: [
-    "tone: Tone, title: string, children: ReactNode",
-    "success, warning, info, error",
-  ],
-  Toast: [
-    "message: string, onDismiss: () => void, duration?: number",
-    "Timed (4000 ms) or persistent (0)",
-  ],
-  Tooltip: [
-    "label: string, children: ReactElement",
-    "Hover or focus, Escape to hide",
-  ],
-  Confirmation: [
-    "title, confirmLabel: string, children: ReactNode, destructive?: boolean, onConfirm, onClose: () => void",
-    "Primary or destructive",
-  ],
-  CommandMenu: [
-    "commands: Record<string, () => void>, onClose: () => void",
-    "Search, arrow navigation and Enter to run",
-  ],
-  Icon: [
-    "icon: LucideIcon, size?: number, label?: string",
-    "Decorative or labeled",
-  ],
-  Shortcut: [
-    "keys: readonly string[], label?: string",
-    "Keys alone or with an action",
-  ],
-  Loading: [
-    "state: loading, title: string, lines?: number",
-    "Loading message with placeholder lines",
-  ],
-  Empty: [
-    "state: empty, title, description: string, action?: ReactNode",
-    "With or without a first action",
-  ],
-  Error: [
-    "state: error, title, description: string, onRetry: () => void",
-    "Retry, loading and recovered content",
-  ],
-  Progress: ["label: string, value: number", "Determinate, 0–100%"],
-  Skeleton: ["lines?: number", "Single or multiple lines (default 2)"],
+type State = ComponentProps<typeof ContentState>;
+type PublicProps = {
+  Status: ComponentProps<typeof Status>;
+  Callout: ComponentProps<typeof Callout>;
+  Toast: ComponentProps<typeof Toast>;
+  Tooltip: ComponentProps<typeof Tooltip>;
+  Confirmation: ComponentProps<typeof Confirmation>;
+  CommandMenu: ComponentProps<typeof CommandMenu>;
+  Icon: ComponentProps<typeof Icon>;
+  Shortcut: ComponentProps<typeof Shortcut>;
+  Progress: ComponentProps<typeof Progress>;
+  Skeleton: ComponentProps<typeof Skeleton>;
+} & { [S in State["state"] as Capitalize<S>]: Extract<State, { state: S }> };
+type Example = keyof PublicProps;
+type PropGuide<Props> = {
+  [K in keyof Props]-?: {} extends Pick<Props, K>
+    ? readonly [type: string, defaultValue: string]
+    : readonly [type: string];
 };
-type Example = keyof typeof details;
+const tone = ['Tone ("success" | "warning" | "info" | "error")'] as const;
+const callback = ["() => void"] as const;
+const lines = ["number", "2"] as const;
+const props = {
+  Status: { tone, children: ["ReactNode"] },
+  Callout: { tone, title: ["string"], children: ["ReactNode"] },
+  Toast: {
+    message: ["string"],
+    onDismiss: callback,
+    duration: ["number", "4000 ms"],
+  },
+  Tooltip: {
+    label: ["string"],
+    children: ['ReactElement<{ "aria-describedby"?: string }>'],
+  },
+  Confirmation: {
+    title: ["string"],
+    children: ["ReactNode"],
+    confirmLabel: ["string"],
+    onConfirm: callback,
+    onClose: callback,
+    destructive: ["boolean", "false"],
+  },
+  CommandMenu: { commands: ["Record<string, () => void>"], onClose: callback },
+  Icon: {
+    icon: ["LucideIcon"],
+    size: ["number", "20 px"],
+    label: ["string", "undefined"],
+  },
+  Shortcut: { keys: ["readonly string[]"], label: ["string", "undefined"] },
+  Loading: { state: ['"loading"'], title: ["string"], lines },
+  Empty: {
+    state: ['"empty"'],
+    title: ["string"],
+    description: ["string"],
+    action: ["ReactNode", "undefined"],
+  },
+  Error: {
+    state: ['"error"'],
+    title: ["string"],
+    description: ["string"],
+    onRetry: callback,
+  },
+  Progress: { label: ["string"], value: ["number"] },
+  Skeleton: { lines },
+} satisfies { [Name in Example]: PropGuide<PublicProps[Name]> };
+
+function PropList({ name }: { name: Example }) {
+  return (
+    <dl style={{ margin: 0 }}>
+      {Object.entries(props[name]).map(([key, [type, fallback]]) => (
+        <div
+          key={key}
+          style={{ borderTop: "1px solid var(--edge)", paddingBlock: 12 }}
+        >
+          <dt style={{ font: "var(--label-md)" }}>{key}</dt>
+          <dd style={{ margin: 0 }}>
+            <Row
+              gap={8}
+              style={{ justifyContent: "space-between", marginTop: 4 }}
+            >
+              <code style={{ font: "var(--code-sm)" }}>{type}</code>
+              <Text kind="caption" style={{ color: "var(--mute)" }}>
+                {fallback === undefined
+                  ? "Required"
+                  : "Optional · Default " + fallback}
+              </Text>
+            </Row>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+const variants = {
+  Status: "Success, warning, info and error",
+  Callout: "Success, warning, info and error",
+  Toast:
+    "Timed or persistent. Set duration to 0 to keep the toast visible until dismissed.",
+  Tooltip: "Hover or focus, Escape to hide",
+  Confirmation: "Primary or destructive",
+  CommandMenu: "Search, arrow navigation and Enter to run",
+  Icon: "Decorative without a label. A labeled icon is exposed as an image.",
+  Shortcut: "Keys alone or with an action",
+  Loading: "Loading message with placeholder lines",
+  Empty: "With or without a first action",
+  Error: "Retry, loading and recovered content",
+  Progress: "Determinate, 0–100%",
+  Skeleton: "Single or multiple lines",
+} satisfies Record<Example, string>;
 function Preview({ name }: { name: Example }) {
   const [tone, choose] = useState<(typeof tones)[number]>("success");
   const [amount, change] = useState(name === "Skeleton" ? 3 : 60);
@@ -784,11 +853,11 @@ export function FeedbackGallery() {
             </Stack>
             <Stack gap={8}>
               <h3>Props</h3>
-              <Text>{details[name][0]}</Text>
+              <PropList name={name} />
             </Stack>
             <Stack gap={8}>
               <h3>Variants</h3>
-              <Text>{details[name][1]}</Text>
+              <Text>{variants[name]}</Text>
             </Stack>
             <Stack gap={8}>
               <h3>Example</h3>
