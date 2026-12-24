@@ -123,17 +123,17 @@ export function Contact() {
       rules:
         "Choose from " +
         radii.join(", ") +
-        " px. Preserve deliberate circles, pills and flush edges. Rounded corners provide a fallback where continuous curves are unavailable.",
+        " px. Use 4 or 8 px for small details and 12 or 14 px for compact surfaces. Reserve circles and pills for intentional shapes. Rounded corners provide a fallback where continuous curves are unavailable.",
       config:
         "Standard fields and buttons use 17 px. Cards use 24 px. A custom surface can use the shared radius tokens through style.",
       usage:
         "Use a Card for a grouped surface. Apply the same corner treatment to custom surfaces with the lu-surface class.",
-      code: `import { radii } from "@luma/core";
+      code: `import { defaultRadius } from "@luma/core";
 import { Stack } from "@luma/web";
 
 export function Surface() {
   return <Stack className="lu-surface"
-    style={{ borderRadius: radii[2], padding: 16,
+    style={{ borderRadius: defaultRadius, padding: 16,
       background: "var(--paper)" }}>
     Saved items
   </Stack>;

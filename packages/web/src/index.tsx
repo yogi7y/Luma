@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
   useRef,
   type CSSProperties,
@@ -63,6 +64,20 @@ export function LumaProvider({
 }: { theme?: Theme; mobile?: boolean } & Content) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => installSprings(host.current!), []);
+  const previousTheme = useRef(theme);
+  useLayoutEffect(() => {
+    if (previousTheme.current === theme) return;
+    previousTheme.current = theme;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = host.current!;
+    el.setAttribute("data-theme-transition", "");
+    const finish = () => el.removeAttribute("data-theme-transition");
+    const timer = window.setTimeout(finish, 200);
+    return () => {
+      window.clearTimeout(timer);
+      finish();
+    };
+  }, [theme]);
   const colors = palette(theme);
   const vars = Object.fromEntries(
     Object.entries(colors).map(([k, v]) => ["--" + k, v]),

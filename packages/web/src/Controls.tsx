@@ -506,6 +506,7 @@ export type DropdownProps<T extends string> = {
   disabledOptions?: readonly T[];
   disabled?: boolean;
   searchable?: boolean;
+  clearable?: boolean;
   placeholder?: string;
 };
 
@@ -517,6 +518,7 @@ export function Dropdown<T extends string>({
   disabledOptions = [],
   disabled = false,
   searchable = true,
+  clearable = true,
   placeholder = "Choose an option",
 }: DropdownProps<T>) {
   const id = useId(),
@@ -631,7 +633,7 @@ export function Dropdown<T extends string>({
           }}
           onKeyDown={keyboard}
         />
-        {value !== null && !disabled && (
+        {clearable && value !== null && !disabled && (
           <button
             type="button"
             aria-label={"Clear " + label}

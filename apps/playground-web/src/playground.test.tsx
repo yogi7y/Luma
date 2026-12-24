@@ -45,7 +45,19 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     const user = mount("foundations");
 
     expect(document.querySelectorAll("#space .frame li")).toHaveLength(9);
-    expect(document.querySelectorAll("#radius .frame li")).toHaveLength(7);
+    const sizes = (selector: string, prop: "borderRadius" | "width") =>
+      Array.from(document.querySelectorAll<HTMLElement>(selector), (el) =>
+        parseFloat(el.style[prop]),
+      );
+    expect(sizes("#radius .frame li i", "borderRadius")).toEqual([
+      4, 8, 12, 14, 17, 20, 24, 28, 32,
+    ]);
+    expect(sizes("#space .frame li i", "width")).toEqual([
+      2, 4, 8, 12, 16, 24, 32, 48, 64,
+    ]);
+    expect(sizes("#space .frame li i", "borderRadius")).toEqual([
+      0.4, 0.8, 1.6, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4,
+    ]);
     expect(
       document.querySelector("#radius strong")?.parentElement?.textContent,
     ).toContain("17 px");
@@ -58,16 +70,57 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(document.querySelectorAll(".cg .palette button")).toHaveLength(22);
     expect(document.querySelectorAll(".cg [data-token]")).toHaveLength(28);
     const themeSelect = screen.getByRole("combobox", { name: "Theme" });
-    expect(within(themeSelect).getAllByRole("option")).toHaveLength(8);
-    themeSelect.focus();
-    await user.selectOptions(themeSelect, "Catppuccin Mocha");
+    expect(themeSelect.tagName).toBe("INPUT");
+    expect(screen.queryByLabelText("Clear Theme")).toBeNull();
+    await user.click(themeSelect);
+    expect(screen.getAllByRole("option")).toHaveLength(8);
+    await user.keyboard("zzz");
+    expect(screen.getByText("No matches")).toBeTruthy();
+    await user.keyboard("{Escape}");
     expect(document.activeElement).toBe(themeSelect);
-    expect((themeSelect as HTMLSelectElement).value).toBe("Catppuccin Mocha");
-    await user.selectOptions(themeSelect, theme);
+    expect((themeSelect as HTMLInputElement).value).toBe(theme);
+    expect(themeSelect.getAttribute("aria-expanded")).toBe("false");
+    await user.keyboard("{ArrowDown}mocha{Enter}");
+    expect(document.activeElement).toBe(themeSelect);
+    expect((themeSelect as HTMLInputElement).value).toBe("Catppuccin Mocha");
+    expect(localStorage.getItem("theme")).toBe("Catppuccin Mocha");
+    expect(document.querySelector("[data-theme-transition]")).toBeNull();
+    await user.click(themeSelect);
+    await user.click(screen.getByRole("option", { name: theme }));
+    expect(localStorage.getItem("theme")).toBe(theme);
     await user.click(screen.getByText("Patterns"));
     expect(screen.getByRole("link", { name: /Show the shape/ })).toBeTruthy();
     await user.click(screen.getByText("Applications"));
     expect(document.querySelector("main")).toBeNull();
+  });
+  it("only transitions after changing themes and keeps edited data and focus", async () => {
+    vi.stubGlobal("matchMedia", () =>
+      Object.assign(new EventTarget(), { matches: false }),
+    );
+    const user = mount();
+    const root = document.querySelector(".luma")!;
+    expect(root.hasAttribute("data-theme-transition")).toBe(false);
+    const field = screen.getByLabelText("Amount (USD)") as HTMLInputElement;
+    await user.clear(field);
+    await user.type(field, "42.50");
+    const picker = screen.getByRole("combobox", { name: "Theme" });
+    await user.click(picker);
+    const next = theme === "Rose Dark" ? "Sage Light" : "Rose Dark";
+    await user.keyboard(next + "{Enter}");
+    expect(root.hasAttribute("data-theme-transition")).toBe(true);
+    expect(document.activeElement).toBe(picker);
+    expect(field.value).toBe("42.50");
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(root.hasAttribute("data-theme-transition")).toBe(false),
+    );
+    cleanup();
+    render(<App />);
+    expect(
+      (screen.getByRole("combobox", { name: "Theme" }) as HTMLInputElement)
+        .value,
+    ).toBe(next);
+    expect(document.querySelector("[data-theme-transition]")).toBeNull();
   });
   it("provides interactive samples and independent keyboard details", async () => {
     const user = mount();

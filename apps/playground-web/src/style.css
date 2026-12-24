@@ -166,11 +166,11 @@ header {
 #space .dimensions i {
   display: block;
   height: 12px;
-  border-radius: 999px;
+  corner-shape: squircle;
   background: var(--brand);
 }
 #radius .dimensions li {
-  flex-basis: 104px;
+  flex-basis: 92px;
   align-content: start;
   text-align: center;
 }
@@ -353,30 +353,37 @@ header {
   overflow-wrap: anywhere;
 }
 .theme-select {
-  position: relative;
-  display: inline-flex;
-  color: var(--ink);
+  width: 204px;
+  max-width: 100%;
 }
-.theme-select select.lu-field {
-  appearance: none;
-  width: max-content;
-  min-width: 178px;
-  padding-inline: 16px 40px;
-  text-overflow: ellipsis;
-}
-.theme-select svg {
+.theme-select .lu-dropdown > label {
   position: absolute;
-  inset-inline-end: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-@media (forced-colors: active) {
-  .theme-select select.lu-field {
-    appearance: auto;
-    padding-inline-end: 12px;
+.theme-select .lu-combo .lu-field {
+  padding-inline: 14px 40px;
+  font: var(--label-md);
+}
+.theme-select .lu-options {
+  inset-inline-start: auto;
+  width: min(224px, calc(100vw - 40px));
+  max-height: min(360px, 60dvh);
+  corner-shape: squircle;
+}
+header:has(.theme-select [aria-expanded="true"]) {
+  z-index: 100;
+}
+@media (max-width: 540px) {
+  header {
+    column-gap: 8px;
   }
-  .theme-select svg {
-    display: none;
+  .theme-select {
+    width: 180px;
+  }
+  header [data-canvas-access] .lu-btn {
+    padding-inline: 10px;
   }
 }

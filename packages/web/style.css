@@ -517,3 +517,14 @@ body:has(.lu-canvas:not([hidden])) #snack {
     transition: none !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .luma[data-theme-transition],
+  .luma[data-theme-transition] * {
+    transition-property:
+      background-color, color, border-color, outline-color,
+      text-decoration-color, box-shadow, fill, stroke;
+    transition-duration: 180ms;
+    transition-timing-function: ease-in-out;
+  }
+}

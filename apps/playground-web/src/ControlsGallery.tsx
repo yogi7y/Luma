@@ -267,6 +267,7 @@ const props = {
     value: ["T | null", "Required"],
     onChange: ["(value: T | null) => void", "Required"],
     searchable: ["boolean", "true"],
+    clearable: ["boolean", "true"],
     disabled,
     disabledOptions: ["readonly T[]", "[]"],
     placeholder: ["string", "Choose an option"],

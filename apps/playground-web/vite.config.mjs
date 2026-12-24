@@ -1,3 +1,4 @@
+import { themes } from "@luma/core";
 import { existsSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
@@ -5,6 +6,26 @@ const baseline = new URL("./.baseline/design-system.html", import.meta.url);
 
 export default defineConfig({
   plugins: [
+    {
+      name: "initial-theme",
+      transformIndexHtml() {
+        const desks = Object.fromEntries(
+          Object.entries(themes).map(([name, theme]) => [name, theme.desk]),
+        );
+        return [
+          {
+            tag: "script",
+            injectTo: "head-prepend",
+            children: `(() => {
+          const desks = ${JSON.stringify(desks)};
+          let saved;
+          try { saved = localStorage.getItem("theme"); } catch {}
+          document.documentElement.style.backgroundColor = Object.hasOwn(desks,saved) ? desks[saved] : desks["Sage Light"];
+        })();`,
+          },
+        ];
+      },
+    },
     {
       name: "local-reference",
       configureServer(server) {

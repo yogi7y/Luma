@@ -14,7 +14,7 @@ import { TypeScale } from "./TypeScale";
 import { ColorGuide } from "./ColorGuide";
 import React, { useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { SunMedium, Search, PanelRight, ChevronDown } from "lucide-react";
+import { SunMedium, Search, PanelRight } from "lucide-react";
 import {
   LumaProvider,
   Text,
@@ -23,7 +23,7 @@ import {
   Card,
   Button,
   Tabs,
-  Select,
+  Dropdown,
   Field,
   CurrencyField,
   OTPField,
@@ -34,7 +34,14 @@ import {
   CommandMenu,
   Chart,
 } from "@luma/web";
-import { themeNames, spacing, radii, type Theme } from "@luma/core";
+import {
+  themeNames,
+  spacing,
+  radii,
+  defaultRadius,
+  palette,
+  type Theme,
+} from "@luma/core";
 import "@luma/web/style.css";
 import "./style.css";
 const pages = ["Foundations", "Components", "Patterns", "Applications"];
@@ -69,7 +76,12 @@ export function Measures() {
           <ul className="dimensions">
             {spacing.map((n) => (
               <li key={n}>
-                <i style={{ width: n }} />
+                <i
+                  style={{
+                    width: n,
+                    borderRadius: Math.min(4, Math.min(12, n) / 5),
+                  }}
+                />
                 {n} px
               </li>
             ))}
@@ -84,7 +96,7 @@ export function Measures() {
               <li key={n}>
                 <i style={{ borderRadius: n }} />
                 <span>
-                  {n} px{n === 17 && <strong>Default</strong>}
+                  {n} px{n === defaultRadius && <strong>Default</strong>}
                 </span>
               </li>
             ))}
@@ -123,13 +135,15 @@ function ThemeSelect({
 }) {
   return (
     <div className="theme-select">
-      <Select
+      <Dropdown
+        clearable={false}
         label={label}
         options={themeNames}
         value={theme}
-        onChange={onChange}
+        onChange={(value) => {
+          if (value) onChange(value);
+        }}
       />
-      <ChevronDown aria-hidden="true" size={16} />
     </div>
   );
 }
@@ -337,6 +351,14 @@ const componentNames = [
   "DataTable",
   "Filters",
 ];
+function initialTheme(): Theme {
+  try {
+    const saved = localStorage.getItem("theme");
+    return themeNames.find((name) => name === saved) ?? "Sage Light";
+  } catch {
+    return "Sage Light";
+  }
+}
 export function App() {
   const destination = React.useRef<string | null>(null);
   const previousRoute = React.useRef(location.hash);
@@ -383,10 +405,7 @@ export function App() {
       heading.current?.focus({ preventScroll: true });
     }
   }, [navigation]);
-  const [theme, setTheme] = useState<Theme>(
-      themeNames.find((n) => n === localStorage.getItem("theme")) ||
-        "Sage Light",
-    ),
+  const [theme, setTheme] = useState<Theme>(initialTheme),
     [page, go] = useState(() => pageIndex(location.hash)),
     [menu, open] = useState(false);
   function navigate(i: number, path = "") {
@@ -397,7 +416,12 @@ export function App() {
     );
   }
   useEffect(() => {
-    localStorage.setItem("theme", theme);
+    document.documentElement.style.backgroundColor = palette(theme).desk;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      /* Storage may be blocked in an embedded preview. */
+    }
   }, [theme]);
   useEffect(() => {
     const sync = () => {
