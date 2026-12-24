@@ -437,3 +437,4 @@ function ChartPlot({ data, unit }: ChartProps) {
 export * from "./Controls.js";
 export * from "./Feedback.js";
 export * from "./Collections.js";
+export * from "./Charts.js";

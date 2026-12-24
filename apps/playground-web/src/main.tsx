@@ -1,3 +1,4 @@
+import { ChartsGallery, chartTitles } from "./ChartsGallery";
 import { Patterns } from "./Patterns";
 import {
   FoundationGuide,
@@ -261,6 +262,7 @@ export function Components({
       </section>
       <FeedbackGallery />
       <CollectionsGallery />
+      <ChartsGallery />
       <Canvas
         title={
           panel && panel !== "Floating" && panel !== "Flush"
@@ -289,6 +291,7 @@ function pageIndex(hash: string) {
   );
 }
 const componentNames = [
+  ...chartTitles,
   "Buttons",
   "Checkbox",
   "RadioGroup",

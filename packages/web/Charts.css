@@ -1,0 +1,162 @@
+.lu-bars,
+.lu-trend {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  font: var(--body-sm);
+  font-variant-numeric: tabular-nums;
+}
+.lu-bars output {
+  color: var(--mute);
+}
+.lu-measures {
+  display: flex;
+  gap: 4px;
+  overflow: auto;
+  padding: 6px;
+  margin: -6px;
+}
+.lu-measures button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-direction: column;
+  justify-content: end;
+  gap: 8px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  corner-shape: squircle;
+  color: var(--mute);
+  cursor: pointer;
+  font: var(--label-sm);
+  font-variant-numeric: tabular-nums;
+}
+.lu-bars[data-horizontal="false"] .lu-measures button {
+  height: 200px;
+  min-width: 36px;
+}
+.lu-measures i {
+  display: block;
+  width: min(80%, 44px);
+  border-radius: 14px;
+  corner-shape: squircle;
+  background: color-mix(in srgb, var(--chart-primary) 40%, var(--paper));
+}
+.lu-measures button[data-active="true"] {
+  color: var(--chart-primary);
+}
+.lu-measures [data-active="true"] i {
+  background: var(--chart-primary);
+}
+.lu-bars[data-horizontal="true"] .lu-measures {
+  flex-direction: column;
+  gap: 16px;
+}
+.lu-bars[data-horizontal="true"] button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  font: var(--label-md);
+  color: var(--ink);
+}
+.lu-bars[data-horizontal="true"] button span:nth-child(2) {
+  color: var(--mute);
+  font: var(--body-sm);
+}
+.lu-measures .lu-track {
+  grid-column: 1/-1;
+  display: block;
+  background: var(--soft);
+}
+.lu-track,
+.lu-track i {
+  height: 10px;
+  border-radius: 999px;
+  corner-shape: round;
+}
+.lu-trend-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  color: var(--mute);
+  font: var(--caption);
+}
+.lu-ticks,
+.lu-dates {
+  display: flex;
+  justify-content: space-between;
+}
+.lu-ticks {
+  flex-direction: column;
+  text-align: right;
+  align-self: center;
+  height: calc(84% + 1lh);
+}
+.lu-dates {
+  grid-column: 2;
+  padding-inline: 2%;
+}
+.lu-plot {
+  position: relative;
+  cursor: crosshair;
+  height: clamp(220px, 18vw, 310px);
+  touch-action: pan-y;
+}
+.lu-plot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lu-plot svg * {
+  vector-effect: non-scaling-stroke;
+}
+.lu-plot i {
+  position: absolute;
+  translate: -50% -50%;
+  height: 12px;
+  width: 12px;
+  border: 2px solid var(--paper);
+  background: var(--chart-primary);
+  border-radius: 100%;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--chart-primary);
+}
+.lu-trend label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font: var(--label-md);
+}
+.lu-trend input {
+  flex: 1;
+  min-width: 92px;
+  cursor: pointer;
+  border-radius: 999px;
+  height: 32px;
+  margin: 0;
+}
+.lu-trend output {
+  font: var(--label-md);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lu-measures i {
+    transition: background 140ms ease;
+  }
+}
+@media (forced-colors: active) {
+  .lu-measures i,
+  .lu-plot i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .lu-measures [data-active="true"] i {
+    background: Highlight;
+  }
+}
