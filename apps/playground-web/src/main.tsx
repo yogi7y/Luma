@@ -1,3 +1,4 @@
+import { Inspector, Sample, type ComponentName } from "./Inspector";
 import { Buttons, ButtonDetails, Motion } from "./Buttons";
 import { TypeScale } from "./TypeScale";
 import { ColorGuide } from "./ColorGuide";
@@ -13,6 +14,7 @@ import {
   Button,
   Tabs,
   Select,
+  Field,
   CurrencyField,
   OTPField,
   DateRange,
@@ -124,11 +126,25 @@ export function Components({
     [code, enter] = useState(""),
     [range, dates] = useState<[string, string]>(["2026-10-12", "2026-10-17"]),
     [on, toggle] = useState(true),
-    [panel, open] = useState(""),
+    [panel, open] = useState<
+      ComponentName | "Button" | "Floating" | "Flush" | ""
+    >(""),
+    [flush, setFlush] = useState(false),
     [request, requestOpen] = useState(0),
     [collapsed, collapse] = useState(false),
     [tab, select] = useState("Week");
-  function reveal(name: string) {
+  function sample(name: ComponentName, children: ReactNode) {
+    return (
+      <Sample
+        name={name}
+        expanded={panel === name && !collapsed}
+        reveal={() => reveal(name)}
+      >
+        {children}
+      </Sample>
+    );
+  }
+  function reveal(name: typeof panel) {
     open(name);
     requestOpen((n) => n + 1);
   }
@@ -141,52 +157,90 @@ export function Components({
       <div className="grid">
         <Section title="Inputs">
           <Card>
-            <CurrencyField label="Amount (USD)" value={amount} onChange={set} />
-            <OTPField label="Verification code" value={code} onChange={enter} />
-            <DateRange value={range} onChange={dates} />
-            <Switch label="Email receipt" checked={on} onChange={toggle} />
+            {sample(
+              "Field",
+              <Field label="Project name" defaultValue="Studio library" />,
+            )}
+            {sample(
+              "CurrencyField",
+              <CurrencyField
+                label="Amount (USD)"
+                value={amount}
+                onChange={set}
+              />,
+            )}
+            {sample(
+              "OTPField",
+              <OTPField
+                label="Verification code"
+                value={code}
+                onChange={enter}
+              />,
+            )}
+            {sample("DateRange", <DateRange value={range} onChange={dates} />)}
+            {sample(
+              "Switch",
+              <Switch label="Email receipt" checked={on} onChange={toggle} />,
+            )}
           </Card>
         </Section>
         <Section title="Activity">
           <Card>
-            <Tabs options={["Week", "Month"]} value={tab} onChange={select} />
-            <Chart
-              data={
-                tab === "Week"
-                  ? data
-                  : data.slice(0, 4).map((p, i) => ({
-                      ...p,
-                      label: "W" + (i + 1),
-                      value: p.value * 7,
-                    }))
-              }
-              unit="tasks"
-            />
+            {sample(
+              "Tabs",
+              <Tabs
+                options={["Week", "Month"]}
+                value={tab}
+                onChange={select}
+              />,
+            )}
+            {sample(
+              "Chart",
+              <Chart
+                data={
+                  tab === "Week"
+                    ? data
+                    : data.slice(0, 4).map((p, i) => ({
+                        ...p,
+                        label: "W" + (i + 1),
+                        value: p.value * 7,
+                      }))
+                }
+                unit="tasks"
+              />,
+            )}
           </Card>
         </Section>
       </div>
       <Section title="Canvas">
         <Card>
-          <Row>
-            {["Floating", "Flush"].map((v) => (
-              <Button
-                key={v}
-                aria-expanded={panel === v && !collapsed}
-                onPress={() => reveal(v)}
-              >
-                <PanelRight size={16} />
-                {v}
-              </Button>
-            ))}
-          </Row>
+          {sample(
+            "Canvas",
+            <Row>
+              {(["Floating", "Flush"] as const).map((v) => (
+                <Button
+                  key={v}
+                  aria-expanded={panel === v && !collapsed}
+                  onPress={() => reveal(v)}
+                >
+                  <PanelRight size={16} />
+                  {v}
+                </Button>
+              ))}
+            </Row>,
+          )}
           <p>Drag the divider or focus it and use the left and right arrows.</p>
         </Card>
       </Section>
       <Canvas
-        title={panel === "Button" ? "Button details" : "Canvas"}
+        title={
+          panel && panel !== "Floating" && panel !== "Flush"
+            ? panel + " details"
+            : "Canvas"
+        }
         requestKey={request}
         open={!!panel}
-        flush={panel === "Flush"}
+        flush={panel === "Flush" || (panel === "Canvas" && flush)}
         onCollapsedChange={collapse}
         onClose={() => open("")}
       >
@@ -198,7 +252,11 @@ export function Components({
             onChange={onTheme}
           />
         </div>
-        {panel === "Button" ? <ButtonDetails /> : null}
+        {panel === "Button" ? (
+          <ButtonDetails />
+        ) : panel && panel !== "Floating" && panel !== "Flush" ? (
+          <Inspector name={panel} flush={flush} setFlush={setFlush} />
+        ) : null}
       </Canvas>
     </>
   );

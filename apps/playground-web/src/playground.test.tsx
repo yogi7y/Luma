@@ -135,4 +135,45 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     fireEvent(screen.getByRole("dialog"), new Event("cancel"));
     expect(document.activeElement).toBe(trigger);
   });
+  it("opens each inspector independently and preserves the underlying form", async () => {
+    const user = mount();
+    const amount = screen.getByLabelText("Amount (USD)");
+    await user.clear(amount);
+    await user.type(amount, "20.75");
+    for (const name of [
+      "Field",
+      "CurrencyField",
+      "OTPField",
+      "DateRange",
+      "Switch",
+      "Tabs",
+      "Chart",
+      "Canvas",
+    ]) {
+      const trigger = screen.getByRole("button", { name: "Inspect " + name });
+      trigger.focus();
+      await user.keyboard("{Enter}");
+      const pane = screen.getByRole("region", { name: name + " details" });
+      const info = within(pane);
+      for (const title of ["Live preview", "Controls", "Usage", "Props"])
+        expect(info.getByText(title)).toBeTruthy();
+      if (name === "CurrencyField") {
+        await user.click(info.getByText("Clear value"));
+        expect(
+          (info.getByLabelText("Amount (USD)") as HTMLInputElement).value,
+        ).toBe("");
+      }
+      if (name === "Chart") {
+        await user.click(info.getByText("Empty"));
+        expect(info.getByText("No data")).toBeTruthy();
+      }
+      if (name === "Canvas") {
+        await user.click(info.getByLabelText("Flush layout"));
+        expect(pane.dataset.layout).toBe("flush");
+      }
+      await user.keyboard("{Escape}");
+      expect(document.activeElement).toBe(trigger);
+    }
+    expect((amount as HTMLInputElement).value).toBe("20.75");
+  });
 });

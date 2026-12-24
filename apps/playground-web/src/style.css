@@ -333,3 +333,15 @@ header {
   padding-block: 4px;
   max-width: 155px;
 }
+.sample-link {
+  min-height: 36px;
+  width: 100%;
+}
+.sample-link > span {
+  margin-right: auto;
+  color: var(--ink);
+}
+.sample-link:hover {
+  background: var(--soft);
+  border-radius: 12px;
+}
