@@ -1,3 +1,4 @@
+import { more, MoreExamples } from "./MoreExamples";
 import { charts, ChartExample } from "./ChartExamples";
 import { activity, documents } from "./gallery-data";
 import { IconGallery } from "./IconGallery";
@@ -84,6 +85,7 @@ const foundations = {
 };
 const components = {
   ...charts,
+  ...more,
   Text: TextAlignStart,
   Stack: Rows3,
   "List item": ListMinus,
@@ -277,6 +279,7 @@ function Detail({
 }) {
   const c = useColors(),
     guide = colorGuide(useTheme());
+  if (name in more) return <MoreExamples name={name} open={open} />;
   if (name in charts) return <ChartExample name={name} />;
   if (name === "Icons") return <IconGallery />;
   if (name === "List item") return <ListDemo open={open} />;
@@ -418,6 +421,9 @@ function Example({ name }: { name: string }) {
     [value, setValue] = useState(""),
     [visible, show] = useState(false);
   const [choice, choose] = useState("Week");
+  const [variant, changeVariant] = useState<"segmented" | "pill" | "underline">(
+    "segmented",
+  );
   const [size, setSize] = useState("Medium");
   const [tone, setTone] = useState<"success" | "warning" | "error" | "info">(
     "success",
@@ -481,6 +487,13 @@ function Example({ name }: { name: string }) {
             (variant, i) => (
               <Button
                 key={variant}
+                size={
+                  size === "Small"
+                    ? "small"
+                    : size === "Large"
+                      ? "large"
+                      : "medium"
+                }
                 variant={variant}
                 loading={loading}
                 disabled={!enabled}
@@ -491,6 +504,7 @@ function Example({ name }: { name: string }) {
             ),
           )}
           {value && <Text>{value} pressed</Text>}
+          {options}
           <Switch label="Loading" value={loading} onChange={setLoading} />
           {toggle}
         </>
@@ -534,11 +548,18 @@ function Example({ name }: { name: string }) {
       return (
         <>
           <Tabs
+            variant={variant}
             options={["Day", "Week", "Month"]}
             value={choice}
             onChange={choose}
           />
           <Text kind="heading-md">{choice} overview</Text>
+          <SegmentedControl
+            label="Variant"
+            options={["segmented", "underline", "pill"] as const}
+            value={variant}
+            onChange={changeVariant}
+          />
         </>
       );
     case "Status":

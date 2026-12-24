@@ -4,6 +4,22 @@ import { usage } from "./Examples";
 
 const rules = {
   ...usage,
+  Avatar:
+    "Use initials as a fallback. Use a full name for the accessible label.",
+  Accordion: "Keep the heading meaningful with the answer hidden.",
+  Divider:
+    "Separate groups that belong on the same surface. Use a vertical line in a row.",
+  "Text area":
+    "Keep the label visible and show the remaining space for a limited entry.",
+  Breadcrumbs:
+    "Use real destinations for ancestors. Leave the current location as text.",
+  Tooltip:
+    "Make secondary hints available on tap. Keep essential information visible.",
+  Confirmation:
+    "Name the consequence and match the action label to the decision.",
+  "Command menu":
+    "Use short, distinct action names. Filter as the query changes.",
+  Progress: "Show the exact value when the total amount of work is known.",
   "Line chart":
     "Use evenly spaced samples and compare complete periods. Slide across the line to preview a day and release to keep it selected.",
   "Bar chart":
@@ -99,6 +115,70 @@ const guides: Record<keyof typeof rules, Guide> = {
     plot,
     '<PieChart label="Task share by team" unit="tasks" data={teams} selected={index} onSelect={select} />',
   ),
+  Avatar: guide(
+    "Identify a person by their initials.",
+    [
+      ["name", "string"],
+      ["size", "small | medium | large", "medium"],
+    ],
+    '<Avatar name="Mira Rao" />',
+  ),
+  Accordion: guide(
+    "Reveal additional details.",
+    [title, ["defaultOpen", "boolean", "false"], content],
+    '<Accordion title="Delivery"><Text>Two days</Text></Accordion>',
+  ),
+  Divider: guide(
+    "Draw a line between adjacent groups.",
+    [["vertical", "boolean", "false"]],
+    "<Divider vertical />",
+  ),
+  "Text area": guide(
+    "Edit a longer note.",
+    [
+      ...field,
+      ["maxLength", "number", "Optional"],
+      ["editable", "boolean", "true"],
+    ],
+    '<TextArea label="Notes" value={notes} onChange={setNotes} />',
+  ),
+  Breadcrumbs: guide(
+    "Trace the current location.",
+    [
+      ["items", "readonly { label: string, onPress: () => void }[]"],
+      ["current", "string"],
+    ],
+    '<Breadcrumbs items={[{label:"Home",onPress:goHome}]} current="Notes" />',
+  ),
+  Tooltip: guide(
+    "Reveal a brief hint on demand.",
+    [label, ["hint", "string"]],
+    '<Tooltip label="About drafts" hint="Drafts are private." />',
+  ),
+  Confirmation: guide(
+    "Confirm a consequential action.",
+    [
+      ...overlay,
+      ["confirmLabel", "string"],
+      ["onConfirm", "() => void"],
+      ["destructive", "boolean", "false"],
+    ],
+    '<Confirmation visible={open} title="Delete draft?" confirmLabel="Delete" destructive onClose={close} onConfirm={remove}><Text>This removes the draft.</Text></Confirmation>',
+  ),
+  "Command menu": guide(
+    "Search the available commands.",
+    [
+      ["commands", "Record<string, () => void>"],
+      ["visible", "boolean"],
+      ["onClose", "() => void"],
+    ],
+    "<CommandMenu visible={open} onClose={close} commands={{Save:save}} />",
+  ),
+  Progress: guide(
+    "Show progress toward completion.",
+    [label, ["value", "number (0–100)"]],
+    '<Progress label="Files imported" value={60} />',
+  ),
   Typography: guide(
     "Figtree roles set size, weight and line height together.",
     [["kind", "Role", "body-md"], content],
@@ -163,6 +243,7 @@ const guides: Record<keyof typeof rules, Guide> = {
     "Run one action on press.",
     [
       ["children", "string"],
+      ["size", "small | medium | large", "medium"],
       ["variant", "primary | secondary | quiet | destructive", "primary"],
       disabled,
       ["loading", "boolean", "false"],
@@ -192,7 +273,7 @@ const guides: Record<keyof typeof rules, Guide> = {
   ),
   Tabs: guide(
     "Show one view at a time.",
-    choice,
+    [...choice, ["variant", "segmented | underline | pill", "segmented"]],
     '<Tabs options={["Day", "Week"]} value={view} onChange={setView} />',
   ),
   Status: guide(

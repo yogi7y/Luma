@@ -254,6 +254,49 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       tap("Back");
     }
   });
+  it("opens additional controls and runs commands in " + theme, () => {
+    mount();
+    for (const label of [
+      "Avatar",
+      "Accordion",
+      "Divider",
+      "Text area",
+      "Breadcrumbs",
+      "Tooltip",
+      "Confirmation",
+      "Progress",
+    ]) {
+      tap(label);
+      tap(label + " info");
+      expect(current().getByText("Example")).toBeTruthy();
+      tap("Close");
+      if (label === "Progress") {
+        tap("Import next file");
+        expect(current().getByText("4 of 5 files")).toBeTruthy();
+      }
+      if (label === "Confirmation") {
+        tap("Delete draft");
+        tap("Delete");
+        expect(current().getByText("Draft deleted")).toBeTruthy();
+      }
+      if (label === "Accordion") {
+        tap("What is a polygon?");
+        expect(
+          current().getByText("A closed shape with straight sides."),
+        ).toBeTruthy();
+      }
+      tap("Back");
+    }
+    tap("Command menu");
+    tap("Open commands");
+    fireEvent.change(current().getByLabelText("Search commands"), {
+      target: { value: "Tab" },
+    });
+    tap("Tabs");
+    tap("pill");
+    tap("Day");
+    expect(current().getByText("Day overview")).toBeTruthy();
+  });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();
     tap("List item");

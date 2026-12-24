@@ -229,10 +229,11 @@ export function useSpring(initial: number, preset: keyof typeof springs) {
 export function Button({
   children,
   variant = "primary",
+  size = "medium",
   disabled,
   loading,
   onPress,
-}: ActionProps & { children: string }) {
+}: ActionProps & { children: string; size?: "small" | "medium" | "large" }) {
   const c = useColors(),
     { value, move } = useSpring(1, "snappy");
   const bg = {
@@ -261,9 +262,9 @@ export function Button({
         onPressOut={() => move(1)}
         style={{
           ...corners(),
-          minHeight: 48,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
+          minHeight: { small: 44, medium: 48, large: 56 }[size],
+          paddingHorizontal: { small: 12, medium: 16, large: 20 }[size],
+          paddingVertical: { small: 8, medium: 12, large: 16 }[size],
           alignItems: "center",
           justifyContent: "center",
           opacity: disabled ? 0.5 : 1,
@@ -387,6 +388,10 @@ export function Field({
     | "placeholder"
     | "maxLength"
     | "editable"
+    | "multiline"
+    | "secureTextEntry"
+    | "autoCapitalize"
+    | "autoComplete"
     | "textContentType"
   >) {
   const [focus, set] = useState(false),
@@ -408,7 +413,8 @@ export function Field({
           ...textStyle("body-md"),
           ...corners(),
           padding: 16,
-          minHeight: 52,
+          minHeight: props.multiline ? 132 : 52,
+          textAlignVertical: props.multiline ? "top" : "center",
           color: c.ink,
           borderWidth: 1,
           borderColor: error ? c.danger : focus ? c.focus : c.edge,
@@ -455,11 +461,13 @@ export function Status({ tone, children }: PropsWithChildren<{ tone: Tone }>) {
     </View>
   );
 }
+export type TabsVariant = "segmented" | "underline" | "pill";
 export function Tabs<T extends string>({
   options,
   value,
   onChange,
-}: ChoiceProps<T>) {
+  variant = "segmented",
+}: ChoiceProps<T> & { variant?: TabsVariant }) {
   const c = useColors();
   return (
     <Stack gap={4} style={{ flexDirection: "row", flexWrap: "wrap" }}>
@@ -470,13 +478,36 @@ export function Tabs<T extends string>({
           accessibilityState={{ selected: v === value }}
           onPress={() => onChange(v)}
           style={{
-            ...corners(),
+            ...corners(variant === "pill" ? 24 : 14),
             minHeight: 44,
             padding: 12,
-            backgroundColor: v === value ? c["background-selected"] : c.paper,
+            backgroundColor:
+              v === value && variant !== "underline"
+                ? variant === "pill"
+                  ? c.brand
+                  : c["background-selected"]
+                : "transparent",
           }}
         >
-          <Text kind="label-md">{v}</Text>
+          <Text
+            kind="label-md"
+            style={{ color: variant === "pill" && value === v ? c.on : c.ink }}
+          >
+            {v}
+          </Text>
+          {variant === "underline" && v === value && (
+            <View
+              style={{
+                position: "absolute",
+                bottom: 0,
+                left: 8,
+                right: 8,
+                height: 3,
+                borderRadius: 2,
+                backgroundColor: c.brand,
+              }}
+            />
+          )}
         </Pressable>
       ))}
     </Stack>
