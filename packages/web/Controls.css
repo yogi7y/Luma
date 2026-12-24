@@ -348,3 +348,28 @@ textarea.lu-field {
     display: none;
   }
 }
+.lu-calendar {
+  width: 100%;
+  max-width: 384px;
+}
+.lu-date-summary {
+  flex: 1 1 160px;
+  overflow-wrap: anywhere;
+}
+.lu-days .lu-btn[data-range="inside"] {
+  background: var(--background-selected);
+  color: var(--ink);
+  border-radius: 8px;
+}
+.lu-days .lu-btn[data-range="start"],
+.lu-days .lu-btn[data-range="end"] {
+  font: var(--label-md);
+}
+@media (forced-colors: active) {
+  .lu-days .lu-btn[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+  .lu-days .lu-btn[data-range="inside"] {
+    border-style: dashed;
+  }
+}

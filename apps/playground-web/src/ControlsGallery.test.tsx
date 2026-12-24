@@ -47,9 +47,13 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       screen.getByLabelText<HTMLTextAreaElement>("Project notes").value,
     ).toBe("Ready");
     await user.click(screen.getByText("Next"));
-    expect(screen.getByText("Roadmap")).toBeTruthy();
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "Pagination" }).parentElement!,
+      ).getByText("Roadmap"),
+    ).toBeTruthy();
     await user.type(screen.getByRole("searchbox"), "e");
-    expect(screen.getByText("Page 1 of 2")).toBeTruthy();
+    expect(screen.getByText("Page 2 of 3")).toBeTruthy();
     const trigger = screen.getByRole("button", { name: "Checkbox" });
     await user.click(trigger);
     const panel = within(
@@ -94,6 +98,9 @@ it("opens every control with a working preview and documentation", async () => {
     .map((heading) => within(heading).getByRole("button"));
   expect(triggers).toHaveLength(15);
   for (const button of triggers) {
+    const section = button.closest("section")!;
+    expect(section.querySelectorAll(":scope > .lu-card")).toHaveLength(1);
+    expect(section.querySelector(":scope > .cap h2 button")).toBe(button);
     button.focus();
     await user.keyboard("{Enter}");
     const pane = within(
@@ -305,4 +312,82 @@ it("bounds long pagination, exposes direct jumps and clamps stale pages", async 
   expect(onChange).toHaveBeenLastCalledWith(3);
   rerender(view(1, 0));
   expect(screen.queryByRole("navigation")).toBeNull();
+});
+
+it.each(["Sage Light", "Rose Dark"] as const)(
+  "keeps date modes independent and supports clearing in %s",
+  async (theme) => {
+    const user = userEvent.setup();
+    render(
+      <LumaProvider theme={theme}>
+        <ControlsGallery />
+      </LumaProvider>,
+    );
+    const section = within(document.querySelector<HTMLElement>("#calendar")!);
+    const dates = within(section.getByRole("group", { name: "Choose date" }));
+    await user.click(section.getByText("Multiple"));
+    await user.click(dates.getByText("3"));
+    await user.click(dates.getByText("9"));
+    await user.click(dates.getByText("3"));
+    expect(dates.getByRole("button", { pressed: true }).textContent).toBe("9");
+    await user.click(section.getByText("Range"));
+    await user.click(dates.getByText("12"));
+    expect(dates.getByRole("status").textContent).toContain(
+      "Choose an end date",
+    );
+    await user.click(dates.getByText("8"));
+    expect(dates.getAllByRole("button", { pressed: true })).toHaveLength(5);
+    expect(dates.getByText("8").dataset.range).toBe("start");
+    expect(dates.getByText("10").dataset.range).toBe("inside");
+    expect(dates.getByText("12").dataset.range).toBe("end");
+    await user.click(dates.getByText("26"));
+    await user.click(dates.getByLabelText("Next month"));
+    await user.click(dates.getByText("2"));
+    expect(dates.getByText("1").dataset.range).toBe("inside");
+    expect(dates.getByText("2").dataset.range).toBe("end");
+    await user.click(dates.getByText("Clear"));
+    expect(dates.queryByRole("button", { pressed: true })).toBeNull();
+    await user.click(section.getByText("Multiple"));
+    expect(dates.getByRole("button", { pressed: true }).textContent).toBe("9");
+    expect(dates.getByRole("status").textContent).toContain("1 selected");
+    await user.click(dates.getByText("Clear"));
+    expect(dates.queryByRole("button", { pressed: true })).toBeNull();
+    await user.click(section.getByText("Single"));
+    await user.click(dates.getByText("Clear"));
+    expect(dates.queryByRole("button", { pressed: true })).toBeNull();
+    await user.click(section.getByText("DatePicker"));
+    const pane = within(
+      screen.getByRole("region", { name: "DatePicker details" }),
+    );
+    await user.click(pane.getByText("Range"));
+    expect(
+      pane.getByRole("button", { name: "Range", pressed: true }),
+    ).toBeTruthy();
+    expect(
+      pane.getByText(
+        (_, el) =>
+          el?.tagName === "CODE" && !!el.textContent?.includes('mode="range"'),
+      ),
+    ).toBeTruthy();
+  },
+);
+it("selects reverse ranges across leap day with the keyboard", async () => {
+  const user = userEvent.setup(),
+    change = vi.fn();
+  render(
+    <LumaProvider>
+      <DatePicker
+        mode="range"
+        value={[new Date(2024, 2, 1, 15)]}
+        onChange={change}
+      />
+    </LumaProvider>,
+  );
+  screen.getByRole("button", { pressed: true }).focus();
+  await user.keyboard("{ArrowLeft}{ArrowLeft}{Enter}");
+  expect(change).toHaveBeenCalledWith([
+    new Date(2024, 1, 28),
+    new Date(2024, 2, 1),
+  ]);
+  expect(document.activeElement?.textContent).toBe("28");
 });

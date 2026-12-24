@@ -351,11 +351,60 @@ export function Pagination({
     </nav>
   );
 }
-type DateProps = {
-  value: Date;
-  onChange: (value: Date) => void;
-  label?: string;
-};
+export type DatePickerRange = [] | [Date] | [Date, Date];
+export type DatePickerProps = { label?: string } & (
+  | {
+      mode?: "single";
+      value: Date | null;
+      onChange: (date: Date) => void;
+      onClear?: () => void;
+    }
+  | {
+      mode: "multiple";
+      value: readonly Date[];
+      onChange: (dates: Date[]) => void;
+    }
+  | {
+      mode: "range";
+      value: Readonly<DatePickerRange>;
+      onChange: (range: DatePickerRange) => void;
+    }
+);
+
+function localDay(date: Date) {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  return day;
+}
+const formatDay = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+function selectionSummary(mode: DatePickerProps["mode"], dates: Date[]) {
+  if (!dates.length)
+    return mode === "range" ? "Choose a start date" : "No dates selected";
+  if (mode === "range") {
+    const [start, end] = dates;
+    return end
+      ? formatDay.formatRange(start, end)
+      : formatDay.format(start) + " · Choose an end date";
+  }
+  if (mode === "multiple")
+    return (
+      dates.length +
+      " selected · " +
+      dates.map((date) => formatDay.format(date)).join(", ")
+    );
+  return dates[0].toDateString();
+}
+function rangePosition(day: Date, start?: Date, end?: Date) {
+  if (!start) return;
+  if (day.getTime() === start.getTime()) return "start";
+  if (!end) return;
+  if (day.getTime() === end.getTime()) return "end";
+  if (day > start && day < end) return "inside";
+}
 function shiftMonth(date: Date, delta: number) {
   const next = new Date(date);
   next.setMonth(date.getMonth() + delta, 1);
@@ -364,25 +413,41 @@ function shiftMonth(date: Date, delta: number) {
   next.setDate(Math.min(date.getDate(), last.getDate()));
   return next;
 }
-export function DatePicker({
-  value,
-  onChange,
-  label = "Choose date",
-}: DateProps) {
-  const selected = value.toDateString();
-  const [cursor, move] = useState(value);
-  const [previous, remember] = useState(selected);
-  if (previous !== selected) {
-    remember(selected);
-    move(value);
+export function DatePicker(props: DatePickerProps) {
+  const { label = "Choose date", mode } = props;
+  const dates = (
+    props.mode === "multiple" || props.mode === "range"
+      ? props.value
+      : props.value
+        ? [props.value]
+        : []
+  )
+    .map(localDay)
+    .sort((a, b) => a.getTime() - b.getTime());
+  const selected = new Set(dates.map((date) => date.getTime()));
+  const [start, end] = dates;
+  const [cursor, move] = useState(() => start ?? localDay(new Date()));
+  const single =
+    mode !== "multiple" && mode !== "range" ? start?.getTime() : undefined;
+  const [previous, remember] = useState({ mode, single });
+  if (previous.mode !== mode || previous.single !== single) {
+    remember({ mode, single });
+    if (start) move(start);
   }
+  const clear =
+    props.mode === "multiple" || props.mode === "range"
+      ? () => props.onChange([])
+      : props.onClear;
   const active = useRef<HTMLDivElement>(null),
     focusDay = useRef(false);
+  function focusCursor() {
+    active.current
+      ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
+      ?.focus();
+  }
   useLayoutEffect(() => {
     if (focusDay.current) {
-      active.current
-        ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
-        ?.focus();
+      focusCursor();
       focusDay.current = false;
     }
   }, [cursor]);
@@ -418,7 +483,15 @@ export function DatePicker({
   }
   function choose(date: Date) {
     move(date);
-    onChange(date);
+    if (props.mode === "multiple") {
+      const next = selected.has(date.getTime())
+        ? dates.filter((item) => item.getTime() !== date.getTime())
+        : [...dates, date].sort((a, b) => a.getTime() - b.getTime());
+      props.onChange(next);
+    } else if (props.mode === "range") {
+      if (!start || end) props.onChange([date]);
+      else props.onChange(date < start ? [date, start] : [start, date]);
+    } else props.onChange(date);
   }
   const today = new Date();
   return (
@@ -456,6 +529,8 @@ export function DatePicker({
         {Array.from({ length: count }, (_, i) => {
           const d = dateAt(i + 1),
             current = day === i + 1;
+          const range =
+            mode === "range" ? rangePosition(d, start, end) : undefined;
           return (
             <Button
               variant="quiet"
@@ -471,7 +546,17 @@ export function DatePicker({
               aria-current={
                 d.toDateString() === today.toDateString() ? "date" : undefined
               }
-              aria-pressed={d.toDateString() === selected}
+              aria-pressed={range !== undefined || selected.has(d.getTime())}
+              aria-description={
+                range === "start"
+                  ? "Range start"
+                  : range === "end"
+                    ? "Range end"
+                    : range === "inside"
+                      ? "Within range"
+                      : undefined
+              }
+              data-range={range}
               onKeyDown={navigate}
               onPress={() => choose(d)}
             >
@@ -481,18 +566,31 @@ export function DatePicker({
         })}
       </div>
       <Row style={{ justifyContent: "space-between" }}>
-        <small aria-live="polite">{selected}</small>
-        <Button
-          size="small"
-          variant="secondary"
-          onPress={() => {
-            const now = new Date();
-            now.setHours(0, 0, 0, 0);
-            choose(now);
-          }}
-        >
-          Today
-        </Button>
+        <small role="status" aria-atomic="true" className="lu-date-summary">
+          {selectionSummary(mode, dates)}
+        </small>
+        <Row gap={4}>
+          {clear && (
+            <Button
+              variant="quiet"
+              size="small"
+              disabled={!dates.length}
+              onPress={() => {
+                focusCursor();
+                clear();
+              }}
+            >
+              Clear
+            </Button>
+          )}
+          <Button
+            size="small"
+            variant="secondary"
+            onPress={() => choose(localDay(new Date()))}
+          >
+            Today
+          </Button>
+        </Row>
       </Row>
     </Stack>
   );

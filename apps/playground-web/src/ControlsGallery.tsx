@@ -1,3 +1,4 @@
+import { Editor } from "./Inspector";
 import { CodeBlock } from "./CodeBlock";
 import { useId, useState, type ComponentProps } from "react";
 import {
@@ -14,6 +15,7 @@ import {
   Checkbox,
   Chip,
   DatePicker,
+  type DatePickerRange,
   Pagination,
   RadioGroup,
   SearchField,
@@ -22,6 +24,14 @@ import {
   TextArea,
 } from "@luma/web";
 
+const modes = ["Single", "Multiple", "Range"] as const;
+type CalendarMode = (typeof modes)[number];
+const calendarExamples = {
+  Single:
+    "<DatePicker value={date} onChange={setDate} onClear={() => setDate(null)} />",
+  Multiple: '<DatePicker mode="multiple" value={dates} onChange={setDates} />',
+  Range: '<DatePicker mode="range" value={range} onChange={setRange} />',
+};
 const files = [
   "Release checklist",
   "Research notes",
@@ -157,11 +167,13 @@ const details = {
     variants: "Resizable input with optional length limit",
   },
   DatePicker: {
-    purpose: "Choose a local calendar date.",
+    purpose:
+      "Choose a local date, independent dates or an inclusive date range.",
     usage:
-      "Move by day or week with arrows. Home and End jump within a week. Page Up and Page Down change months. Hold Shift to change years. Enter selects.",
-    code: "<DatePicker value={date} onChange={setDate} />",
-    variants: "Today, focused and selected dates",
+      "Use arrows to move by day or week, Home and End for week boundaries, and Page Up or Page Down for months. Hold Shift to change years. Enter or Space selects the focused day.",
+    code: calendarExamples.Single,
+    variants:
+      "Single replaces the date. Multiple toggles each day independently. Range accepts either endpoint first and returns ordered dates. Pick again to start a new range.",
   },
   Breadcrumbs: {
     purpose: "Show the current location.",
@@ -181,7 +193,7 @@ const details = {
   SearchField: {
     purpose: "Filter a collection as the user types.",
     usage:
-      "Reset to the first page on each query and show all results when cleared.",
+      "Show matching files while typing and restore the full list when cleared.",
     code: '<SearchField label="Search files" value={query} onChange={setQuery} />',
     variants: "Empty, filtered and no matches",
   },
@@ -211,6 +223,7 @@ const components = {
   SearchField,
   Pagination,
 };
+type PropNames<T> = T extends unknown ? keyof T : never;
 type Prop = readonly [type: string, defaultValue: string];
 const label = ["string", "Required"] as const;
 const disabled = ["boolean", "false"] as const;
@@ -281,8 +294,19 @@ const props = {
   SearchField: { ...text, placeholder: ["string", "label"] },
   DatePicker: {
     label: ["string", "Choose date"],
-    value: ["Date", "Required"],
-    onChange: ["(value: Date) => void", "Required"],
+    mode: ['"single" | "multiple" | "range"', "single"],
+    value: [
+      "Single · Date | null. Multiple · Date[]. Range · [] | [Date] | [Date, Date].",
+      "Required",
+    ],
+    onChange: [
+      "Single · (date: Date) => void. Multiple · (dates: Date[]) => void. Range · (range: DatePickerRange) => void.",
+      "Required",
+    ],
+    onClear: [
+      "() => void",
+      "Optional · Single only. Multiple and range emit [] on clear.",
+    ],
   },
   Breadcrumbs: {
     label: ["string", "Breadcrumb"],
@@ -301,7 +325,7 @@ const props = {
   },
 } satisfies {
   [K in keyof typeof components]: Partial<
-    Record<keyof ComponentProps<(typeof components)[K]>, Prop>
+    Record<PropNames<ComponentProps<(typeof components)[K]>>, Prop>
   >;
 };
 type Name = keyof typeof details;
@@ -326,7 +350,10 @@ export function ControlsGallery({
     [owner, setOwner] = useState<string | null>("Maya Chen"),
     [role, assign] = useState("Editor"),
     [notes, edit] = useState(""),
-    [date, pick] = useState(() => new Date()),
+    [mode, setMode] = useState<CalendarMode>("Single"),
+    [date, setDate] = useState<Date | null>(() => new Date()),
+    [dates, setDates] = useState<Date[]>([]),
+    [range, setRange] = useState<DatePickerRange>([]),
     [variant, setVariant] = useState<Variant>("segmented"),
     [page, go] = useState(1),
     [previewPage, previewGo] = useState(12),
@@ -448,7 +475,27 @@ export function ControlsGallery({
         placeholder="Add a note"
       />
     ),
-    DatePicker: <DatePicker value={date} onChange={pick} />,
+    DatePicker: (
+      <Stack gap={20} style={{ maxWidth: 384 }}>
+        <SegmentedControl
+          label="Selection mode"
+          options={modes}
+          value={mode}
+          onChange={setMode}
+        />
+        {mode === "Single" ? (
+          <DatePicker
+            value={date}
+            onChange={setDate}
+            onClear={() => setDate(null)}
+          />
+        ) : mode === "Multiple" ? (
+          <DatePicker mode="multiple" value={dates} onChange={setDates} />
+        ) : (
+          <DatePicker mode="range" value={range} onChange={setRange} />
+        )}
+      </Stack>
+    ),
     Breadcrumbs: (
       <Breadcrumbs
         onNavigate={
@@ -481,41 +528,36 @@ export function ControlsGallery({
       </Stack>
     ),
     SearchField: (
-      <SearchField
-        label="Search files"
-        value={query}
-        onChange={(next) => {
-          search(next);
-          go(1);
-        }}
-      />
+      <SearchField label="Search files" value={query} onChange={search} />
     ),
     Pagination: (
       <Pagination
         page={page}
-        pages={Math.ceil(matches.length / 3)}
+        pages={Math.ceil(files.length / 3)}
         onChange={go}
       />
     ),
   };
   const workspace = <Field label="Workspace ID" disabled value="WS-1024" />;
-  const results = (
-    <div aria-live="polite">
-      {matches.length
-        ? matches.slice((page - 1) * 3, page * 3).map((file) => (
-            <div
-              key={file}
-              style={{
-                paddingBlock: 10,
-                borderBottom: "1px solid var(--edge)",
-              }}
-            >
-              {file}
-            </div>
-          ))
-        : "No matching files"}
-    </div>
-  );
+  function results(items: string[]) {
+    return (
+      <div aria-live="polite">
+        {items.length
+          ? items.map((file) => (
+              <div
+                key={file}
+                style={{
+                  paddingBlock: 10,
+                  borderBottom: "1px solid var(--edge)",
+                }}
+              >
+                {file}
+              </div>
+            ))
+          : "No matching files"}
+      </div>
+    );
+  }
   function trigger(name: Name) {
     return (
       <button
@@ -532,67 +574,64 @@ export function ControlsGallery({
       </button>
     );
   }
-  function sample(name: Name) {
-    return (
-      <Stack gap={8} key={name}>
-        <h3>{trigger(name)}</h3>
-        {examples[name]}
-        {name === "Field" && workspace}
-      </Stack>
-    );
-  }
+  const names = [
+    "Checkbox",
+    "RadioGroup",
+    "Switch",
+    "SegmentedControl",
+    "Chip",
+    "Slider",
+    "Field",
+    "Select",
+    "Dropdown",
+    "TextArea",
+    "Tabs",
+    "DatePicker",
+    "Breadcrumbs",
+    "SearchField",
+    "Pagination",
+  ] as const satisfies readonly Name[];
   return (
     <>
-      <section id="selection">
-        <div className="cap">
-          <h2>Selection &amp; input</h2>
-        </div>
-        <div className="grid">
-          <Card gap={24}>
-            {sample("Checkbox")}
-            {sample("RadioGroup")}
-            {sample("Switch")}
-            {sample("SegmentedControl")}
-            {sample("Chip")}
-            {sample("Slider")}
+      {names.map((name) => (
+        <section
+          key={name}
+          id={
+            name === "DatePicker"
+              ? "calendar"
+              : name === "Pagination"
+                ? "file-pagination"
+                : name.toLowerCase()
+          }
+        >
+          <div className="cap">
+            <h2>{trigger(name)}</h2>
+          </div>
+          <Card
+            gap={16}
+            style={name === "DatePicker" ? { maxWidth: 432 } : undefined}
+          >
+            {name === "Tabs" ? (
+              <div className="grid">
+                {variants.map((variant) => (
+                  <Stack key={variant} gap={16}>
+                    <strong>{tabExamples[variant].title}</strong>
+                    <TabExample variant={variant} />
+                  </Stack>
+                ))}
+              </div>
+            ) : (
+              <>
+                {name === "Pagination" &&
+                  results(files.slice((page - 1) * 3, page * 3))}
+                {examples[name]}
+                {name === "Field" && workspace}
+                {name === "SearchField" && results(matches)}
+              </>
+            )}
           </Card>
-          <Card gap={24}>
-            {sample("Field")}
-            {sample("Select")}
-            {sample("Dropdown")}
-            {sample("TextArea")}
-          </Card>
-        </div>
-      </section>
-      <section id="tabs">
-        <div className="cap">
-          <h2>{trigger("Tabs")}</h2>
-        </div>
-        <div className="grid">
-          {variants.map((mode) => (
-            <Card key={mode} gap={16}>
-              <strong>{tabExamples[mode].title}</strong>
-              <TabExample variant={mode} />
-            </Card>
-          ))}
-        </div>
-      </section>
-      <section id="calendar">
-        <div className="cap">
-          <h2>Date picker &amp; navigation</h2>
-        </div>
-        <div className="grid">
-          <Card gap={24}>
-            {sample("DatePicker")}
-            {sample("Breadcrumbs")}
-          </Card>
-          <Card gap={24}>
-            {sample("SearchField")}
-            {results}
-            {sample("Pagination")}
-          </Card>
-        </div>
-      </section>
+        </section>
+      ))}
       {detail && (
         <Canvas
           title={detail + " details"}
@@ -601,14 +640,23 @@ export function ControlsGallery({
         >
           <Stack gap={20} key={detail}>
             <p>{details[detail].purpose}</p>
-            <h3>Live preview</h3>
-            {detail === "Pagination" ? (
-              <Pagination page={previewPage} pages={48} onChange={previewGo} />
+            {detail === "Field" || detail === "Switch" ? (
+              <Editor name={detail} />
             ) : (
-              examples[detail]
+              <>
+                <h3>Live preview</h3>
+                {detail === "Pagination" ? (
+                  <Pagination
+                    page={previewPage}
+                    pages={48}
+                    onChange={previewGo}
+                  />
+                ) : (
+                  examples[detail]
+                )}
+                {detail === "SearchField" && results(matches)}
+              </>
             )}
-            {detail === "Field" && workspace}
-            {detail === "SearchField" && results}
             <Stack gap={8}>
               <h3>Usage</h3>
               <p>{details[detail].usage}</p>
@@ -616,7 +664,9 @@ export function ControlsGallery({
                 code={
                   detail === "Tabs"
                     ? details.Tabs.code.replace("segmented", variant)
-                    : details[detail].code
+                    : detail === "DatePicker"
+                      ? calendarExamples[mode]
+                      : details[detail].code
                 }
               />
             </Stack>
