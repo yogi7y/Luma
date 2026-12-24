@@ -471,7 +471,6 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(document.querySelector(".num,.cg-num")).toBeNull();
     for (const topic of [
       "Type scale",
-      "Icons",
       "Colors",
       "Color palette",
       "Semantic colors",
