@@ -6,104 +6,111 @@ import { LumaProvider } from "@luma/web";
 import { CollectionsGallery } from "./CollectionsGallery";
 afterEach(cleanup);
 for (const theme of ["Sage Light", "Rose Dark"] as const) {
-  it("manages members in " + theme, async () => {
-    const user = userEvent.setup();
+  function setup() {
     render(
       <LumaProvider theme={theme}>
         <CollectionsGallery />
       </LumaProvider>,
     );
-    const table = within(
-      screen.getByRole("table", { name: "Workspace members" }),
-    );
-    const sort = table.getByRole("button", { name: "Member" });
-    sort.focus();
-    await user.keyboard("{Enter}{Enter}");
-    expect(table.getAllByRole("row")[1].textContent).toContain("Zoe");
-    await user.click(table.getByLabelText("Select page"));
-    await user.click(screen.getByText("Next"));
-    expect(table.getByLabelText<HTMLInputElement>("Select page").checked).toBe(
-      false,
-    );
-    await user.type(screen.getByRole("searchbox"), "Mira");
-    await user.selectOptions(
-      table.getByLabelText("Role for Mira Rao"),
-      "Admin",
-    );
-    await user.selectOptions(
-      screen.getByLabelText("Filter by status"),
-      "Invited",
-    );
-    expect(screen.getByText("No matching members")).toBeTruthy();
-    await user.selectOptions(
-      screen.getByLabelText("Filter by status"),
-      "All statuses",
-    );
+    return userEvent.setup();
+  }
+  it("opens each heading and restores keyboard focus in " + theme, async () => {
+    const user = setup();
+    for (const name of [
+      "Card",
+      "List",
+      "ListItem",
+      "Avatar",
+      "Accordion",
+      "Divider",
+      "Resizable panels",
+      "Table",
+      "DataTable",
+      "Filters",
+      "Pagination",
+    ]) {
+      const heading = screen.getByRole("heading", { name });
+      const trigger = within(heading).getByRole("button", { name });
+      trigger.focus();
+      await user.keyboard("{Enter}");
+      const panel = within(
+        screen.getByRole("region", { name: name + " details" }),
+      );
+      for (const title of [
+        "Purpose",
+        "Usage",
+        "Props",
+        "Variants",
+        "Example",
+        "Live preview",
+      ])
+        expect(panel.getByText(title)).toBeTruthy();
+      expect(panel.getByRole("code").textContent).toContain(
+        "<" +
+          (name === "Filters" ? "Filter" : name.replace(" panels", "Panels")),
+      );
+      if (name === "Resizable panels") {
+        const grip = panel.getByRole("separator", { name: "Resize panels" });
+        grip.focus();
+        await user.keyboard("{ArrowLeft}");
+        expect(grip.getAttribute("aria-valuenow")).toBe("45");
+        await user.keyboard("{End}{ArrowRight}");
+        expect(grip.getAttribute("aria-valuenow")).toBe("80");
+      }
+      await user.keyboard("{Escape}");
+      expect(document.activeElement).toBe(trigger);
+    }
+  });
+  it(
+    "keeps sorting, filtering, paging and selection independent in " + theme,
+    async () => {
+      const user = setup();
+      const table = within(screen.getByRole("table", { name: "Shapes" }));
+      table.getByRole("button", { name: "Shape" }).focus();
+      await user.keyboard("{Enter}{Enter}");
+      expect(table.getAllByRole("row")[1].textContent).toContain("Triangle");
+      await user.click(table.getByLabelText("Select page"));
+      await user.click(
+        within(
+          screen.getByRole("navigation", { name: "Shapes pages" }),
+        ).getByText("Next"),
+      );
+      expect(
+        table.getByLabelText<HTMLInputElement>("Select page").checked,
+      ).toBe(false);
+      await user.type(screen.getByRole("searchbox"), "tri");
+      expect(
+        table.getByLabelText<HTMLInputElement>("Select Triangle").checked,
+      ).toBe(true);
+      await user.selectOptions(
+        screen.getByLabelText("Filter shapes"),
+        "Curved",
+      );
+      expect(table.getByText("No matching shapes")).toBeTruthy();
+      await user.selectOptions(
+        screen.getByLabelText("Filter shapes"),
+        "All edges",
+      );
+      expect(table.getByText("Triangle")).toBeTruthy();
+      expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
+    },
+  );
+  it("runs examples without opening details in " + theme, async () => {
+    const user = setup();
+    await user.click(screen.getByText("Show more"));
+    expect(screen.getByText("Show less")).toBeTruthy();
+    await user.click(screen.getByText("What is a polygon?"));
     expect(
-      table.getByLabelText<HTMLSelectElement>("Role for Mira Rao").value,
-    ).toBe("Admin");
+      screen.getByText("What is a polygon?").getAttribute("aria-expanded"),
+    ).toBe("true");
+    await user.selectOptions(screen.getByLabelText("Edge type"), "Curved");
+    expect(screen.getByText("Circle, Oval")).toBeTruthy();
+    await user.click(
+      within(screen.getByRole("navigation", { name: "Examples" })).getByText(
+        "Next",
+      ),
+    );
+    expect(screen.getByText("Example 2")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
   });
 }
-it("opens the inspector, sizes panels by keyboard and returns focus", async () => {
-  const user = userEvent.setup();
-  render(
-    <LumaProvider>
-      <CollectionsGallery />
-    </LumaProvider>,
-  );
-  const trigger = screen.getByRole("button", {
-    name: "Inspect ResizablePanels",
-  });
-  await user.click(trigger);
-  const panel = within(
-    screen.getByRole("region", { name: "ResizablePanels details" }),
-  );
-  const grip = panel.getByRole("separator", { name: "Resize documents" });
-  grip.focus();
-  await user.keyboard("{ArrowLeft}");
-  expect(grip.getAttribute("aria-valuenow")).toBe("45");
-  await user.keyboard("{End}{ArrowRight}");
-  expect(grip.getAttribute("aria-valuenow")).toBe("80");
-  await user.keyboard("{Escape}");
-  expect(document.activeElement).toBe(trigger);
-});
-it("saves a stay and prevents duplicate local invitations", async () => {
-  const user = userEvent.setup();
-  const proto = HTMLDialogElement.prototype;
-  const original = Object.getOwnPropertyDescriptors(proto);
-  Object.assign(proto, {
-    showModal(this: HTMLDialogElement) {
-      this.open = true;
-    },
-    close(this: HTMLDialogElement) {
-      this.open = false;
-    },
-  });
-  try {
-    render(
-      <LumaProvider theme="Rose Dark">
-        <CollectionsGallery />
-      </LumaProvider>,
-    );
-    const save = screen.getByLabelText("Save Assagao, Goa");
-    await user.click(save);
-    expect(save.getAttribute("aria-pressed")).toBe("true");
-    await user.click(screen.getByText("Assagao, Goa"));
-    await user.click(screen.getByText("Remove from wishlist"));
-    await user.click(screen.getByLabelText("Close"));
-    expect(save.getAttribute("aria-pressed")).toBe("false");
-    for (const email of ["ivy@example.com", "IVY@example.com"]) {
-      await user.click(screen.getByText("Invite member"));
-      await user.type(screen.getByLabelText("Email address"), email);
-      await user.click(screen.getByText("Add invitation"));
-    }
-    expect(screen.getByText("ivy@example.com")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("already invited");
-  } finally {
-    cleanup();
-    for (const key of ["showModal", "close"] as const) {
-      if (original[key]) Object.defineProperty(proto, key, original[key]);
-      else Reflect.deleteProperty(proto, key);
-    }
-  }
-});
