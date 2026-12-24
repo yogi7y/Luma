@@ -1,0 +1,59 @@
+---
+name: luma-review
+description: Inspect a running Luma interface on web or native mobile, score it against the design reference and verify fixes without editing the app.
+---
+
+# Review a Luma interface
+
+Review the running app yourself. Leave the implementation untouched. Use reversible test data.
+
+If you built the change, hand the review to a fresh reviewer. For a standalone review, reuse independent QA results for the same revision and flows or ask a separate QA agent for "local UI verification". Use GPT-6.3 Astra at medium effort for delegated work. If the orchestrator assigned the review, get QA evidence through it.
+
+## Reproduce the task
+
+1. Read the brief, spec and [design philosophy](../../DESIGN_PHILOSOPHY.md). Ask which platform to review if unspecified. Record the revision, local edits, Playground reference sections, approved mockups and agreed exceptions.
+2. Run each requested platform. Use a device or simulator for native. Start with realistic data. Find the primary action and complete the task. Switch between Sage Light and Rose Dark midway. Check the other themes and sizes in scope.
+3. Interrupt the task. For a form, retry and check what the app saved. For a read-only view, try an empty result and a failed load.
+4. Check the applicable control states. Include default, hover, focus, pressed, selected and disabled. Check loading, empty, populated, error, retry and success states. Explain any exclusions.
+
+Record the route, test data, device or viewport, scale, theme and state for each capture. Use screenshots for layout, recordings for motion and repeatable steps for interactions. If a reference is missing, seek an approved alternative. If a package is missing, check the source for the installed version. Mark any checks you can't complete.
+
+## Score the evidence
+
+Cite evidence for each row, even for full marks. Judge the brief and the agreed design. Keep personal preferences out of the score.
+
+| Dimension | Points | What to verify |
+| --- | ---: | --- |
+| Visual hierarchy | 20 | Mark the reading order, primary action and competing actions on a screenshot. |
+| Spacing | 15 | Measure insets, gaps, edges and baselines. |
+| Luma compliance | 15 | Trace Figtree roles, Lucide icons, semantic colors and radii to their definitions. Check rendered contrast. |
+| Functional correctness | 15 | Compare independent QA results with the expected outcome, including recovery. |
+| Motion | 10 | Check timing, interruption, reversal and reduced motion against the reference. |
+| Adaptive layouts | 10 | Test a 14-inch laptop and narrower windows on web. On phones, check safe areas and keyboard overlap. Try long labels and larger text. |
+| Keyboard and accessibility | 5 | Check focus order and return, arrow keys, activation, Escape, accessible names, back navigation, touch targets and gesture alternatives. |
+| Visible reference fidelity | 10 | Compare component parts, imagery, decoration and state indicators side by side. |
+
+Match content, state, logical width and text size. Divide each screenshot's original pixels by its own scale. At 3x, a 78-pixel inset measures 26 logical units. If the reference calls for 24, report a 2-unit spacing error. Recapture resized images at a known scale.
+
+A matching color can hide a hardcoded value. Check the source before reporting a token violation. A missing selection checkmark belongs under visible reference fidelity.
+
+Count each cause once across screens, themes and platforms. Deduct from one row only. Use the largest applicable deduction and stop at zero for that row.
+
+- Deduct 1 point for an isolated cosmetic mismatch.
+- Deduct 3 points for a repeated mismatch or an extra interaction.
+- Deduct 5 points for a blocker. Blockers include failed required tests, missing requirements, broken flows, data loss, clipped or overlapping content, inaccessible actions and unapproved Luma violations.
+
+## Give a verdict
+
+Apply the first matching rule.
+
+1. **Incomplete.** Required evidence is missing or covers another revision. Withhold the total. Report confirmed blockers separately.
+2. **Revise.** A blocker remains or the score falls below 95. A broken keyboard action still blocks approval at 95.
+3. **Eligible.** The score is 95 to 99 and no blockers remain. List the remaining improvements. The orchestrator decides when to stop refining.
+4. **Pass.** All required checks passed and the score is 100.
+
+Report the revision, coverage, evidence and points per row. Give each finding a stable ID, steps to reproduce it, expected and actual results, impact, deduction and smallest useful fix.
+
+For a standalone review, return the findings and stop. During a build, return them to the orchestrator. On each revision, retest open findings and nearby states. Refresh the evidence and rescore. Close a finding only after you verify the fix or reproduce the evidence that disproves it.
+
+For local UI verification, use the QA skill if installed. Otherwise have a separate agent run the requested journey, retry after failure and check nearby flows. Record the build, steps, observed results and any gaps.

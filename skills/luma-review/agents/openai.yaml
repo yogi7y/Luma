@@ -1,0 +1,3 @@
+interface:
+  display_name: "Luma Review"
+  short_description: "Inspect and score a running interface against Luma"
