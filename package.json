@@ -9,6 +9,7 @@
     "native": "pnpm --filter playground-native start"
   },
   "devDependencies": {
+    "@luma/core": "workspace:*",
     "@testing-library/react": "^16",
     "@testing-library/user-event": "^14",
     "@types/react": "~19.3.0",
