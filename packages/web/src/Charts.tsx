@@ -268,11 +268,11 @@ export function TrendChart(props: PlotProps) {
 }
 
 const seriesColors = [
-  "var(--chart-primary)",
-  "color-mix(in srgb,var(--info) 70%,var(--paper))",
-  "color-mix(in srgb,var(--warn) 72%,var(--paper))",
-  "var(--chart-comparison)",
-  "var(--danger)",
+ "color-mix(in srgb, var(--chart-primary) 60%, var(--ink))",
+ "color-mix(in srgb, var(--chart-primary) 76%, var(--paper))",
+ "color-mix(in srgb, var(--chart-primary) 40%, var(--paper))",
+ "var(--chart-comparison)",
+ "var(--chart-primary)",
 ];
 const swatch = (index: number) => seriesColors[index % seriesColors.length];
 

@@ -233,7 +233,7 @@ body:has(.lu-dialog[open]) {
 .lu-canvas[data-layout="flush"] {
   inset: 0 0 0 auto;
   border-width: 0 0 0 1px;
-  border-radius: 24px;
+  border-radius: 24px 0 0 24px;
 }
 .luma[data-dark="true"] .lu-canvas {
   box-shadow:

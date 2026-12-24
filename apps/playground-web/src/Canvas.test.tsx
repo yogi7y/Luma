@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Canvas, LumaProvider } from "@luma/web";
+import { Canvas, LumaProvider, Toast } from "@luma/web";
 
 const css = readFileSync(
   resolve(__dirname, "../../../packages/web/style.css"),
@@ -58,6 +58,63 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       expect(grip.getAttribute("aria-valuenow")).toBe("370");
       await user.keyboard("{Escape}");
       expect(document.activeElement).toBe(trigger);
+    },
+  );
+}
+
+for (const theme of ["Sage Light", "Rose Dark"] as const) {
+  it.each([true, false])(
+    "keeps exposed corners rounded in " + theme + " flush=%s",
+    (flush) => {
+      render(
+        <LumaProvider theme={theme}>
+          <style>{css}</style>
+          <Canvas title="Example" flush={flush} onClose={() => {}} />
+        </LumaProvider>,
+      );
+      const panel = screen.getByRole("region", { name: "Example" });
+      expect(getComputedStyle(panel).borderRadius).toBe(
+        flush ? "24px 0 0 24px" : "24px",
+      );
+      expect(
+        getComputedStyle(panel.querySelector(".lu-content")!).borderRadius,
+      ).toBe("inherit");
+    },
+  );
+  it(
+    "uses four solid semantic toast tones and a dark shadow in " + theme,
+    () => {
+      const feedback = readFileSync(
+        resolve(__dirname, "../../../packages/web/Feedback.css"),
+        "utf8",
+      );
+      const tones = ["info", "warning", "success", "error"] as const;
+      render(
+        <LumaProvider theme={theme}>
+          <style>{feedback}</style>
+          {tones.map((tone) => (
+            <Toast
+              key={tone}
+              duration={0}
+              message={tone}
+              tone={tone}
+              onDismiss={() => {}}
+            />
+          ))}
+        </LumaProvider>,
+      );
+      for (const tone of tones) {
+        const message = screen.getByText(tone);
+        expect(message.getAttribute("role")).toBe(
+          tone === "error" ? "alert" : "status",
+        );
+        const toast = message.parentElement!;
+        expect(toast.style.color).toBe("var(--" + tone + ")");
+        expect(toast.style.backgroundColor).toBe(
+          "var(--feedback-" + tone + "-tint)",
+        );
+        expect(getComputedStyle(toast).boxShadow).toContain("var(--shadow)");
+      }
     },
   );
 }

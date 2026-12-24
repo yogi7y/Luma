@@ -7,7 +7,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  Bell,
   CircleCheck,
   CircleAlert,
   Info,
@@ -138,10 +137,12 @@ export function Toast({
   message,
   onDismiss,
   duration = 4000,
+  tone = "info",
 }: {
   message: string;
   onDismiss: () => void;
   duration?: number;
+  tone?: Tone;
 }) {
   const [hovered, hover] = useState(false),
     [focused, focus] = useState(false);
@@ -149,17 +150,21 @@ export function Toast({
     if (hovered || focused || duration <= 0) return;
     const timer = setTimeout(onDismiss, duration);
     return () => clearTimeout(timer);
-  }, [message, duration, onDismiss, hovered, focused]);
+  }, [message, tone, duration, onDismiss, hovered, focused]);
   return (
     <div
       className="lu-toast"
+      style={{
+        color: "var(--" + tone + ")",
+        backgroundColor: "var(--feedback-" + tone + "-tint)",
+      }}
       onMouseEnter={() => hover(true)}
       onMouseLeave={() => hover(false)}
       onFocus={() => focus(true)}
       onBlur={() => focus(false)}
     >
-      <Icon icon={Bell} size={24} />
-      <span role="status">{message}</span>
+      <Icon icon={symbols[tone]} size={24} />
+      <span role={tone === "error" ? "alert" : "status"}>{message}</span>
       <Button
         size="small"
         variant="quiet"
