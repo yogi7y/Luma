@@ -111,7 +111,11 @@ vi.mock("react-native", () => {
   };
   return {
     View,
-    Image: () => null,
+    Image: ({
+      style,
+    }: {
+      style: { width: string | number; height: number };
+    }) => <img alt="" data-w={style.width} data-h={style.height} />,
     useWindowDimensions: vi.fn(() => ({
       width: 402,
       height: 874,
@@ -234,6 +238,28 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it("keeps support reply and internal note separate in " + theme, () => {
+    mount();
+    tap("Support inbox");
+    tap("Anika Mehta");
+    fireEvent.change(current().getByLabelText("Message"), {
+      target: { value: "Reply draft" },
+    });
+    tap("Note");
+    fireEvent.change(current().getByLabelText("Message"), {
+      target: { value: "Team draft" },
+    });
+    tap("Add note");
+    expect(current().getByText("Team draft")).toBeTruthy();
+    tap("Reply");
+    expect(current().getByDisplayValue("Reply draft")).toBeTruthy();
+    tap("Send reply");
+    tap("Resolve");
+    tap("Back");
+    tap("Resolved");
+    tap("Anika Mehta");
+    expect(current().getByText("Reply draft")).toBeTruthy();
+  });
   it("keeps matching task filters after saving in " + theme, () => {
     mount();
     tap("My tasks");
@@ -252,6 +278,9 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
   it("browses saved stays and adjusts trip dates in " + theme, () => {
     mount();
     tap("Travel & stays");
+    const photo = document.querySelector<HTMLImageElement>("img[data-w]")!;
+    expect(Number(photo.dataset.h)).toBeCloseTo(Number(photo.dataset.w) / 1.07);
+
     tap("Saved");
     tap("Pool villa in Alibag");
     tap("Add dates");

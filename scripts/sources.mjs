@@ -169,6 +169,17 @@ for (const platform of ["web", "native"]) {
         ]
       : ["Booking.tsx", "stays.ts", "photos.ts", "Workspace.tsx", "storage.ts"],
   );
+  register(
+    "Support inbox",
+    web
+      ? [
+          "Inbox.tsx",
+          "Inbox.css",
+          "apps/playground-native/mail.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Inbox.tsx", "mail.ts", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

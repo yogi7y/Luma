@@ -1,3 +1,5 @@
+import { Inbox } from "./Inbox";
+import { Inbox as AppInbox } from "lucide-react-native";
 import { Booking } from "./Booking";
 import { House as AppHouse } from "lucide-react-native";
 import { Travel } from "./Travel";
@@ -62,6 +64,7 @@ export const applications = [
     icon: AppHouse,
     Demo: Booking,
   },
+  { name: "Support inbox", slug: "support-inbox", icon: AppInbox, Demo: Inbox },
   {
     name: "Studio calendar",
     slug: "studio-calendar",

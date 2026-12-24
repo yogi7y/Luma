@@ -575,6 +575,18 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     });
     expect(screen.getByRole("alert")).toBeTruthy();
   });
+  it("keeps support reply and internal note separate", async () => {
+    const user = mount("applications/support-inbox");
+    await user.type(screen.getByLabelText("Message"), "Reply draft");
+    await user.click(screen.getByText("Note"));
+    await user.type(screen.getByLabelText("Message"), "Team draft");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await user.click(screen.getByText("Reply"));
+    expect(screen.getByDisplayValue("Reply draft")).toBeTruthy();
+    await user.click(screen.getByText("Send and close"));
+    await user.click(screen.getByText("Undo"));
+    expect(screen.getAllByText("Reply draft").length).toBeGreaterThan(0);
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));
