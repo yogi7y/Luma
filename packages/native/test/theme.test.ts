@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { radii, spacing } from "@luma/core";
+import { palette, themeNames, radii, spacing } from "@luma/core";
 import { nativePalette, transitionFrame } from "../src/theme";
 import { spacingCorners } from "../src/corners";
 
@@ -27,4 +27,12 @@ test("switching back mid-transition starts at the current color", () => {
   expect(transitionFrame(frame, sage, 0, false).paper).toBe(frame.paper);
   expect(transitionFrame(frame, sage, 160, false)).toBe(sage);
   expect(transitionFrame(sage, rose, 50, true)).toBe(rose);
+});
+
+test.each(themeNames)("shares elevation with web in %s", (name) => {
+  const c = nativePalette(name);
+  const levels = [c.paper, c.raised, c.floating, c.overlay];
+  expect(c).toEqual(palette(name));
+  expect(new Set(levels).size).toBe(c.dark ? 4 : 1);
+  if (c.dark) expect(c.desk).not.toBe(c.paper);
 });

@@ -155,7 +155,13 @@ function Gallery({ toggle }: { toggle: () => void }) {
       {page ? (
         <Modal visible onRequestClose={() => open("")}>
           <SafeAreaProvider>
-            <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+            <SafeAreaView
+              style={{
+                flex: 1,
+                backgroundColor:
+                  page === "Elevation" && c.dark ? c.desk : c.paper,
+              }}
+            >
               <ScreenHeader
                 onTitlePress={
                   note

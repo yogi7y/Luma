@@ -200,11 +200,25 @@ header {
 .elevations span:nth-child(3) {
   box-shadow: 0 4px 16px #00000012;
 }
-.luma[data-dark="true"] .elevations span:nth-child(3) {
-  box-shadow: 0 6px 20px #0003;
-}
 .elevations span:nth-child(4) {
   box-shadow: 0 12px 40px #0002;
+}
+.luma[data-dark="true"] .elevations span {
+  background: var(--paper);
+  outline: none;
+  border: 1px solid var(--edge);
+}
+.luma[data-dark="true"] .elevations span:nth-child(2) {
+  background: var(--raised);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow) 12%, transparent);
+}
+.luma[data-dark="true"] .elevations span:nth-child(3) {
+  background: var(--floating);
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--shadow) 24%, transparent);
+}
+.luma[data-dark="true"] .elevations span:nth-child(4) {
+  background: var(--overlay);
+  box-shadow: 0 6px 12px color-mix(in srgb, var(--shadow) 36%, transparent);
 }
 #buttons .frame {
   overflow-x: auto;

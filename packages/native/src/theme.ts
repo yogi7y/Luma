@@ -1,4 +1,4 @@
-import { palette, type Theme } from "@luma/core";
+import { palette } from "@luma/core";
 
 function mix(from: string, to: string, amount: number) {
   if (from === to || from.length !== 7 || to.length !== 7) return to;
@@ -12,16 +12,7 @@ function mix(from: string, to: string, amount: number) {
   return "#" + channel(1) + channel(3) + channel(5);
 }
 
-export function nativePalette(theme: Theme) {
-  const c = palette(theme);
-  return {
-    ...c,
-    shadow: "#000000",
-    raised: c.dark ? mix(c.paper, c.soft, 1 / 3) : c.paper,
-    floating: c.dark ? mix(c.paper, c.soft, 2 / 3) : c.paper,
-    overlay: c.dark ? c.soft : c.paper,
-  };
-}
+export const nativePalette = palette;
 
 type Colors = ReturnType<typeof nativePalette>;
 export function transitionFrame(
