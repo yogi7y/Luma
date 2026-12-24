@@ -74,6 +74,10 @@ export function Tasks({ back }: { back: () => void }) {
     [options, pick] = useState<typeof filter>(),
     [hidden, fold] = useState<string[]>([]),
     [before, undo] = useState<Task[]>();
+  const list = React.useRef<React.ElementRef<typeof ScrollView>>(null);
+  const [reveal, requestReveal] = useState<{ id: number; version: number }>();
+  const lastReveal = React.useRef(0);
+  const offsets = React.useRef(new Map<string, number>());
   const scope = tasks.filter(
     (t) =>
       (filter.p < 0 || filter.p === t.p) &&
@@ -120,12 +124,17 @@ export function Tasks({ back }: { back: () => void }) {
     close();
   }
   function save(t: Task) {
+    const id = t.id < 0 ? Math.max(0, ...tasks.map((v) => v.id)) + 1 : t.id;
     change(
       t.id < 0
-        ? [...tasks, { ...t, id: Math.max(0, ...tasks.map((v) => v.id)) + 1 }]
+        ? [...tasks, { ...t, id }]
         : tasks.map((v) => (v.id === t.id ? t : v)),
     );
-    apply({ p: -1, project: -1 });
+    apply({
+      p: filter.p === t.p ? t.p : -1,
+      project: filter.project === t.project ? t.project : -1,
+    });
+    requestReveal({ id, version: (reveal?.version ?? 0) + 1 });
     fold([]);
     nav(t.done ? "Completed" : t.day > 6 ? "Upcoming" : "Today");
     select(Math.max(0, Math.min(6, t.day)));
@@ -220,13 +229,20 @@ export function Tasks({ back }: { back: () => void }) {
         </View>
       )}
       <ScrollView
+        ref={list}
+        key={reveal?.version}
         contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 40 }}
       >
         {Array.from(groups, ([name, items]) => {
           const open = !hidden.includes(name),
             Icon = open ? ChevronDown : ChevronRight;
           return (
-            <View key={name}>
+            <View
+              key={name}
+              onLayout={(e) =>
+                offsets.current.set(name, e.nativeEvent.layout.y)
+              }
+            >
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: open }}
@@ -252,6 +268,24 @@ export function Tasks({ back }: { back: () => void }) {
                   return (
                     <View
                       key={t.id}
+                      onLayout={
+                        reveal?.id === t.id
+                          ? (e) => {
+                              if (lastReveal.current === reveal.version) return;
+                              lastReveal.current = reveal.version;
+                              const y = e.nativeEvent.layout.y;
+                              requestAnimationFrame(() => {
+                                list.current?.scrollTo({
+                                  y: Math.max(
+                                    0,
+                                    (offsets.current.get(name) ?? 0) + y - 56,
+                                  ),
+                                  animated: false,
+                                });
+                              });
+                            }
+                          : undefined
+                      }
                       style={{
                         ...row,
                         borderBottomWidth: 1,

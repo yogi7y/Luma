@@ -17,7 +17,7 @@ import {
   corners,
   textStyle,
 } from "@luma/native";
-import { ChevronLeft, Eye, Trash2, Feather } from "lucide-react-native";
+import { ChevronLeft, Eye, Trash2 } from "lucide-react-native";
 import { useWorkspace, row, Tool, Sheet } from "./Workspace";
 import {
   posts,
@@ -81,24 +81,24 @@ export function Editor({ back }: { back: () => void }) {
   if (mode === "Posts")
     return (
       <Stack style={{ flex: 1, paddingHorizontal: 18, paddingTop: 8 }}>
-        <View style={between}>
-          <Tool label="Back" icon={ChevronLeft} onPress={back} />
-          <View style={row}>
-            <Feather size={22} color={c.brand} />
-            <Text kind="heading-sm">Fieldnotes</Text>
-          </View>
-          <Button
-            onPress={() => {
-              set([fresh(), ...all]);
-              select(0);
-              hold(undefined);
-              choose(filters[0]);
-              go("Edit");
-            }}
-          >
-            New post
-          </Button>
-        </View>
+        <ScreenHeader
+          title="Fieldnotes"
+          actionWidth={104}
+          leading={<Tool label="Back" icon={ChevronLeft} onPress={back} />}
+          trailing={
+            <Button
+              onPress={() => {
+                set([fresh(), ...all]);
+                select(0);
+                hold(undefined);
+                choose(filters[0]);
+                go("Edit");
+              }}
+            >
+              New post
+            </Button>
+          }
+        />
         <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 94 }}>
           <Text kind="heading-xl">Posts</Text>
           <Tabs options={filters} value={filter} onChange={choose} />

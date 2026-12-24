@@ -1,3 +1,7 @@
+import { Booking } from "./Booking";
+import { House as AppHouse } from "lucide-react-native";
+import { Travel } from "./Travel";
+import { Plane as AppPlane } from "lucide-react-native";
 import { Editor } from "./Editor";
 import { Feather as AppFeather } from "lucide-react-native";
 import { Family } from "./Family";
@@ -46,6 +50,18 @@ export const applications = [
     Demo: Family,
   },
   { name: "Blog editor", slug: "blog-editor", icon: AppFeather, Demo: Editor },
+  {
+    name: "Travel & stays",
+    slug: "travel-stays",
+    icon: AppPlane,
+    Demo: Travel,
+  },
+  {
+    name: "Listing & reservation",
+    slug: "listing-reservation",
+    icon: AppHouse,
+    Demo: Booking,
+  },
   {
     name: "Studio calendar",
     slug: "studio-calendar",

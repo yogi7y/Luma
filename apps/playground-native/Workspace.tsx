@@ -5,7 +5,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { readLocal, writeLocal } from "./storage";
 import { ChevronLeft } from "lucide-react-native";
 export function useWorkspace<T>(
-  id: "tasks" | "calendar" | "pipeline" | "finance" | "family" | "posts",
+  id:
+    | "tasks"
+    | "calendar"
+    | "pipeline"
+    | "finance"
+    | "family"
+    | "posts"
+    | "stays"
+    | "inbox"
+    | "budget"
+    | "reader",
   initial: () => T,
 ) {
   const [state, set] = useState<T>(() => {

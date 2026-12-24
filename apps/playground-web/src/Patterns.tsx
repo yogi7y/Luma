@@ -1,3 +1,7 @@
+import { Booking } from "./Booking";
+import { House as AppHouse } from "lucide-react";
+import { Travel } from "./Travel";
+import { Plane as AppPlane } from "lucide-react";
 import { Editor } from "./Editor";
 import { Feather as AppFeather } from "lucide-react";
 import { Family } from "./Family";
@@ -131,6 +135,20 @@ export const applications = [
     icon: AppFeather,
     Demo: Editor,
     description: "Write, preview and publish on this device.",
+  },
+  {
+    name: "Travel & stays",
+    slug: "travel-stays",
+    icon: AppPlane,
+    Demo: Travel,
+    description: "Browse homes, compare prices and save stays.",
+  },
+  {
+    name: "Listing & reservation",
+    slug: "listing-reservation",
+    icon: AppHouse,
+    Demo: Booking,
+    description: "Explore a courtyard home and preview a reservation.",
   },
   {
     name: "Studio calendar",

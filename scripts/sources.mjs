@@ -143,6 +143,32 @@ for (const platform of ["web", "native"]) {
         ]
       : ["Editor.tsx", "posts.ts", "photos.ts", "Workspace.tsx", "storage.ts"],
   );
+  register(
+    "Travel & stays",
+    web
+      ? [
+          "Travel.tsx",
+          "Booking.tsx",
+          "Travel.css",
+          "apps/playground-native/stays.ts",
+          "apps/playground-native/photos.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Travel.tsx", "stays.ts", "photos.ts", "Workspace.tsx", "storage.ts"],
+  );
+  register(
+    "Listing & reservation",
+    web
+      ? [
+          "Booking.tsx",
+          "Travel.tsx",
+          "Travel.css",
+          "apps/playground-native/stays.ts",
+          "apps/playground-native/photos.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Booking.tsx", "stays.ts", "photos.ts", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

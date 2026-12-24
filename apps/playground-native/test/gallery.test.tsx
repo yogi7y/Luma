@@ -214,6 +214,10 @@ afterEach(() => {
   writeLocal("finance", null);
   writeLocal("family", null);
   writeLocal("posts", null);
+  writeLocal("stays", null);
+  writeLocal("inbox", null);
+  writeLocal("budget", null);
+  writeLocal("reader", null);
   vi.useRealTimers();
 });
 function current() {
@@ -230,6 +234,41 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it("keeps matching task filters after saving in " + theme, () => {
+    mount();
+    tap("My tasks");
+    tap("Filter tasks");
+    tap("Project");
+    tap("Personal");
+    tap("Apply");
+    tap("Add task");
+    fireEvent.change(current().getByLabelText("Task name"), {
+      target: { value: "Buy paper" },
+    });
+    tap("Save");
+    expect(current().getByText("Buy paper")).toBeTruthy();
+    expect(current().queryByText("Review the packaging proofs")).toBeNull();
+  });
+  it("browses saved stays and adjusts trip dates in " + theme, () => {
+    mount();
+    tap("Travel & stays");
+    tap("Saved");
+    tap("Pool villa in Alibag");
+    tap("Add dates");
+    tap("Save dates");
+    tap("Back to stays");
+    tap("Save Alibag");
+    expect(current().getByText("No stays found")).toBeTruthy();
+  });
+  it("reviews a three-night reservation in " + theme, () => {
+    mount();
+    tap("Listing & reservation");
+    tap("Check availability");
+    tap("Reserve");
+    expect(current().getByText("Review your stay")).toBeTruthy();
+    expect(current().getAllByText("₹24,600")).toHaveLength(2);
+    tap("Done");
+  });
   it(
     "groups icons with foundations and identifies the default radius in " +
       theme,

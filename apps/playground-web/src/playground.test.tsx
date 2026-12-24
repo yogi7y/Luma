@@ -557,6 +557,24 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(screen.getByText("Review next quarter")).toBeTruthy();
     expect(document.querySelectorAll("#office tr.child")).toHaveLength(1);
   });
+  it("filters saved stays and returns from a listing", async () => {
+    const user = mount("applications/travel-stays");
+    await user.click(screen.getByText("Saved"));
+    await user.click(screen.getByText("Alibag, Maharashtra"));
+    await user.click(screen.getByText("All stays"));
+    await user.click(screen.getByLabelText("Save Alibag"));
+    expect(screen.getByText("No stays found")).toBeTruthy();
+  });
+  it("reviews a three-night reservation and rejects reversed dates", async () => {
+    const user = mount("applications/listing-reservation");
+    await user.click(screen.getByText("Reserve"));
+    expect(screen.getByText("Review your stay")).toBeTruthy();
+    await user.click(screen.getByText("Done"));
+    fireEvent.change(screen.getByLabelText("Checkout"), {
+      target: { value: "2020-01-02" },
+    });
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));

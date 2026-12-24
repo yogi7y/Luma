@@ -8,7 +8,11 @@ export function readLocal(
     | "pipeline"
     | "finance"
     | "family"
-    | "posts",
+    | "posts"
+    | "stays"
+    | "inbox"
+    | "budget"
+    | "reader",
 ) {
   try {
     const file = new File(Paths.document, "luma-" + name + ".json");
@@ -26,7 +30,11 @@ export function writeLocal(
     | "pipeline"
     | "finance"
     | "family"
-    | "posts",
+    | "posts"
+    | "stays"
+    | "inbox"
+    | "budget"
+    | "reader",
   value: unknown,
 ) {
   try {
