@@ -590,6 +590,20 @@ export function Calendar() {
                                 (e.end - e.start <= 30 ? " short" : "")
                               }
                               key={e.id}
+                              aria-label={
+                                e.title +
+                                ", " +
+                                time(e.start) +
+                                " – " +
+                                time(e.end)
+                              }
+                              title={
+                                e.title +
+                                ", " +
+                                time(e.start) +
+                                " – " +
+                                time(e.end)
+                              }
                               style={{
                                 ...shade(e),
                                 left: column * width + "%",
@@ -603,9 +617,11 @@ export function Calendar() {
                               onPress={() => edit(e)}
                             >
                               <b>{e.title}</b>
-                              <small>
-                                {time(e.start)} – {time(e.end)}
-                              </small>
+                              {e.end - e.start > 30 && (
+                                <small>
+                                  {time(e.start)} – {time(e.end)}
+                                </small>
+                              )}
                               {e.end - e.start >= 75 && <small>{e.loc}</small>}
                             </Button>
                           ),

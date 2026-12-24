@@ -457,6 +457,11 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   it("creates a calendar event across a year boundary, deletes it and undoes", async () => {
     const user = mount("applications/studio-calendar");
     expect(screen.getByText("GMT+5:30")).toBeTruthy();
+    const short =
+      document.querySelector<HTMLButtonElement>("#cal .block.short")!;
+    expect(short.querySelector("small")).toBeNull();
+    expect(short.title).toMatch(/ – /);
+    expect(short.getAttribute("aria-label")).toBe(short.title);
     await user.keyboard("m");
     expect(document.querySelectorAll("#cal .cell")).toHaveLength(42);
     await user.keyboard("dc");

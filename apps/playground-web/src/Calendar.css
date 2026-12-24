@@ -466,8 +466,19 @@
   cursor: crosshair;
 }
 #cal .block {
+  container-type: size;
   cursor: pointer;
   white-space: normal;
+}
+@container (height < 35px) {
+  #cal .block small {
+    display: none;
+  }
+}
+@container (height < 52px) {
+  #cal .block small + small {
+    display: none;
+  }
 }
 #cal aside {
   padding-bottom: 84px;
