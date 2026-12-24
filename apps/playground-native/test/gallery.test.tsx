@@ -3,11 +3,13 @@ import React, { type PropsWithChildren } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   render,
+  act,
   screen,
   within,
   cleanup,
   fireEvent,
 } from "@testing-library/react";
+import { Keyboard } from "react-native";
 import App from "../App";
 
 vi.mock("@luma/native", () => import("../../../packages/native/src/index"));
@@ -47,7 +49,11 @@ vi.mock("react-native", () => {
     StyleSheet: { hairlineWidth: 1 },
     Platform: { OS: "ios" },
     PanResponder: { create: () => ({ panHandlers: {} }) },
-    Keyboard: { dismiss: vi.fn() },
+    Keyboard: {
+      dismiss: vi.fn(),
+      isVisible: vi.fn(() => false),
+      addListener: vi.fn(() => ({ remove: vi.fn() })),
+    },
     Animated: {
       View,
       Value: class {
@@ -193,6 +199,24 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     expect(current().getByText("Usage")).toBeTruthy();
     tap("Close");
     tap("Back");
+  });
+  it("waits for the keyboard before opening Info in " + theme, () => {
+    mount();
+    tap("Text");
+    const input = current().getByLabelText("Sample");
+    fireEvent.change(input, { target: { value: "QA" } });
+    vi.mocked(Keyboard.isVisible).mockReturnValueOnce(true);
+    tap("Text info");
+    expect(current().queryByText("Props")).toBeNull();
+    expect(Keyboard.addListener).toHaveBeenCalledWith(
+      "keyboardDidHide",
+      expect.any(Function),
+    );
+    const listener = vi.mocked(Keyboard.addListener).mock.calls.at(-1)![1];
+    act(() => listener({} as never));
+    tap("Close");
+    expect(current().getByLabelText("Sample")).toBe(input);
+    expect((input as HTMLInputElement).value).toBe("QA");
   });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();

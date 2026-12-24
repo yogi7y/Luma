@@ -122,6 +122,7 @@ function Gallery({ toggle }: { toggle: () => void }) {
   const [history, setHistory] = useState<string[]>([]);
   const page = history.at(-1) ?? "";
   function open(name: string) {
+    waitForKeyboard(false);
     inspect(false);
     setHistory((previous) =>
       name ? [...previous, name] : previous.slice(0, -1),
@@ -129,11 +130,32 @@ function Gallery({ toggle }: { toggle: () => void }) {
   }
   const info = React.useRef<React.ComponentRef<typeof View>>(null);
   const insets = useSafeAreaInsets();
+  const [waitingForKeyboard, waitForKeyboard] = useState(false);
+  React.useEffect(() => {
+    if (!waitingForKeyboard) return;
+    // Let iOS resign the field before the modal captures the first responder.
+    const present = () => {
+      waitForKeyboard(false);
+      inspect(true);
+    };
+    const hidden = Keyboard.addListener("keyboardDidHide", present);
+    const fallback = setTimeout(present, 600);
+    Keyboard.dismiss();
+    return () => {
+      clearTimeout(fallback);
+      hidden.remove();
+    };
+  }, [waitingForKeyboard]);
   const showInfo = () => {
+    if (Keyboard.isVisible()) {
+      waitForKeyboard(true);
+      return;
+    }
     Keyboard.dismiss();
     inspect(true);
   };
   const restoreFocus = () => {
+    Keyboard.dismiss();
     if (info.current) {
       info.current.focus();
       AccessibilityInfo.sendAccessibilityEvent(info.current, "focus");
@@ -194,6 +216,7 @@ function Gallery({ toggle }: { toggle: () => void }) {
                 trailing={
                   <Pressable
                     accessibilityRole="button"
+                    focusable
                     ref={info}
                     accessibilityLabel={page + " info"}
                     onPress={showInfo}
