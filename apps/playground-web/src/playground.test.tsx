@@ -163,7 +163,11 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Patterns"));
     expect(screen.getByRole("link", { name: /Loading/ })).toBeTruthy();
     await user.click(screen.getByText("Applications"));
-    expect(document.querySelector("main")).toBeNull();
+    expect(
+      within(screen.getByRole("list", { name: "Applications" })).getAllByRole(
+        "link",
+      ),
+    ).toHaveLength(1);
   });
   it("only transitions after changing themes and keeps edited data and focus", async () => {
     vi.stubGlobal("matchMedia", () =>
@@ -286,6 +290,49 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       }
     },
   );
+  it("creates, filters, edits and restores local issues with keyboard navigation", async () => {
+    const user = mount("applications");
+    const link = () => screen.getByRole("link", { name: /Project tracker/ });
+    await user.click(link());
+    await screen.findByRole("main", { name: "Application preview" });
+    expect(document.querySelector("header")).toBeNull();
+    await user.keyboard("c");
+    const title = screen.getByLabelText("Issue title");
+    expect(document.activeElement).toBe(title);
+    await user.type(title, "Check footer focus");
+    await user.click(screen.getByText("Create issue"));
+    const row = () =>
+      screen.getByRole("button", { name: /Check footer focus/ });
+    await waitFor(() => expect(document.activeElement).toBe(row()));
+    await user.keyboard("{ArrowDown}");
+    expect(document.activeElement).not.toBe(row());
+    await user.keyboard("{ArrowUp}{Enter}");
+    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await user.click(screen.getByRole("option", { name: "Done" }));
+    await user.click(screen.getByText("Save changes"));
+    await waitFor(() => expect(document.activeElement).toBe(row()));
+    expect(row().getAttribute("data-issue")).toBe("143");
+    expect(row().closest(".issue-group")?.textContent).toContain("Done");
+    await user.keyboard("f");
+    expect(screen.getByRole("combobox", { name: "Assignee" })).toBeTruthy();
+    await user.click(screen.getByRole("combobox", { name: "Priority" }));
+    await user.click(screen.getByRole("option", { name: "High" }));
+    expect(screen.queryByText("Check footer focus")).toBeNull();
+    await user.click(screen.getByText("Clear all"));
+    await user.type(screen.getByLabelText("Search issues"), "footer focus");
+    expect(document.querySelectorAll(".issue-row")).toHaveLength(1);
+    await user.keyboard("{Escape}");
+    expect(location.hash).toBe("#applications/project-tracker");
+    expect(document.querySelectorAll(".issue-row")).toHaveLength(13);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(link()));
+    await user.click(link());
+    await screen.findByText("Check footer focus");
+    history.back();
+    await waitFor(() => expect(document.activeElement).toBe(link()));
+    await user.keyboard("{Control>}k{/Control}Project tracker{Enter}");
+    await screen.findByText("Check footer focus");
+  });
   it("opens nested patterns from deep links, then moves to a component via search", async () => {
     const user = mount("patterns/error");
     expect(document.querySelector("header")).toBeNull();

@@ -1,5 +1,6 @@
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
-import { Patterns, patterns } from "./Patterns";
+import { ProjectTracker } from "./ProjectTracker";
+import { Patterns, patterns, GalleryIndex, trackerRoute } from "./Patterns";
 import {
   FoundationGuide,
   FoundationTitle,
@@ -294,6 +295,7 @@ const commandIcons = {
   Components: Component,
   Patterns: LayoutTemplate,
   Applications: AppWindow,
+  "Project tracker": AppWindow,
   ...Object.fromEntries(
     patternNames.map((name) => [name + " pattern", LayoutTemplate]),
   ),
@@ -309,7 +311,8 @@ function initialTheme(): Theme {
   }
 }
 export function App() {
-  const fullPage = isPatternPage();
+  const tracker = location.hash === trackerRoute;
+  const fullPage = tracker || isPatternPage();
   const destination = React.useRef<string | null>(null);
   const previousRoute = React.useRef(location.hash);
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -326,14 +329,15 @@ export function App() {
       target?.focus({ preventScroll: true });
       return;
     }
-    if (navigation) {
+    if (navigation || fullPage) {
       const from = previousRoute.current;
       previousRoute.current = location.hash;
-      if (location.hash === "#patterns" && from.startsWith("#patterns/")) {
+      if (
+        (location.hash === "#patterns" && from.startsWith("#patterns/")) ||
+        (location.hash === "#applications" && from === trackerRoute)
+      ) {
         const link = Array.from(
-          document.querySelectorAll<HTMLAnchorElement>(
-            'main a[href^="#patterns/"]',
-          ),
+          document.querySelectorAll<HTMLAnchorElement>("main a.pattern-link"),
         ).find((a) => a.hash === from);
         if (link) {
           link.focus();
@@ -390,12 +394,12 @@ export function App() {
     function key(e: KeyboardEvent) {
       if (
         e.key === "Escape" &&
-        isPatternPage() &&
+        (isPatternPage() || location.hash === trackerRoute) &&
         !e.defaultPrevented &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
-        navigate(2);
+        navigate(location.hash === trackerRoute ? 3 : 2);
         return;
       }
       if (!(e.metaKey || e.ctrlKey)) return;
@@ -403,7 +407,7 @@ export function App() {
         e.preventDefault();
         open((v) => !v);
       } else if (
-        /^[1-3]$/.test(e.key) &&
+        /^[1-4]$/.test(e.key) &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
@@ -427,7 +431,7 @@ export function App() {
                 variant="quiet"
                 key={p}
                 aria-pressed={page === i}
-                title={i < 3 ? "⌘ / Ctrl + " + (i + 1) : undefined}
+                title={"⌘ / Ctrl + " + (i + 1)}
                 onPress={() => navigate(i)}
               >
                 {p}
@@ -450,13 +454,13 @@ export function App() {
       {fullPage && (
         <main
           className="full-pattern"
-          aria-label="Pattern preview"
+          aria-label={tracker ? "Application preview" : "Pattern preview"}
           tabIndex={-1}
         >
-          <Patterns />
+          {tracker ? <ProjectTracker /> : <Patterns />}
         </main>
       )}
-      {!fullPage && page < 3 && (
+      {!fullPage && (
         <main
           data-canvas-group=""
           onClick={(event) => {
@@ -495,6 +499,7 @@ export function App() {
               <Foundations theme={theme} />,
               <Components onNavigate={(href) => navigate(pageIndex(href))} />,
               <Patterns />,
+              <GalleryIndex section="Applications" />,
             ][page]
           }
         </main>
@@ -504,6 +509,12 @@ export function App() {
           icons={commandIcons}
           commands={Object.fromEntries([
             ...pages.map((p, i) => [p, () => navigate(i)]),
+            [
+              "Project tracker",
+              () => {
+                location.hash = trackerRoute;
+              },
+            ],
             ...patternNames.map((name) => [
               name + " pattern",
               () => {

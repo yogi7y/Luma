@@ -16,6 +16,7 @@ import {
   NotebookPen,
   Activity,
   FileUp,
+  PanelsTopLeft,
 } from "lucide-react";
 import { Button, Field, Icon, Row, Skeleton, Stack, Text } from "@luma/web";
 import "./Patterns.css";
@@ -56,6 +57,15 @@ function subscribe(notify: () => void) {
   return () => window.removeEventListener("hashchange", notify);
 }
 const hash = () => location.hash;
+export const trackerRoute = "#applications/project-tracker";
+export const applications = [
+  {
+    slug: "project-tracker",
+    name: "Project tracker",
+    icon: PanelsTopLeft,
+    description: "Plan projects, assign issues and track progress.",
+  },
+];
 export function Patterns() {
   const route = useSyncExternalStore(subscribe, hash);
   const pattern = patterns.find(({ slug }) => route === "#patterns/" + slug);
@@ -65,11 +75,22 @@ export function Patterns() {
         <pattern.Demo />
       </div>
     );
+  return <GalleryIndex section="Patterns" />;
+}
+export function GalleryIndex({
+  section,
+}: {
+  section: "Patterns" | "Applications";
+}) {
+  const items = section === "Patterns" ? patterns : applications;
   return (
-    <ul className="pattern-index" aria-label="Patterns">
-      {patterns.map(({ slug, name, icon, description }) => (
+    <ul className="pattern-index" aria-label={section}>
+      {items.map(({ slug, name, icon, description }) => (
         <li key={slug}>
-          <a className="pattern-link" href={"#patterns/" + slug}>
+          <a
+            className="pattern-link"
+            href={"#" + section.toLowerCase() + "/" + slug}
+          >
             <span className="pattern-symbol">
               <Icon icon={icon} size={22} />
             </span>
