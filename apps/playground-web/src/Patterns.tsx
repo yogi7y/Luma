@@ -1,3 +1,4 @@
+import { Approval, approvalDescription } from "./Approval";
 import { activity } from "../../playground-native/gallery-data";
 import { useRef, useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -90,13 +91,16 @@ export function GalleryIndex({
         <li key={slug}>
           <a
             className="pattern-link"
+            aria-description={approvalDescription(name)}
             href={"#" + section.toLowerCase() + "/" + slug}
           >
             <span className="pattern-symbol">
               <Icon icon={icon} size={22} />
             </span>
             <Stack gap={4}>
-              <h2>{name}</h2>
+              <h2>
+                {name} <Approval name={name} />
+              </h2>
               <p>{description}</p>
             </Stack>
             <ChevronRight size={20} aria-hidden="true" />

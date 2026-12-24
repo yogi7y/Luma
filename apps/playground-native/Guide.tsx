@@ -13,12 +13,8 @@ const rules = {
     "Keep the label visible and show the remaining space for a limited entry.",
   Breadcrumbs:
     "Use real destinations for ancestors. Leave the current location as text.",
-  Tooltip:
-    "Make secondary hints available on tap. Keep essential information visible.",
   Confirmation:
     "Name the consequence and match the action label to the decision.",
-  "Command menu":
-    "Use short, distinct action names. Filter as the query changes.",
   Progress: "Show the exact value when the total amount of work is known.",
   "Line chart":
     "Use evenly spaced samples and compare complete periods. Slide across the line to preview a day and release to keep it selected.",
@@ -150,11 +146,6 @@ const guides: Record<keyof typeof rules, Guide> = {
     ],
     '<Breadcrumbs items={[{label:"Home",onPress:goHome}]} current="Notes" />',
   ),
-  Tooltip: guide(
-    "Reveal a brief hint on demand.",
-    [label, ["hint", "string"]],
-    '<Tooltip label="About drafts" hint="Drafts are private." />',
-  ),
   Confirmation: guide(
     "Confirm a consequential action.",
     [
@@ -164,15 +155,6 @@ const guides: Record<keyof typeof rules, Guide> = {
       ["destructive", "boolean", "false"],
     ],
     '<Confirmation visible={open} title="Delete draft?" confirmLabel="Delete" destructive onClose={close} onConfirm={remove}><Text>This removes the draft.</Text></Confirmation>',
-  ),
-  "Command menu": guide(
-    "Search the available commands.",
-    [
-      ["commands", "Record<string, () => void>"],
-      ["visible", "boolean"],
-      ["onClose", "() => void"],
-    ],
-    "<CommandMenu visible={open} onClose={close} commands={{Save:save}} />",
   ),
   Progress: guide(
     "Show progress toward completion.",

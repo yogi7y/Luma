@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LumaProvider, PieChart, StackedBarChart } from "@luma/web";
-import { accentScales } from "@luma/core";
+
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
 afterEach(() => {
   cleanup();
@@ -111,23 +111,17 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s charts", (theme) => {
     const plot = within(
       screen.getByRole("group", { name: "Tasks by day and team" }),
     );
-    const trial = screen
-      .getByRole("group", { name: "Tasks by day and team" })
-      .closest<HTMLElement>(".team-chart")!;
-    const dark = theme === "Rose Dark";
+    const fills = (selector: string) =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(selector),
+        (el) => el.style.background,
+      );
+    const legend = fills(".lu-stack-key i");
+    expect(legend).toHaveLength(3);
+    expect(legend).toEqual(fills(".lu-pie-list i"));
     expect(
-      ["design", "engineering", "research"].map((key) =>
-        trial.style.getPropertyValue("--" + key),
-      ),
-    ).toEqual([
-      accentScales.Pine[dark ? 2 : 6],
-      accentScales.Mauve[dark ? 3 : 6],
-      accentScales.Clay[dark ? 1 : 4],
-    ]);
-    expect(trial.querySelectorAll(".lu-stack-key i")).toHaveLength(3);
-    expect(document.querySelectorAll(".team-chart [role=group]")).toHaveLength(
-      1,
-    );
+      plot.getAllByRole("button").map((b) => b.style.backgroundColor),
+    ).toEqual(Array(7).fill(legend).flat());
     const values = plot
       .getAllByRole("button")
       .map((b) => Number(b.getAttribute("aria-label")?.split(" ")[2]));
@@ -213,8 +207,8 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s charts", (theme) => {
       expect(screen.getByText(new RegExp("vs previous " + label))).toBeTruthy();
       const slider = screen.getByRole("slider", {
         name: "Daily visits",
-      }) as HTMLInputElement;
-      expect(slider.value).toBe(max);
+      });
+      expect(slider.getAttribute("aria-valuenow")).toBe(max);
       const plot = document.querySelector<HTMLElement>(".lu-plot")!;
       vi.spyOn(plot, "getBoundingClientRect").mockReturnValue(
         new DOMRect(0, 0, 500, 300),
@@ -226,16 +220,29 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s charts", (theme) => {
       expect(readout.textContent).toContain(first + " visits");
       fireEvent.pointerLeave(plot);
       expect(readout.textContent).toContain("1,168 visits");
-      fireEvent.click(plot, { clientX: 0 });
+      expect(slider).toBe(plot);
+      expect(
+        plot.closest(".lu-trend")?.querySelector("input[type=range]"),
+      ).toBeNull();
+      fireEvent.pointerDown(plot, {
+        clientX: 250,
+        button: 0,
+        pointerType: "touch",
+      });
+      fireEvent.pointerUp(plot, {
+        clientX: 0,
+        button: 0,
+        pointerType: "touch",
+      });
       fireEvent.pointerMove(plot, { clientX: 500 });
       expect(readout.textContent).toContain("1,168 visits");
       fireEvent.pointerLeave(plot);
       expect(readout.textContent).toContain(first + " visits");
       slider.focus();
       await user.keyboard("{ArrowRight}");
-      expect(slider.value).toBe("1");
+      expect(slider.getAttribute("aria-valuenow")).toBe("1");
       await user.keyboard("{End}");
-      expect(slider.value).toBe(max);
+      expect(slider.getAttribute("aria-valuenow")).toBe(max);
       expect(slider.getAttribute("aria-valuetext")).toBe(readout.textContent);
     }
   });

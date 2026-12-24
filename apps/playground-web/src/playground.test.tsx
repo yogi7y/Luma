@@ -75,9 +75,22 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
         "DatePicker",
         "Breadcrumbs",
         "Card",
+        "Tabs",
+        "Toast",
+        "Confirmation",
+        "Progress",
+        "ListItem",
+        "Avatar",
+        "Accordion",
+        "Divider",
+        "Pie chart",
+        "Horizontal bar chart",
+        "Bar chart",
       ].sort(),
     );
     for (const name of [
+      "Tooltip",
+      "Command menu",
       "Select",
       "SearchField",
       "Pagination",
@@ -103,6 +116,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(marked()).toEqual(
       [
         "Type scale",
+        "Colors",
         "Icons",
         "Spacing",
         "Border radius",

@@ -344,7 +344,7 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       "Divider",
       "Text area",
       "Breadcrumbs",
-      "Tooltip",
+
       "Confirmation",
       "Progress",
     ]) {
@@ -369,11 +369,8 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       }
       tap("Back");
     }
-    tap("Command menu");
-    tap("Open commands");
-    fireEvent.change(current().getByLabelText("Search commands"), {
-      target: { value: "Tab" },
-    });
+    expect(screen.queryByText("Command menu")).toBeNull();
+    expect(screen.queryByText("Tooltip")).toBeNull();
     tap("Tabs");
     tap("pill");
     tap("Unread");

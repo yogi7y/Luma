@@ -6,9 +6,7 @@ import {
   Minus,
   TextAlignStart,
   Route,
-  MessageCircleQuestion,
   ShieldQuestion,
-  Command,
   ChartNoAxesColumn,
 } from "lucide-react-native";
 import {
@@ -23,9 +21,7 @@ import {
   Divider,
   TextArea,
   Breadcrumbs,
-  Tooltip,
   Confirmation,
-  CommandMenu,
   Progress,
 } from "@luma/native";
 
@@ -35,9 +31,7 @@ export const more = {
   Divider: Minus,
   "Text area": TextAlignStart,
   Breadcrumbs: Route,
-  Tooltip: MessageCircleQuestion,
   Confirmation: ShieldQuestion,
-  "Command menu": Command,
   Progress: ChartNoAxesColumn,
 };
 export function MoreExamples({
@@ -114,17 +108,6 @@ export function MoreExamples({
           current="Breadcrumbs"
         />
       );
-    case "Tooltip":
-      return (
-        <>
-          <Tooltip
-            label="About drafts"
-            hint="Drafts stay on this device until you publish."
-          />
-          <Button onPress={() => set("Draft saved")}>Save draft</Button>
-          {value && <Text>{value}</Text>}
-        </>
-      );
     case "Confirmation":
       return (
         <>
@@ -150,28 +133,6 @@ export function MoreExamples({
                 : "This removes the draft."}
             </Text>
           </Confirmation>
-        </>
-      );
-    case "Command menu":
-      return (
-        <>
-          <Button onPress={() => show(true)}>Open commands</Button>
-          <CommandMenu
-            visible={visible}
-            onClose={() => show(false)}
-            commands={Object.fromEntries(
-              [
-                "Button",
-                "Checkbox",
-                "Tabs",
-                "Date picker",
-                "Card",
-                "Dropdown",
-                "Switch",
-                "Slider",
-              ].map((label) => [label, () => open(label)]),
-            )}
-          />
         </>
       );
     case "Progress":

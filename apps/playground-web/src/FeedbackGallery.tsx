@@ -11,7 +11,6 @@ import {
   Button,
   Card,
   Canvas,
-  CommandMenu,
   Row,
   Stack,
   Status,
@@ -22,14 +21,11 @@ import {
   ContentState,
   Icon,
   Progress,
-  Shortcut,
   Skeleton,
   Toast,
-  Tooltip,
 } from "@luma/web";
 
 import {
-  Trash2,
   House,
   Hotel,
   Globe,
@@ -124,7 +120,6 @@ const icons = {
   "arrow-up": ArrowUp,
   "panel-right": PanelRight,
 };
-const searchKeys = ["⌘", "K"];
 const tones = ["success", "warning", "info", "error"] as const;
 const samples = {
   success: [
@@ -168,11 +163,8 @@ type PublicProps = {
   Status: ComponentProps<typeof Status>;
   Callout: ComponentProps<typeof Callout>;
   Toast: ComponentProps<typeof Toast>;
-  Tooltip: ComponentProps<typeof Tooltip>;
   Confirmation: ComponentProps<typeof Confirmation>;
-  CommandMenu: ComponentProps<typeof CommandMenu>;
   Icon: ComponentProps<typeof Icon>;
-  Shortcut: ComponentProps<typeof Shortcut>;
   Progress: ComponentProps<typeof Progress>;
   Skeleton: ComponentProps<typeof Skeleton>;
 } & { [S in State["state"] as Capitalize<S>]: Extract<State, { state: S }> };
@@ -194,10 +186,6 @@ const props = {
     duration: ["number", "4000 ms"],
     tone: [tone[0], "info"],
   },
-  Tooltip: {
-    label: ["string"],
-    children: ['ReactElement<{ "aria-describedby"?: string }>'],
-  },
   Confirmation: {
     title: ["string"],
     children: ["ReactNode"],
@@ -206,17 +194,11 @@ const props = {
     onClose: callback,
     destructive: ["boolean", "false"],
   },
-  CommandMenu: {
-    commands: ["Record<string, () => void>"],
-    icons: ["Partial<Record<string, LucideIcon>>", "undefined"],
-    onClose: callback,
-  },
   Icon: {
     icon: ["LucideIcon"],
     size: ["number", "20 px"],
     label: ["string", "undefined"],
   },
-  Shortcut: { keys: ["readonly string[]"], label: ["string", "undefined"] },
   Loading: { state: ['"loading"'], title: ["string"], lines },
   Empty: {
     state: ['"empty"'],
@@ -266,11 +248,8 @@ const variants = {
   Callout: "Success, warning, info and error",
   Toast:
     "Timed or persistent. Set duration to 0 to keep the toast visible until dismissed.",
-  Tooltip: "Hover or focus, Escape to hide",
   Confirmation: "Primary or destructive",
-  CommandMenu: "Search, arrow navigation and Enter to run",
   Icon: "Decorative without a label. A labeled icon is exposed as an image.",
-  Shortcut: "Keys alone or with an action",
   Loading: "Loading message with placeholder lines",
   Empty: "With or without a first action",
   Error: "Retry, loading and recovered content",
@@ -336,15 +315,6 @@ function Preview({ name }: { name: Example }) {
           </Button>
         </Row>
       );
-    case "Shortcut":
-      return (
-        <Row>
-          <Shortcut keys={searchKeys} label={primary ? undefined : "Search"} />
-          <Button variant="secondary" onPress={() => toggle(!primary)}>
-            Toggle label
-          </Button>
-        </Row>
-      );
     default:
       return (
         <Stack>
@@ -370,13 +340,13 @@ function Overlays({
   only: Example;
   primary?: boolean;
 }) {
-  const [modal, open] = useState<"confirm" | "menu" | null>(null);
+  const [modal, open] = useState<"confirm" | null>(null);
   const [message, notify] = useState("");
   const dismiss = useCallback(() => notify(""), []);
   const close = () => open(null);
   const [notificationTone, setTone] =
     useState<(typeof tones)[number]>("success");
-  const save = () => notify("Changes saved");
+
   const confirm = () => open("confirm");
   return (
     <Row>
@@ -400,21 +370,9 @@ function Overlays({
             {tone[0].toUpperCase() + tone.slice(1)}
           </Button>
         ))}
-      {only === "Tooltip" && (
-        <Tooltip label="Save this draft">
-          <Button variant="secondary" onPress={save}>
-            Save changes
-          </Button>
-        </Tooltip>
-      )}
       {only === "Confirmation" && (
         <Button variant="secondary" onPress={confirm}>
           Open confirmation
-        </Button>
-      )}
-      {only === "CommandMenu" && (
-        <Button variant="quiet" onPress={() => open("menu")}>
-          Open command menu <Shortcut keys={searchKeys} />
         </Button>
       )}
       {modal === "confirm" && (
@@ -430,13 +388,6 @@ function Overlays({
         >
           This example shows the confirmation step. Your work is safe.
         </Confirmation>
-      )}
-      {modal === "menu" && (
-        <CommandMenu
-          commands={{ "Save changes": save, "Delete draft": confirm }}
-          icons={{ "Save changes": Check, "Delete draft": Trash2 }}
-          onClose={close}
-        />
       )}
       {message && (
         <Toast
@@ -531,25 +482,10 @@ const guide = {
     "Clear the toast on dismissal. Keep errors that require action visible in a callout.",
     '<Toast tone="success" message="Changes saved" onDismiss={dismiss} />',
   ],
-  Tooltip: [
-    "Explain a control on hover or focus.",
-    "Wrap one focusable control. Keep essential instructions visible.",
-    '<Tooltip label="Save this draft"><Button onPress={save}>Save</Button></Tooltip>',
-  ],
-  CommandMenu: [
-    "Find and run actions from the keyboard.",
-    "Map command names to Lucide icons. Use one icon per category so related results are easy to spot.",
-    '<CommandMenu commands={{ "Save changes": save }} icons={{ "Save changes": Check }} onClose={closeMenu} />',
-  ],
   Icon: [
     "Lucide is the only icon pack in Luma.",
     "Import a named icon from lucide-react and pass it to Icon. Set label when the icon conveys meaning on its own. Select an icon in the gallery to copy its SVG.",
     '<Icon icon={Heart} size={20} label="Favorite" />',
-  ],
-  Shortcut: [
-    "Show the keys for a frequent action.",
-    "Keep the action reachable by pointer. Register the keyboard handler separately.",
-    '<Shortcut keys={["⌘", "K"]} label="Search" />',
   ],
   Loading: [
     "Show that a request is in progress.",
@@ -582,7 +518,7 @@ function snippet(name: Example) {
     ? "ContentState"
     : name;
   const imports = [component];
-  if (name === "Tooltip" || name === "Empty") imports.push("Button");
+  if (name === "Empty") imports.push("Button");
   return (
     "import { " +
     imports.join(", ") +
@@ -667,13 +603,8 @@ export function FeedbackGallery({
               ))}
             </div>,
           )}
-          {(["Toast", "Tooltip", "Confirmation", "CommandMenu"] as const).map(
-            (item) =>
-              sample(
-                item,
-                <Overlays only={item} />,
-                item === "CommandMenu" ? "Command menu" : item,
-              ),
+          {(["Toast", "Confirmation"] as const).map((item) =>
+            sample(item, <Overlays only={item} />),
           )}
           {sample("Progress", <ImportExample />)}
         </>
@@ -726,15 +657,7 @@ export function FeedbackInspector({
           <Stack className="inspector-props" gap={8}>
             <h3>Props</h3>
             <PropList name={name} />
-            {name === "CommandMenu" && (
-              <>
-                <h3>Shortcut props</h3>
-                <Text>{guide.Shortcut[1]}</Text>
-                <PropList name="Shortcut" />
-              </>
-            )}
           </Stack>
-          {name === "CommandMenu" && <CodeBlock code={snippet("Shortcut")} />}
           <Stack gap={8}>
             <h3>Variants</h3>
             <Text>{variants[name]}</Text>

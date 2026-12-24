@@ -67,7 +67,12 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
         expect(link.getAttribute("href")).toBe(
           "#patterns/" + name.toLowerCase(),
         );
-        expect(link.querySelectorAll("svg")).toHaveLength(2);
+        expect(link.querySelectorAll("svg")).toHaveLength(
+          name === "Authentication" ? 3 : 2,
+        );
+        expect(link.getAttribute("aria-description")).toBe(
+          name === "Authentication" ? "Approved" : null,
+        );
         link.focus();
         await user.keyboard("{Enter}");
         const heading = await screen.findByRole("heading", {

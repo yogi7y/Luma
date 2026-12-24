@@ -169,7 +169,7 @@ export function TrendChart(p: PlotProps) {
           ))}
           <Polyline
             points={points.map((pt) => pt.x + "," + pt.y).join(" ")}
-            stroke={c.brand}
+            stroke={colors(c)[0]}
             strokeWidth={3}
             fill="none"
             strokeLinejoin="round"
@@ -188,7 +188,7 @@ export function TrendChart(p: PlotProps) {
             cx={points[active].x}
             cy={points[active].y}
             r={6}
-            fill={c.brand}
+            fill={colors(c)[0]}
             stroke={c.paper}
             strokeWidth={3}
           />
@@ -234,8 +234,7 @@ export function BarChart(p: BarChartProps) {
                     ? (((value / max) * 100 + "%") as `${number}%`)
                     : "72%",
                   height: horizontal ? 24 : (value / max) * 164,
-                  backgroundColor:
-                    active === i ? c.brand : mix(c.paper, c.brand, 0.55),
+                  backgroundColor: colors(c)[active === i ? 0 : 2],
                 }}
               />
               {!horizontal && (

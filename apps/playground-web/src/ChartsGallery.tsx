@@ -1,8 +1,6 @@
-import { accentScales, themes } from "@luma/core";
-import "./TeamChart.css";
-import { useState, type CSSProperties } from "react";
+import { Approval, approvalDescription } from "./Approval";
+import { useState } from "react";
 import {
-  useTheme,
   BarChart,
   StackedBarChart,
   PieChart,
@@ -115,7 +113,7 @@ function Example({ name }: { name: Title }) {
   const [selected, select] = useState(
     name === "Bar chart" ? 3 : name === "Stacked bar chart" ? 9 : 0,
   );
-  const { dark } = themes[useTheme()];
+
   const props = { selected, onSelect: select, unit: "tasks" };
   switch (name) {
     case "Line chart":
@@ -128,23 +126,12 @@ function Example({ name }: { name: Title }) {
       );
     case "Stacked bar chart":
       return (
-        <div
-          className="team-chart"
-          style={
-            {
-              "--design": accentScales.Pine[dark ? 2 : 6],
-              "--engineering": accentScales.Mauve[dark ? 3 : 6],
-              "--research": accentScales.Clay[dark ? 1 : 4],
-            } as CSSProperties
-          }
-        >
-          <StackedBarChart
-            {...props}
-            label="Tasks by day and team"
-            data={breakdown}
-            series={series}
-          />
-        </div>
+        <StackedBarChart
+          {...props}
+          label="Tasks by day and team"
+          data={breakdown}
+          series={series}
+        />
       );
     case "Pie chart":
       return <PieChart {...props} label="Task share by team" data={teams} />;
@@ -282,6 +269,7 @@ export function ChartsGallery() {
         <h3>
           <button
             className="inspect-title"
+            aria-description={approvalDescription(name)}
             type="button"
             aria-expanded={active === name && !collapsed}
             onClick={(event) => {
@@ -291,6 +279,7 @@ export function ChartsGallery() {
             }}
           >
             {name}
+            <Approval name={name} />
           </button>
         </h3>
         <Card style={{ flex: 1, padding: 24 }}>

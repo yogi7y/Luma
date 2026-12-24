@@ -197,11 +197,38 @@ export function TrendChart(props: PlotProps) {
         </div>
         <div
           className="lu-plot"
-          aria-hidden
+          role="slider"
+          tabIndex={0}
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={last}
+          aria-valuenow={pinned}
+          aria-valuetext={describe(pinned)}
+          onFocus={() => preview(null)}
+          onKeyDown={(e) => {
+            const next: Record<string, number> = {
+              Home: 0,
+              End: last,
+              ArrowLeft: pinned - 1,
+              ArrowDown: pinned - 1,
+              ArrowRight: pinned + 1,
+              ArrowUp: pinned + 1,
+            };
+            if (!Object.hasOwn(next, e.key)) return;
+            e.preventDefault();
+            select(Math.min(last, Math.max(0, next[e.key])));
+          }}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            select(nearest(e.currentTarget, e.clientX));
+          }}
+          onPointerUp={(e) => {
+            if (e.button === 0) select(nearest(e.currentTarget, e.clientX));
+          }}
           onPointerMove={(e) => preview(nearest(e.currentTarget, e.clientX))}
           onPointerLeave={() => preview(null)}
           onPointerCancel={() => preview(null)}
-          onClick={(e) => select(nearest(e.currentTarget, e.clientX))}
         >
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
             {[8, 29, 50, 71, 92].map((y) => (
@@ -217,7 +244,7 @@ export function TrendChart(props: PlotProps) {
             <path
               d={smoothLine(points)}
               fill="none"
-              stroke="var(--chart-primary)"
+              stroke={swatch(0)}
               strokeWidth="2.5"
             />
             <line
@@ -236,33 +263,7 @@ export function TrendChart(props: PlotProps) {
           {last > 0 && <span>{data[last].label}</span>}
         </div>
       </div>
-      <label>
-        {label}
-        <input
-          type="range"
-          aria-label={label}
-          min={0}
-          max={last}
-          value={pinned}
-          aria-valuetext={describe(pinned)}
-          onChange={(e) => select(e.target.valueAsNumber)}
-          onFocus={() => preview(null)}
-          onKeyDown={(e) => {
-            const next: Record<string, number> = {
-              Home: 0,
-              End: last,
-              ArrowLeft: pinned - 1,
-              ArrowDown: pinned - 1,
-              ArrowRight: pinned + 1,
-              ArrowUp: pinned + 1,
-            };
-            if (!Object.hasOwn(next, e.key)) return;
-            e.preventDefault();
-            select(Math.min(last, Math.max(0, next[e.key])));
-          }}
-        />
-        <output>{describe(active)}</output>
-      </label>
+      <output>{describe(active)}</output>
     </div>
   );
 }
