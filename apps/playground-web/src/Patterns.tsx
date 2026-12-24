@@ -1,3 +1,5 @@
+import { Family } from "./Family";
+import { Landmark as AppLandmark } from "lucide-react";
 import { Finance } from "./Finance";
 import { Wallet as AppWallet } from "lucide-react";
 import { Analytics } from "./Analytics";
@@ -113,6 +115,13 @@ export const applications = [
     icon: AppWallet,
     Demo: Finance,
     description: "Track balances, transfers and requests.",
+  },
+  {
+    name: "Family office",
+    slug: "family-office",
+    icon: AppLandmark,
+    Demo: Family,
+    description: "Review portfolio allocation and holding returns.",
   },
   {
     name: "Studio calendar",

@@ -1,3 +1,5 @@
+import { Family } from "./Family";
+import { Landmark as AppLandmark } from "lucide-react-native";
 import { Finance } from "./Finance";
 import { Wallet as AppWallet } from "lucide-react-native";
 import { Analytics } from "./Analytics";
@@ -34,6 +36,12 @@ export const applications = [
     slug: "finance-tracker",
     icon: AppWallet,
     Demo: Finance,
+  },
+  {
+    name: "Family office",
+    slug: "family-office",
+    icon: AppLandmark,
+    Demo: Family,
   },
   {
     name: "Studio calendar",

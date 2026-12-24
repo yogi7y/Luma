@@ -573,6 +573,26 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       expect(current().queryByText("Locked")).toBeNull();
     },
   );
+  it(
+    "opens family office allocations and saves a holding note in " + theme,
+    () => {
+      mount();
+      tap("Family office");
+      tap("Real assets");
+      tap("Gold ETF");
+      fireEvent.change(current().getByLabelText("Investment note"), {
+        target: { value: "Review next quarter" },
+      });
+      tap("Save note");
+      expect(current().getByText("Note saved")).toBeTruthy();
+      tap("Performance");
+      tap("3M");
+      expect(current().getByText("Change in wealth")).toBeTruthy();
+      tap("Entities");
+      tap("Mehta Foundation");
+      expect(current().getByText("Total wealth")).toBeTruthy();
+    },
+  );
   it("inspects store analytics in " + theme, () => {
     mount();
     tap("Store analytics");

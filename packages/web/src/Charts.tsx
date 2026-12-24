@@ -539,3 +539,47 @@ export function PieChart(props: PlotProps) {
     </div>
   );
 }
+import { allocationSegments, type AllocationProps } from "@luma/core";
+export function AllocationRing({
+  label,
+  data,
+  onSelect,
+  children,
+}: AllocationProps & { children?: React.ReactNode }) {
+  const segments = allocationSegments(data);
+  return (
+    <div className="lu-allocation" role="group" aria-label={label}>
+      <svg viewBox="0 0 100 100">
+        {segments.map((s) => {
+          const activate = () => onSelect?.(s.index);
+          return (
+            <circle
+              key={s.index}
+              cx={50}
+              cy={50}
+              r={42}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={15}
+              pathLength={100}
+              strokeDasharray={s.share * 100 + " 100"}
+              strokeDashoffset={-100 * s.start}
+              transform="rotate(-90 50 50)"
+              aria-label={s.label + " " + (100 * s.share).toFixed(2) + "%"}
+              role={onSelect ? "button" : "img"}
+              tabIndex={onSelect ? 0 : undefined}
+              onClick={activate}
+              onKeyDown={(e) => {
+                if (onSelect && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  activate();
+                }
+              }}
+            />
+          );
+        })}
+      </svg>
+      <div>{children}</div>
+    </div>
+  );
+}

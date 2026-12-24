@@ -512,3 +512,54 @@ export function ProgressRing({
     </View>
   );
 }
+import { allocationSegments, type AllocationProps } from "@luma/core";
+export function AllocationRing({
+  label,
+  data,
+  onSelect,
+  children,
+}: AllocationProps & { children?: React.ReactNode }) {
+  const segments = allocationSegments(data),
+    circumference = 238 * Math.PI;
+  return (
+    <View
+      style={{
+        alignSelf: "center",
+        width: "100%",
+        maxWidth: 266,
+        aspectRatio: 1,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <Svg
+        width="100%"
+        height="100%"
+        style={{ position: "absolute" }}
+        viewBox="0 0 266 266"
+        accessibilityLabel={label}
+      >
+        {segments.map((s) => (
+          <Circle
+            key={s.index}
+            cx={133}
+            cy={133}
+            r={119}
+            stroke={s.color}
+            strokeWidth={21}
+            fill="none"
+            strokeDasharray={[
+              Math.max(0.001, s.share - 0.007) * circumference,
+              circumference,
+            ]}
+            strokeDashoffset={-(s.start + 0.0035) * circumference}
+            transform="rotate(-90 133 133)"
+            accessibilityLabel={s.label}
+            onPress={onSelect ? () => onSelect(s.index) : undefined}
+          />
+        ))}
+      </Svg>
+      <View style={{ alignItems: "center", maxWidth: "78%" }}>{children}</View>
+    </View>
+  );
+}

@@ -539,6 +539,24 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Undo"));
     expect(screen.getAllByText("Studio visit").length).toBeGreaterThan(0);
   });
+  it("drills into family office holdings and persists notes across views", async () => {
+    const user = mount("applications/family-office");
+    await user.selectOptions(
+      screen.getByLabelText("Analysis view"),
+      "Custodian",
+    );
+    await user.click(screen.getByText("Expand all"));
+    expect(document.querySelectorAll("#office tr.child")).toHaveLength(14);
+    await user.click(screen.getByText("Gold ETF"));
+    await user.type(
+      screen.getByLabelText("Investment note"),
+      "Review next quarter",
+    );
+    await user.click(screen.getByText("Save note"));
+    await user.click(screen.getByText("Notes"));
+    expect(screen.getByText("Review next quarter")).toBeTruthy();
+    expect(document.querySelectorAll("#office tr.child")).toHaveLength(1);
+  });
   it("settles a finance request and saves a transaction memo", async () => {
     const user = mount("applications/finance-tracker");
     const before = document.querySelector("#bank .total")!.textContent;

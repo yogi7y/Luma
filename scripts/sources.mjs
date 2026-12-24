@@ -120,6 +120,17 @@ for (const platform of ["web", "native"]) {
         ]
       : ["Finance.tsx", "ledger.ts", "Workspace.tsx", "storage.ts"],
   );
+  register(
+    "Family office",
+    web
+      ? [
+          "Family.tsx",
+          "Family.css",
+          "apps/playground-native/holdings.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Family.tsx", "holdings.ts", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");
