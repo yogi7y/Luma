@@ -45,7 +45,37 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
         "Live preview",
       ])
         expect(panel.getByText(title)).toBeTruthy();
-      expect(panel.getByRole("code").textContent).toContain(
+      const catalog = within(panel.getByRole("list", { name: "Props" }));
+      const rows = catalog.getAllByRole("listitem");
+      for (const row of rows) {
+        expect(within(row).getByText(/^(Required|Optional)/)).toBeTruthy();
+        expect(within(row).getByRole("code").textContent).toBeTruthy();
+      }
+      function check(prop: string, type: string, status: string) {
+        const row = within(catalog.getByText(prop).closest("li")!);
+        expect(row.getByRole("code").textContent).toBe(type);
+        expect(row.getByText(status)).toBeTruthy();
+      }
+      if (name === "DataTable") {
+        check("pageSize", "number", "Optional · Default · 10");
+        check("rowKey", "(row: T) => string", "Required");
+        check("columns[].compare", "(a: T, b: T) => number", "Optional");
+        check(
+          "filters[].matches",
+          "(row: T, value: string) => boolean",
+          "Required",
+        );
+        check("selection.onChange", "(keys: string[]) => void", "Required");
+      }
+      if (name === "Resizable panels")
+        check("initialSize", "number", "Optional · Default · 50");
+      if (name === "Filters")
+        check("onChange", "(value: T) => void", "Required");
+      if (name === "Pagination")
+        check("onChange", "(page: number) => void", "Required");
+      expect(
+        panel.getByRole("code", { name: "Example code" }).textContent,
+      ).toContain(
         "<" +
           (name === "Filters" ? "Filter" : name.replace(" panels", "Panels")),
       );

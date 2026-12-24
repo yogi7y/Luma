@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Circle, Square, Triangle } from "lucide-react";
 import {
   Accordion,
@@ -25,8 +25,6 @@ const docs = {
       "Group a heading, related content and optional actions on one surface.",
     usage:
       "Lead with a short heading. Put actions after the body and omit the footer when there is nothing to do.",
-    props:
-      "children supplies the content. gap controls vertical spacing. Use style or className for layout.",
     variants: "Heading and body, or a footer with actions.",
     code: "<Card gap={12}>\n  <h3>Circle</h3>\n  <p>A circle has no corners.</p>\n</Card>",
   },
@@ -34,8 +32,6 @@ const docs = {
     purpose: "Show a sequence of related items.",
     usage:
       "Use one ListItem per entry. Give repeated lists distinct accessible names and use stable keys for changing data.",
-    props:
-      "Accepts ul attributes, including aria-label and className, plus children.",
     variants: "Plain text or rows with icons and supporting text.",
     code: '<List aria-label="Shapes">\n  <ListItem>Circle</ListItem>\n  <ListItem>Square</ListItem>\n</List>',
   },
@@ -43,8 +39,6 @@ const docs = {
     purpose: "Align a label with supporting content in a list.",
     usage:
       "Place the main label in children. Keep trailing content short so the label has space to wrap.",
-    props:
-      "leading and trailing accept React nodes. Other li attributes pass through.",
     variants: "Label only, leading icon or trailing value.",
     code: '<List>\n  <ListItem trailing="4 sides">Square</ListItem>\n</List>',
   },
@@ -52,7 +46,6 @@ const docs = {
     purpose: "Identify a person by image or initials.",
     usage:
       "Provide a meaningful name for screen readers and the initials fallback. Keep one size within each group.",
-    props: "name is required. src is optional. size defaults to medium.",
     variants: "Small, medium and large.",
     code: '<Avatar name="Alex Chen" size="large" />',
   },
@@ -60,8 +53,6 @@ const docs = {
     purpose: "Keep optional explanations close to their topic.",
     usage:
       "Use a descriptive title. Keep essential instructions visible outside the collapsed panel.",
-    props:
-      "title labels the toggle. children contains the answer. defaultOpen sets its initial state.",
     variants: "Initially expanded or collapsed.",
     code: '<Accordion title="What is a polygon?">\n  A closed shape with straight sides.\n</Accordion>',
   },
@@ -69,16 +60,13 @@ const docs = {
     purpose: "Mark a boundary between related groups.",
     usage:
       "Use spacing first. Place a vertical divider inside a row so it stretches to the content height.",
-    props: "vertical switches the line and its accessible orientation.",
     variants: "Horizontal or vertical.",
     code: "<Row>Circle <Divider vertical /> Square</Row>",
   },
   "Resizable panels": {
     purpose: "Let people adjust the space shared by two adjacent views.",
     usage:
-      "Name the separator. Drag or use arrow keys to resize. Home and End select the limits. Enter restores an even split.",
-    props:
-      "first and second are the panel contents. label names the handle. initialSize sets the first panel’s percentage from 20 to 80.",
+      "Set initialSize to the first panel’s percentage from 20 to 80. Name the separator. Drag or use arrow keys to resize. Home and End select the limits. Enter restores an even split.",
     variants: "Even or asymmetric split.",
     code: '<ResizablePanels\n  label="Resize panels"\n  initialSize={40}\n  first="Left"\n  second="Right"\n/>',
   },
@@ -86,8 +74,6 @@ const docs = {
     purpose: "Compare values across a small set of rows.",
     usage:
       "Name the table and mark each column header with scope. Use DataTable when people need to search or sort.",
-    props:
-      "Accepts native table attributes and children such as thead and tbody.",
     variants: "Simple or grouped headers, optional footer.",
     code: '<Table aria-label="Sides">\n  <tbody>\n    <tr><th scope="row">Square</th><td>4</td></tr>\n  </tbody>\n</Table>',
   },
@@ -95,8 +81,6 @@ const docs = {
     purpose: "Search, sort and select rows in a larger collection.",
     usage:
       "Give each row a stable key. Supply compare for sortable columns and keep selected keys in state across pages.",
-    props:
-      "label, rows, columns and rowKey are required. Add searchText, filters, pageSize, selection or empty as needed.",
     variants: "Read-only, searchable, filtered or selectable.",
     code: '<DataTable\n  label="Shapes"\n  rows={["Circle", "Square"]}\n  rowKey={name => name}\n  searchText={name => name}\n  columns={[{\n    id: "shape", header: "Shape",\n    cell: name => name,\n    compare: (a, b) => a.localeCompare(b)\n  }]}\n/>',
   },
@@ -104,8 +88,6 @@ const docs = {
     purpose: "Narrow a collection by a single choice.",
     usage:
       "Name the criterion and include a choice that clears it. Apply the selected value to the displayed rows.",
-    props:
-      "Filter accepts label, options, value and onChange. Keep value in sync with the options.",
     variants: "All options or one category.",
     code: 'const [edge, setEdge] = useState("All");\nreturn (\n  <Filter label="Edge type"\n    options={["All", "Curved", "Straight"]}\n    value={edge} onChange={setEdge} />\n);',
   },
@@ -113,13 +95,161 @@ const docs = {
     purpose: "Move through a collection one page at a time.",
     usage:
       "Start at page one. Reset the page when filtering changes the result set. Give each navigation group a unique label.",
-    props:
-      "page is the current page. pages is the total page count. onChange receives the next page number.",
     variants: "First, middle and last pages.",
     code: 'const [page, setPage] = useState(1);\nreturn (\n  <Pagination label="Examples"\n    page={page} pages={3} onChange={setPage} />\n);',
   },
 };
 type Example = keyof typeof docs;
+type Fields<P, Prefix extends string = ""> = {
+  [K in keyof P & string as `${Prefix}${K}`]-?: {} extends Pick<P, K>
+    ? readonly [type: string, status: "Optional", defaultValue?: string]
+    : readonly [type: string, status: "Required"];
+};
+type DataProps = ComponentProps<typeof DataTable>;
+type NativeFields<P> = Fields<
+  Pick<
+    P,
+    Extract<
+      keyof P,
+      | "children"
+      | "style"
+      | "className"
+      | "aria-label"
+      | "gap"
+      | "leading"
+      | "trailing"
+    >
+  >
+> & {
+  "...attributes": readonly [string, "Optional"];
+};
+type CollectionProps = {
+  Card: NativeFields<ComponentProps<typeof Card>>;
+  List: NativeFields<ComponentProps<typeof List>>;
+  ListItem: NativeFields<ComponentProps<typeof ListItem>>;
+  Table: NativeFields<ComponentProps<typeof Table>>;
+  Avatar: Fields<ComponentProps<typeof Avatar>>;
+  Accordion: Fields<ComponentProps<typeof Accordion>>;
+  Divider: Fields<ComponentProps<typeof Divider>>;
+  "Resizable panels": Fields<ComponentProps<typeof ResizablePanels>>;
+  Filters: Fields<ComponentProps<typeof Filter>>;
+  Pagination: Fields<ComponentProps<typeof Pagination>>;
+  DataTable: Fields<DataProps> &
+    Fields<DataProps["columns"][number], "columns[]."> &
+    Fields<NonNullable<DataProps["filters"]>[number], "filters[]."> &
+    Fields<NonNullable<DataProps["selection"]>, "selection.">;
+};
+const native = {
+  children: ["ReactNode", "Optional"],
+  style: ["CSSProperties", "Optional"],
+  className: ["string", "Optional"],
+  "aria-label": ["string", "Optional"],
+} as const;
+const label = ["string", "Required"] as const;
+const content = ["ReactNode", "Required"] as const;
+const props: CollectionProps = {
+  Card: {
+    ...native,
+    gap: ["number", "Optional", "16"],
+    "...attributes": ["HTMLAttributes<HTMLDivElement>", "Optional"],
+  },
+  List: {
+    ...native,
+    className: ["string", "Optional", '""'],
+    "...attributes": ['ComponentProps<"ul">', "Optional"],
+  },
+  ListItem: {
+    ...native,
+    leading: ["ReactNode", "Optional"],
+    trailing: ["ReactNode", "Optional"],
+    "...attributes": ['ComponentProps<"li">', "Optional"],
+  },
+  Table: {
+    ...native,
+    className: ["string", "Optional", '""'],
+    "...attributes": ['ComponentProps<"table">', "Optional"],
+  },
+  Avatar: {
+    name: label,
+    src: ["string", "Optional"],
+    size: ['"small" | "medium" | "large"', "Optional", "medium"],
+  },
+  Accordion: {
+    title: label,
+    children: content,
+    defaultOpen: ["boolean", "Optional", "false"],
+  },
+  Divider: { vertical: ["boolean", "Optional", "false"] },
+  "Resizable panels": {
+    label,
+    first: content,
+    second: content,
+    initialSize: ["number", "Optional", "50"],
+  },
+  Filters: {
+    label,
+    options: ["readonly T[] (T extends string)", "Required"],
+    value: ["T", "Required"],
+    onChange: ["(value: T) => void", "Required"],
+  },
+  Pagination: {
+    label: ["string", "Optional", "Pagination"],
+    page: ["number", "Required"],
+    pages: ["number", "Required"],
+    onChange: ["(page: number) => void", "Required"],
+  },
+  DataTable: {
+    label,
+    rows: ["readonly T[]", "Required"],
+    rowKey: ["(row: T) => string", "Required"],
+    columns: ["readonly Column<T>[]", "Required"],
+    "columns[].id": label,
+    "columns[].header": label,
+    "columns[].cell": ["(row: T) => ReactNode", "Required"],
+    "columns[].compare": ["(a: T, b: T) => number", "Optional"],
+    pageSize: ["number", "Optional", "10"],
+    searchText: ["(row: T) => string", "Optional"],
+    searchLabel: ["string", "Optional", "Search"],
+    empty: ["ReactNode", "Optional", "No results"],
+    filters: ['DataTableProps<T>["filters"]', "Optional", "[]"],
+    "filters[].label": label,
+    "filters[].options": ["readonly string[]", "Required"],
+    "filters[].matches": ["(row: T, value: string) => boolean", "Required"],
+    selection: ['DataTableProps<T>["selection"]', "Optional"],
+    "selection.keys": ["readonly string[]", "Required"],
+    "selection.onChange": ["(keys: string[]) => void", "Required"],
+    "selection.label": ["(row: T) => string", "Required"],
+  },
+};
+function PropList({ name }: { name: Example }) {
+  return (
+    <Stack gap={8}>
+      <h3>Props</h3>
+      {name === "DataTable" && (
+        <p>
+          T is the row type. Nested fields apply only when you supply their
+          parent option.
+        </p>
+      )}
+      <List aria-label="Props">
+        {Object.entries(props[name]).map(([key, [type, status, fallback]]) => (
+          <ListItem key={key}>
+            <Stack gap={4}>
+              <Row className="between">
+                <strong>{key}</strong>
+                <small>
+                  {status}
+                  {fallback !== undefined && " · Default · " + fallback}
+                </small>
+              </Row>
+              <code style={{ font: "var(--code-sm)" }}>{type}</code>
+            </Stack>
+          </ListItem>
+        ))}
+      </List>
+    </Stack>
+  );
+}
 const shapes = [
   { name: "Square", edges: "Straight", corners: 4 },
   { name: "Circle", edges: "Curved", corners: 0 },
@@ -377,7 +507,6 @@ export function CollectionsGallery() {
               [
                 ["Purpose", "purpose"],
                 ["Usage", "usage"],
-                ["Props", "props"],
                 ["Variants", "variants"],
               ] as const
             ).map(([heading, key]) => (
@@ -386,6 +515,7 @@ export function CollectionsGallery() {
                 <p>{docs[detail][key]}</p>
               </Stack>
             ))}
+            <PropList name={detail} />
             <Stack gap={8}>
               <h3>Example</h3>
               <pre
@@ -399,7 +529,9 @@ export function CollectionsGallery() {
                 }}
                 className="lu-surface"
               >
-                <code style={{ font: "inherit" }}>{docs[detail].code}</code>
+                <code aria-label="Example code" style={{ font: "inherit" }}>
+                  {docs[detail].code}
+                </code>
               </pre>
             </Stack>
             <Divider />
