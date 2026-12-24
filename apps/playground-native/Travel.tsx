@@ -105,7 +105,7 @@ export function Travel({ back }: { back: () => void }) {
             source={photos[a.pic]}
             style={{
               width: size,
-              aspectRatio: 1.07,
+              height: size / 1.07,
               ...corners(24),
               marginBottom: 9,
             }}
@@ -335,7 +335,11 @@ export function Travel({ back }: { back: () => void }) {
               <View>
                 <Image
                   source={photos[s.pic]}
-                  style={{ width: "100%", aspectRatio: 1.07, ...corners(24) }}
+                  style={{
+                    width: "100%",
+                    height: (width - 48) / 1.55,
+                    ...corners(24),
+                  }}
                 />
                 {save(id)}
               </View>

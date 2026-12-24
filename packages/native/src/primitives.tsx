@@ -774,6 +774,7 @@ export function Canvas({
 
 export function ScreenHeader({
   title,
+  titleIcon,
   leading,
   trailing,
   onTitlePress,
@@ -781,6 +782,7 @@ export function ScreenHeader({
   actionWidth = 48,
 }: {
   title: string;
+  titleIcon?: React.ReactNode;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
   onTitlePress?: () => void;
@@ -790,7 +792,7 @@ export function ScreenHeader({
   const { width, fontScale } = useWindowDimensions();
   const stacked =
     fontScale >= 2 || width - 2 * actionWidth - 48 < 110 * fontScale;
-  const heading = (
+  const titleText = (
     <Text
       accessibilityRole={onTitlePress ? undefined : "header"}
       kind={large ? "display" : stacked ? "heading-sm" : "heading-md"}
@@ -798,6 +800,21 @@ export function ScreenHeader({
     >
       {title}
     </Text>
+  );
+  const heading = titleIcon ? (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+      }}
+    >
+      {titleIcon}
+      <View style={{ flexShrink: 1 }}>{titleText}</View>
+    </View>
+  ) : (
+    titleText
   );
   const control = onTitlePress ? (
     <Pressable

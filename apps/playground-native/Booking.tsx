@@ -224,7 +224,7 @@ export function Booking({ back }: { back: () => void }) {
             <>
               <Image
                 source={photos[gallery[photo]]}
-                style={{ width: "100%", aspectRatio: 1, ...corners(18) }}
+                style={{ width: "100%", height: width - 48, ...corners(18) }}
               />
               <Text>{captions[photo]}</Text>
               <View style={between}>

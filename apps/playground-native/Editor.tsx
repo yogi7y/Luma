@@ -17,7 +17,7 @@ import {
   corners,
   textStyle,
 } from "@luma/native";
-import { ChevronLeft, Eye, Trash2 } from "lucide-react-native";
+import { ChevronLeft, Eye, Trash2, Feather } from "lucide-react-native";
 import { useWorkspace, row, Tool, Sheet } from "./Workspace";
 import {
   posts,
@@ -83,6 +83,7 @@ export function Editor({ back }: { back: () => void }) {
       <Stack style={{ flex: 1, paddingHorizontal: 18, paddingTop: 8 }}>
         <ScreenHeader
           title="Fieldnotes"
+          titleIcon={<Feather size={20} color={c.brand} />}
           actionWidth={104}
           leading={<Tool label="Back" icon={ChevronLeft} onPress={back} />}
           trailing={
