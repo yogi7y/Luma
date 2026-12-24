@@ -541,6 +541,21 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Back");
     expect(current().queryByText("Copperleaf")).toBeNull();
   });
+  it(
+    "opens pipeline filters from the summary and shows people in " + theme,
+    () => {
+      mount();
+      tap("Client pipeline");
+      tap("Open pipeline");
+      tap("Apply");
+      tap("Contacts");
+      expect(current().getByText("People")).toBeTruthy();
+      expect(current().getByText("Copperleaf")).toBeTruthy();
+      expect(current().queryByText(/₹/)).toBeNull();
+      tap("All stages");
+      tap("Reset");
+    },
+  );
   it("inspects store analytics in " + theme, () => {
     mount();
     tap("Store analytics");

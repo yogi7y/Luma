@@ -15,6 +15,8 @@ import {
 } from "@luma/native";
 import {
   ChevronLeft,
+  ChevronDown,
+  ChevronRight,
   Plus,
   Star,
   SlidersHorizontal,
@@ -300,13 +302,41 @@ export function Pipeline({ back }: { back: () => void }) {
             marginBottom: 8,
           }}
         >
-          <Text kind="caption">
-            {list.length} {tab === "Contacts" ? "contacts" : "deals"} ·{" "}
-            {stage === -1 && tab === "Deals"
-              ? "Open pipeline"
-              : stages[stage] || "All stages"}
-          </Text>
-          <Text kind="heading-lg">{total(list)}</Text>
+          <View style={{ ...row, justifyContent: "space-between" }}>
+            <Stack gap={4} style={{ flexGrow: 1, flexShrink: 1 }}>
+              <Text kind="caption">
+                {list.length} {tab === "Contacts" ? "contact" : "deal"}
+                {list.length === 1 ? "" : "s"}
+                {owner >= 0 ? " · " + owners[owner] : ""}
+              </Text>
+              <Text kind="heading-lg">
+                {tab === "Contacts" ? "People" : total(list)}
+              </Text>
+            </Stack>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                stage === -1 && tab === "Deals"
+                  ? "Open pipeline"
+                  : (stages[stage] ?? "All stages")
+              }
+              onPress={() => pick(filters)}
+              style={{
+                ...row,
+                ...corners(12),
+                backgroundColor: c.paper,
+                paddingHorizontal: 12,
+                minHeight: 44,
+              }}
+            >
+              <Text kind="label-md">
+                {stage === -1 && tab === "Deals"
+                  ? "Open pipeline"
+                  : (stages[stage] ?? "All stages")}
+              </Text>
+              <ChevronDown size={16} color={c.ink} />
+            </Pressable>
+          </View>
           {tab !== "Contacts" && (
             <View style={{ flexDirection: "row", gap: 2 }}>
               {stages.map((s, i) => {
@@ -345,22 +375,35 @@ export function Pipeline({ back }: { back: () => void }) {
             }}
           >
             {tab === "Contacts" ? <Avatar name={d.person} /> : mark(d)}
-            <Stack
-              gap={6}
-              style={{ flexGrow: 1, flexShrink: 1, maxWidth: "84%" }}
-            >
+            <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
               <View style={{ ...row, justifyContent: "space-between" }}>
                 <Text kind="label-lg">
                   {tab === "Contacts" ? d.person : d.co}
                 </Text>
-                <Text kind="label-md">{money(d.value)}</Text>
+                {tab === "Contacts" ? (
+                  <ChevronRight color={c.mute} size={17} />
+                ) : (
+                  <Text kind="label-md">{money(d.value)}</Text>
+                )}
               </View>
-              <Text kind="caption" style={{ color: c.mute }}>
-                {tab === "Contacts" ? d.email : d.title}
-              </Text>
-              <Text kind="caption" style={{ color: tones[d.stage] }}>
-                {stages[d.stage]} · {owners[d.owner]}
-              </Text>
+              <View style={{ ...row, justifyContent: "space-between" }}>
+                <Text kind="caption" style={{ color: c.mute, flexShrink: 1 }}>
+                  {tab === "Contacts" ? d.co : d.title}
+                </Text>
+                <View style={{ ...row, gap: 5, marginLeft: "auto" }}>
+                  <View
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: 4,
+                      backgroundColor: tones[d.stage],
+                    }}
+                  />
+                  <Text kind="caption" style={{ color: c.mute }}>
+                    {stages[d.stage]}
+                  </Text>
+                </View>
+              </View>
             </Stack>
           </Pressable>
         ))}

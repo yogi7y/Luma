@@ -554,6 +554,20 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Yesterday"));
     expect(document.querySelectorAll("#stats .lu-plot rect")).toHaveLength(24);
   });
+  it("confirms pipeline deletion and clears selection and favorites", async () => {
+    const user = mount("applications/client-pipeline");
+    await user.click(screen.getByLabelText("Select Copperleaf"));
+    screen.getByLabelText("Select Copperleaf").closest("tr")!.focus();
+    await user.keyboard("{Enter}");
+    await user.click(screen.getByLabelText("Delete deal"));
+    await user.click(screen.getByText("Cancel"));
+    expect(screen.getByLabelText("Unstar")).toBeTruthy();
+    await user.click(screen.getByLabelText("Delete deal"));
+    await user.click(screen.getByText("Delete record"));
+    expect(screen.queryByLabelText("Select Copperleaf")).toBeNull();
+    expect(screen.queryByText("1 selected")).toBeNull();
+    expect(screen.queryByText("Copperleaf")).toBeNull();
+  });
   it("updates selected deals, searches locally and adds a note", async () => {
     const user = mount("applications/client-pipeline");
     await user.click(screen.getByLabelText("Select Copperleaf"));

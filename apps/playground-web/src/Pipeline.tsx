@@ -6,6 +6,7 @@ import {
   Canvas,
   Checkbox,
   Dialog,
+  Confirmation,
   Dropdown,
   Field,
   CurrencyField,
@@ -14,6 +15,7 @@ import {
 } from "@luma/web";
 import {
   Layers,
+  Trash2,
   Triangle,
   Flower2,
   Aperture,
@@ -68,6 +70,7 @@ import { useKeys, useWorkspace } from "./useWorkspace";
 import "./Pipeline.css";
 const marks = [
   Layers,
+  Trash2,
   Triangle,
   Flower2,
   Aperture,
@@ -141,6 +144,7 @@ export function Pipeline() {
     [draft, edit] = useState<Deal>(),
     [note, write] = useState(""),
     [kind, log] = useState("Note");
+  const [deleting, confirmDelete] = useState(false);
   const record = rows.find((d) => d.id === id);
   const list = rows
     .filter((d) => matches(d, query, stage, owner))
@@ -651,7 +655,13 @@ export function Pipeline() {
         </Dialog>
       )}
       {record && (
-        <Canvas title={record.co} onClose={() => open(0)}>
+        <Canvas
+          title={record.co}
+          onClose={() => {
+            confirmDelete(false);
+            open(0);
+          }}
+        >
           <Stack>
             <Row>
               <Button
@@ -665,6 +675,13 @@ export function Pipeline() {
                 />
               </Button>
               <Button onPress={() => edit(record)}>Edit</Button>
+              <Button
+                variant="destructive"
+                aria-label="Delete deal"
+                onPress={() => confirmDelete(true)}
+              >
+                <Trash2 size={17} />
+              </Button>
             </Row>
             <h2>{money(record.value)}</h2>
             <p>{record.title}</p>
@@ -712,6 +729,27 @@ export function Pipeline() {
           </Stack>
         </Canvas>
       )}
+      {record && deleting && (
+        <Confirmation
+          destructive
+          title="Delete this record and activity?"
+          confirmLabel="Delete record"
+          onClose={() => confirmDelete(false)}
+          onConfirm={() => {
+            set({
+              ...model,
+              rows: rows.filter((d) => d.id !== id),
+              stars: stars.filter((x) => x !== id),
+            });
+            select([]);
+            open(0);
+            confirmDelete(false);
+            write("");
+          }}
+        >
+          {record.co} · {record.title}
+        </Confirmation>
+      )}
       {draft && (
         <Dialog
           title={draft.id ? "Edit deal" : "New deal"}
@@ -754,7 +792,7 @@ export function Pipeline() {
               onPress={() => {
                 const d = draft.id
                   ? draft
-                  : { ...draft, id: Math.max(...rows.map((v) => v.id)) + 1 };
+                  : { ...draft, id: Math.max(0, ...rows.map((v) => v.id)) + 1 };
                 if (draft.id) change([d.id], d);
                 else set({ ...model, rows: [d, ...rows] });
                 edit(undefined);
