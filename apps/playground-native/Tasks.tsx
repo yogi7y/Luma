@@ -134,12 +134,31 @@ export function Tasks({ back }: { back: () => void }) {
   return (
     <Stack style={{ flex: 1, paddingTop: 8 }}>
       <View style={{ ...row, paddingHorizontal: 12 }}>
-        <Tool icon={ChevronLeft} label="Back" onPress={back} />
-        <Stack gap={2} style={{ flexGrow: 1 }}>
-          <Text kind="caption" style={{ color: c.mute }}>
+        <View style={{ ...row, width: 108, gap: 2 }}>
+          {" "}
+          <Tool icon={ChevronLeft} label="Back" onPress={back} />
+          {tab !== "Completed" && (
+            <View style={{ ...row, gap: 4 }}>
+              <ProgressRing
+                value={scope.filter((t) => t.done).length}
+                total={scope.length}
+                label="Completed tasks"
+              />
+              <Text kind="label-md">
+                {scope.filter((t) => t.done).length}/{scope.length}
+              </Text>
+            </View>
+          )}
+        </View>{" "}
+        <Stack gap={2} style={{ flex: 1 }}>
+          <Text kind="caption" style={{ color: c.mute, textAlign: "center" }}>
             {tab === "Today" ? long(day) : "My tasks"}
           </Text>
-          <Text kind="heading-lg" accessibilityRole="header">
+          <Text
+            kind="heading-lg"
+            accessibilityRole="header"
+            style={{ textAlign: "center" }}
+          >
             {tab === "Today" && day
               ? day === 1
                 ? "Tomorrow"
@@ -147,40 +166,31 @@ export function Tasks({ back }: { back: () => void }) {
               : tab}
           </Text>
         </Stack>
-        {tab !== "Completed" && (
-          <View style={row}>
-            <ProgressRing
-              value={scope.filter((t) => t.done).length}
-              total={scope.length}
-              label="Completed tasks"
-            />
-            <Text kind="label-md">
-              {scope.filter((t) => t.done).length}/{scope.length}
-            </Text>
-          </View>
-        )}
-        <Tool
-          selected={filter.p !== -1 || filter.project !== -1}
-          label="Filter tasks"
-          icon={SlidersHorizontal}
-          onPress={() => pick(filter)}
-        />
-        <Tool
-          primary
-          label="Add task"
-          icon={Plus}
-          onPress={() =>
-            edit({
-              id: -1,
-              done: false,
-              day: tab === "Upcoming" ? 1 : day,
-              project: Math.max(filter.project, 0),
-              time: "",
-              title: "",
-              p: filter.p < 0 ? 3 : filter.p,
-            })
-          }
-        />
+        <View style={{ ...row, width: 108, justifyContent: "flex-end" }}>
+          {" "}
+          <Tool
+            selected={filter.p !== -1 || filter.project !== -1}
+            label="Filter tasks"
+            icon={SlidersHorizontal}
+            onPress={() => pick(filter)}
+          />
+          <Tool
+            primary
+            label="Add task"
+            icon={Plus}
+            onPress={() =>
+              edit({
+                id: -1,
+                done: false,
+                day: tab === "Upcoming" ? 1 : day,
+                project: Math.max(filter.project, 0),
+                time: "",
+                title: "",
+                p: filter.p < 0 ? 3 : filter.p,
+              })
+            }
+          />
+        </View>{" "}
       </View>
       {tab === "Today" && (
         <View style={{ ...row, gap: 4, paddingHorizontal: 16 }}>

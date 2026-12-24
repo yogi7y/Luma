@@ -304,7 +304,8 @@ export function Finance() {
                     <TrendChart
                       area="minimum"
                       dashedGrid
-                      tickSpacing={120}
+                      tickSpacing={94}
+                      maxTicks={4}
                       label="Balance history"
                       data={trend(s, account, range)}
                       selected={cursor}

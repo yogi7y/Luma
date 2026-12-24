@@ -1,3 +1,4 @@
+import { ScreenHeader } from "@luma/native";
 import { pipelineColors } from "@luma/core";
 import React, { useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
@@ -153,14 +154,16 @@ export function Pipeline({ back }: { back: () => void }) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 90 }}
       >
-        <View style={row}>
-          <Tool
-            icon={ChevronLeft}
-            label="Back"
-            onPress={() => edit(undefined)}
-          />
-          <Text kind="heading-lg">{id ? "Edit deal" : "New deal"}</Text>
-        </View>
+        <ScreenHeader
+          title={id ? "Edit deal" : "New deal"}
+          leading={
+            <Tool
+              icon={ChevronLeft}
+              label="Back"
+              onPress={() => edit(undefined)}
+            />
+          }
+        />{" "}
         {(Object.keys(textFields) as (keyof typeof textFields)[]).map((k) => (
           <Field
             label={textFields[k]}
@@ -201,26 +204,33 @@ export function Pipeline({ back }: { back: () => void }) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 18, gap: 18, paddingBottom: 94 }}
       >
-        <View style={row}>
-          <Tool label="Back" icon={ChevronLeft} onPress={() => open(0)} />
-          <Text kind="heading-md" style={{ flexGrow: 1 }}>
-            {record.co}
-          </Text>
-          <Tool
-            label={starred ? "Unstar" : "Star"}
-            selected={starred}
-            icon={Star}
-            onPress={() =>
-              set({
-                ...model,
-                stars: starred ? stars.filter((n) => n !== id) : [...stars, id],
-              })
-            }
-          />
-          <Button variant="secondary" onPress={() => edit(record)}>
-            Edit
-          </Button>
-        </View>
+        <ScreenHeader
+          actionWidth={118}
+          title={record.co}
+          leading={
+            <Tool label="Back" icon={ChevronLeft} onPress={() => open(0)} />
+          }
+          trailing={
+            <View style={row}>
+              <Tool
+                label={starred ? "Unstar" : "Star"}
+                selected={starred}
+                icon={Star}
+                onPress={() =>
+                  set({
+                    ...model,
+                    stars: starred
+                      ? stars.filter((n) => n !== id)
+                      : [...stars, id],
+                  })
+                }
+              />
+              <Button variant="secondary" onPress={() => edit(record)}>
+                Edit
+              </Button>
+            </View>
+          }
+        />{" "}
         <View style={row}>
           {mark(record)}
           <Stack>
@@ -271,24 +281,27 @@ export function Pipeline({ back }: { back: () => void }) {
     );
   return (
     <Stack style={{ flex: 1, padding: 16, paddingBottom: 74 }}>
-      <View style={row}>
-        <Tool label="Back" icon={ChevronLeft} onPress={back} />
-        <Text kind="heading-lg" style={{ flexGrow: 1 }}>
-          {tab}
-        </Text>
-        <Tool
-          icon={SlidersHorizontal}
-          selected={stage !== -1 || owner >= 0 || !!sort}
-          label="Filter and sort"
-          onPress={() => pick(filters)}
-        />
-        <Tool
-          primary
-          label="Add deal"
-          icon={Plus}
-          onPress={() => edit(fresh())}
-        />
-      </View>
+      <ScreenHeader
+        actionWidth={96}
+        title={tab}
+        leading={<Tool label="Back" icon={ChevronLeft} onPress={back} />}
+        trailing={
+          <View style={row}>
+            <Tool
+              icon={SlidersHorizontal}
+              selected={stage !== -1 || owner >= 0 || !!sort}
+              label="Filter and sort"
+              onPress={() => pick(filters)}
+            />
+            <Tool
+              primary
+              label="Add deal"
+              icon={Plus}
+              onPress={() => edit(fresh())}
+            />
+          </View>
+        }
+      />{" "}
       <SearchField
         label="Search companies, deals or contacts"
         value={query}

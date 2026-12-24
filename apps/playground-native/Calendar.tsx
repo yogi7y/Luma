@@ -1,3 +1,4 @@
+import { ScreenHeader } from "@luma/native";
 import React, { useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import {
@@ -109,27 +110,30 @@ export function Calendar({ back }: { back: () => void }) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 18, paddingBottom: 96, gap: 18 }}
       >
-        <View style={row}>
-          <Button variant="quiet" onPress={() => edit(undefined)}>
-            Cancel
-          </Button>
-          <Text kind="heading-md" style={{ flexGrow: 1 }}>
-            {draft.id ? "Edit event" : "New event"}
-          </Text>
-          <Button
-            disabled={!draft.title.trim() || !!invalid}
-            onPress={() => {
-              set([
-                ...events.filter((e) => e.id !== draft.id),
-                { ...draft, id: draft.id || String(Date.now()) },
-              ]);
-              select(new Date(draft.date + "T12:00"));
-              edit(undefined);
-            }}
-          >
-            Save
-          </Button>
-        </View>
+        <ScreenHeader
+          actionWidth={92}
+          title={draft.id ? "Edit event" : "New event"}
+          leading={
+            <Button variant="quiet" onPress={() => edit(undefined)}>
+              Cancel
+            </Button>
+          }
+          trailing={
+            <Button
+              disabled={!draft.title.trim() || !!invalid}
+              onPress={() => {
+                set([
+                  ...events.filter((e) => e.id !== draft.id),
+                  { ...draft, id: draft.id || String(Date.now()) },
+                ]);
+                select(new Date(draft.date + "T12:00"));
+                edit(undefined);
+              }}
+            >
+              Save
+            </Button>
+          }
+        />{" "}
         <Field
           autoFocus
           label="Event title"
@@ -192,14 +196,25 @@ export function Calendar({ back }: { back: () => void }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={{ ...row, padding: 10, gap: 4 }}>
-        <Tool label="Back" icon={ChevronLeft} onPress={back} />
+        <View style={{ width: 92 }}>
+          <Tool label="Back" icon={ChevronLeft} onPress={back} />
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Toggle month"
-          style={{ ...row, flexGrow: 1, minHeight: 44 }}
+          style={{
+            ...row,
+            flex: 1,
+            justifyContent: "center",
+            minHeight: 44,
+            gap: 2,
+          }}
           onPress={() => toggle(!expanded)}
         >
-          <Text kind="heading-md">
+          <Text
+            kind="heading-md"
+            style={{ textAlign: "center", flexShrink: 1 }}
+          >
             {day.toLocaleDateString("en-US", {
               month: "long",
               year: "numeric",

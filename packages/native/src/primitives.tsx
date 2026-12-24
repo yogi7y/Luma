@@ -778,14 +778,18 @@ export function ScreenHeader({
   trailing,
   onTitlePress,
   large = false,
+  actionWidth = 48,
 }: {
   title: string;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
   onTitlePress?: () => void;
   large?: boolean;
+  actionWidth?: number;
 }) {
-  const stacked = useWindowDimensions().fontScale >= 2;
+  const { width, fontScale } = useWindowDimensions();
+  const stacked =
+    fontScale >= 2 || width - 2 * actionWidth - 48 < 110 * fontScale;
   const heading = (
     <Text
       accessibilityRole={onTitlePress ? undefined : "header"}
@@ -825,8 +829,22 @@ export function ScreenHeader({
             minHeight: 48,
           }}
         >
-          <View style={{ width: 48, alignItems: "center" }}>{leading}</View>
-          <View style={{ width: 48, alignItems: "center" }}>{trailing}</View>
+          <View
+            style={{
+              width: actionWidth,
+              alignItems: actionWidth === 48 ? "center" : "flex-start",
+            }}
+          >
+            {leading}
+          </View>
+          <View
+            style={{
+              width: actionWidth,
+              alignItems: actionWidth === 48 ? "center" : "flex-end",
+            }}
+          >
+            {trailing}
+          </View>
         </View>
         {control}
       </View>
@@ -840,9 +858,23 @@ export function ScreenHeader({
         minHeight: 52,
       }}
     >
-      <View style={{ width: 48, alignItems: "center" }}>{leading}</View>
+      <View
+        style={{
+          width: actionWidth,
+          alignItems: actionWidth === 48 ? "center" : "flex-start",
+        }}
+      >
+        {leading}
+      </View>
       <View style={{ flex: 1, paddingHorizontal: 4 }}>{control}</View>
-      <View style={{ width: 48, alignItems: "center" }}>{trailing}</View>
+      <View
+        style={{
+          width: actionWidth,
+          alignItems: actionWidth === 48 ? "center" : "flex-end",
+        }}
+      >
+        {trailing}
+      </View>
     </View>
   );
 }

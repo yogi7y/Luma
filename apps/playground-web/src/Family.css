@@ -8,6 +8,11 @@
   font-variant-numeric: tabular-nums;
 }
 #office header {
+  max-width: none;
+  margin: 0;
+  width: 100%;
+  flex-wrap: nowrap;
+  justify-content: center;
   background: var(--paper);
   display: flex;
   align-items: center;
@@ -44,7 +49,7 @@
   margin-bottom: 19px;
 }
 #office .tools label,
-#office .cap {
+#office .officeCaption {
   font: var(--label-sm);
   letter-spacing: var(--track-label-sm);
   color: var(--mute);

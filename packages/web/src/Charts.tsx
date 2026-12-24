@@ -160,6 +160,7 @@ export function TrendChart(
     mode?: "line" | "bars";
     area?: boolean | "minimum";
     tickSpacing?: number;
+    maxTicks?: number;
     dashedGrid?: boolean;
   },
 ) {
@@ -211,6 +212,9 @@ export function TrendChart(
   const points = data.map(project);
   const ticks = Math.min(
     data.length,
+    Number.isFinite(props.maxTicks)
+      ? Math.max(2, Math.floor(props.maxTicks!))
+      : Infinity,
     tickSpacing && tickSpacing > 0
       ? Math.max(2, Math.floor(width / tickSpacing))
       : 2,

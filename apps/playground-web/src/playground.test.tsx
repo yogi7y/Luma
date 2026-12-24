@@ -559,6 +559,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   });
   it("settles a finance request and saves a transaction memo", async () => {
     const user = mount("applications/finance-tracker");
+    expect(document.querySelectorAll("#bank .lu-dates span")).toHaveLength(4);
     const before = document.querySelector("#bank .total")!.textContent;
     await user.click(screen.getByText("Request"));
     await user.type(screen.getByLabelText("Payer"), "New payer");

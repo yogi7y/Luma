@@ -160,7 +160,7 @@ export function Family() {
             </label>
           ))}
           <div>
-            <span className="cap">Valuation date</span>
+            <span className="officeCaption">Valuation date</span>
             <div style={{ paddingBlock: 9 }}>23 Dec 2026</div>
           </div>
         </div>
@@ -170,7 +170,7 @@ export function Family() {
               {["Market value", "Gain / loss", "Total return", "Holdings"].map(
                 (t, i) => (
                   <div key={t}>
-                    <span className="cap">{t}</span>
+                    <span className="officeCaption">{t}</span>
                     <strong
                       className={i === 1 || i === 2 ? sentiment(v[2]) : ""}
                     >

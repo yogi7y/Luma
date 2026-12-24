@@ -195,6 +195,8 @@ afterEach(() => {
   writeLocal("tasks", null);
   writeLocal("calendar", null);
   writeLocal("pipeline", null);
+  writeLocal("finance", null);
+  writeLocal("family", null);
   vi.useRealTimers();
 });
 function current() {
@@ -510,6 +512,27 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Undo");
     expect(current().getByText("Send invite")).toBeTruthy();
   });
+  function expectCentered(title: string) {
+    const slot = current().getAllByText(title)[0].parentElement!;
+    expect(
+      slot.previousElementSibling?.getAttribute("data-width"),
+    ).toBeTruthy();
+    expect(slot.previousElementSibling?.getAttribute("data-width")).toEqual(
+      slot.nextElementSibling?.getAttribute("data-width"),
+    );
+  }
+  it("balances pipeline headings in " + theme, () => {
+    mount();
+    tap("Client pipeline");
+    expectCentered("Deals");
+    tap("Add deal");
+    expectCentered("New deal");
+    tap("Back");
+    tap("Copperleaf");
+    expectCentered("Copperleaf");
+    tap("Edit");
+    expectCentered("Edit deal");
+  });
   it("switches calendar views and confirms deletion in " + theme, () => {
     mount();
     tap("Studio calendar");
@@ -518,11 +541,13 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Next");
     tap("Today");
     tap("Add event");
+    expectCentered("New event");
     fireEvent.change(current().getByLabelText("Event title"), {
       target: { value: "Studio visit" },
     });
     tap("Save");
     tap("Studio visit");
+    expectCentered("Edit event");
     tap("Delete event");
     tap("Confirm deletion");
     expect(current().queryByText("Studio visit")).toBeNull();
