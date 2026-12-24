@@ -157,13 +157,13 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
     },
   );
-  it("shows five consistent navigation rows in " + theme, () => {
+  it("shows eight consistent navigation rows in " + theme, () => {
     setup();
     expect(
       within(
         screen.getByRole("list", { name: "Component links" }),
       ).getAllByRole("link"),
-    ).toHaveLength(5);
+    ).toHaveLength(8);
     expect(screen.queryByText(/Design notes/i)).toBeNull();
   });
   it("retains the public split panel keyboard API in " + theme, async () => {

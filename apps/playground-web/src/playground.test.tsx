@@ -444,7 +444,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       0,
     );
   });
-  it.each(["Buttons", "Tabs"])(
+  it.each(["Buttons", "Tabs", "Switch", "Slider", "Dropdown"])(
     "opens and refocuses %s via deep link and ListItem navigation",
     async (title) => {
       const id = title.toLowerCase();

@@ -177,11 +177,24 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
   it("opens each destination and returns to List item in " + theme, () => {
     mount();
     tap("List item");
-    for (const title of ["Button", "Checkbox", "Tabs", "Date picker", "Card"]) {
+    for (const title of [
+      "Button",
+      "Checkbox",
+      "Tabs",
+      "Date picker",
+      "Card",
+      "Switch",
+      "Slider",
+      "Dropdown",
+    ]) {
       tap(title);
       expect(current().getByLabelText(title)).toBeTruthy();
       tap("Back");
       expect(current().getByLabelText("List item")).toBeTruthy();
     }
+    tap("Activity");
+    expect(current().getByText("Added the onboarding guide")).toBeTruthy();
+    tap("Selectable");
+    expect(current().getByText("Design review")).toBeTruthy();
   });
 }

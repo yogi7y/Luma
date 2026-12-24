@@ -235,9 +235,16 @@ export function Components({
   );
 }
 function isCollectionLink(hash: string) {
-  return ["#buttons", "#tabs", "#calendar", "#cards", "#checkbox"].includes(
-    hash,
-  );
+  return [
+    "#buttons",
+    "#tabs",
+    "#calendar",
+    "#cards",
+    "#checkbox",
+    "#switch",
+    "#slider",
+    "#dropdown",
+  ].includes(hash);
 }
 function pageIndex(hash: string) {
   if (isCollectionLink(hash)) return pages.indexOf("Components");

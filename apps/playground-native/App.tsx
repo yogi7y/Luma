@@ -1,3 +1,4 @@
+import { activity, documents } from "../gallery-data";
 import { IconGallery } from "./IconGallery";
 import { examples, usage, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";
@@ -44,6 +45,8 @@ import {
 } from "@luma/core";
 import {
   ScreenHeader,
+  Checkbox,
+  SegmentedControl,
   Button,
   Switch,
   Field,
@@ -229,21 +232,7 @@ function Detail({
   const c = useColors(),
     guide = colorGuide(useTheme());
   if (name === "Icons") return <IconGallery />;
-  if (name === "List item")
-    return (
-      <List separatorInset={48} style={{ backgroundColor: c.soft }}>
-        {(["Button", "Checkbox", "Tabs", "Date picker", "Card"] as const).map(
-          (title) => {
-            const Glyph = components[title];
-            return (
-              <ListItem key={title} title={title} onPress={() => open(title)}>
-                <Glyph size={20} color={c.brand} />
-              </ListItem>
-            );
-          },
-        )}
-      </List>
-    );
+  if (name === "List item") return <ListDemo open={open} />;
   if (name === "Motion") return <Motion />;
   if (name in examples) return <ControlDemo name={name} />;
   if (name === "Typography")
@@ -548,4 +537,69 @@ function Example({ name }: { name: string }) {
       );
     }
   }
+}
+
+function ListDemo({ open }: { open: (name: string) => void }) {
+  const c = useColors();
+  const [variant, change] = useState("Navigation");
+  const [selected, select] = useState<Record<string, boolean>>({});
+  return (
+    <>
+      <List
+        separatorInset={variant === "Navigation" ? 48 : 16}
+        style={{ backgroundColor: c.soft }}
+      >
+        {variant === "Navigation"
+          ? (
+              [
+                "Button",
+                "Checkbox",
+                "Tabs",
+                "Date picker",
+                "Card",
+                "Switch",
+                "Slider",
+                "Dropdown",
+              ] as const
+            ).map((title) => {
+              const Glyph = components[title];
+              return (
+                <ListItem key={title} title={title} onPress={() => open(title)}>
+                  <Glyph size={20} color={c.brand} />
+                </ListItem>
+              );
+            })
+          : variant === "Activity"
+            ? activity.map(([action, time]) => (
+                <Stack
+                  key={action}
+                  gap={4}
+                  style={{ paddingHorizontal: 16, paddingVertical: 10 }}
+                >
+                  <Text>{action}</Text>
+                  <Text kind="caption" style={{ color: c.mute }}>
+                    {time}
+                  </Text>
+                </Stack>
+              ))
+            : documents.map((title) => (
+                <View key={title} style={{ paddingHorizontal: 16 }}>
+                  <Checkbox
+                    label={title}
+                    checked={!!selected[title]}
+                    onChange={(v) =>
+                      select((prev) => ({ ...prev, [title]: v }))
+                    }
+                  />
+                </View>
+              ))}
+      </List>
+      <SegmentedControl
+        label="Row type"
+        options={["Navigation", "Activity", "Selectable"]}
+        value={variant}
+        onChange={change}
+      />
+    </>
+  );
 }

@@ -79,6 +79,11 @@ const files = [
     meta: "Spreadsheet · 56 KB",
     icon: FileSpreadsheet,
   },
+  { title: "Accessibility audit", meta: "PDF · 210 KB", icon: File },
+  { title: "Sprint plan", meta: "Spreadsheet · 35 KB", icon: FileSpreadsheet },
+  { title: "Research summary", meta: "Document · 42 KB", icon: FileText },
+  { title: "Onboarding guide", meta: "PDF · 780 KB", icon: File },
+  { title: "Design review", meta: "Document · 65 KB", icon: FileText },
 ];
 function Files() {
   const [loading, setLoading] = useState(true);
@@ -110,7 +115,7 @@ function Files() {
               <>
                 <span className="lu-skeleton pattern-file" />
                 <Stack gap={8}>
-                  <div style={{ width: [54, 72, 62][i] + "%" }}>
+                  <div style={{ width: [54, 72, 62][i % 3] + "%" }}>
                     <Skeleton lines={1} />
                   </div>
                   <div style={{ width: "36%" }}>

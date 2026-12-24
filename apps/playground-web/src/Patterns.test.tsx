@@ -80,7 +80,7 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
     fireEvent.click(screen.getByText("Reload files"));
     expect(screen.getByText("Loading files…")).toBeTruthy();
     act(() => vi.advanceTimersByTime(3000));
-    expect(screen.getByText("3 files loaded")).toBeTruthy();
+    expect(screen.getByText("8 files loaded")).toBeTruthy();
     expect(heading.isConnected).toBe(true);
   });
   it("creates a list and recovers from a failed connection in " + theme, () => {

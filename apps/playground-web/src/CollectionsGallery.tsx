@@ -1,7 +1,11 @@
+import { activity, documents } from "../../gallery-data";
 import { Approval, approvalDescription } from "./Approval";
 import { useState, type ComponentProps } from "react";
 import {
   FileText,
+  ToggleRight,
+  SlidersHorizontal,
+  ListFilter,
   CalendarDays,
   MousePointerClick,
   PanelsTopLeft,
@@ -360,22 +364,25 @@ function ShapeName({ name }: { name: keyof typeof shapeIcons }) {
   );
 }
 function ListExample({ variant }: { variant: string }) {
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   if (variant === "Activity")
     return (
       <List density="compact" aria-label="Recent activity">
-        <ListItem
-          leading={<PencilLine size={16} />}
-          trailing={<small>2 min ago</small>}
-        >
-          Updated project brief
-        </ListItem>
-        <ListItem
-          leading={<FilePlus size={16} />}
-          trailing={<small>1 hr ago</small>}
-        >
-          Added a sketch
-        </ListItem>
+        {activity.map(([action, time]) => (
+          <ListItem
+            key={action}
+            leading={
+              action.startsWith("Added") ? (
+                <FilePlus size={16} />
+              ) : (
+                <PencilLine size={16} />
+              )
+            }
+            trailing={<small>{time}</small>}
+          >
+            {action}
+          </ListItem>
+        ))}
       </List>
     );
   if (variant === "Navigation")
@@ -390,9 +397,12 @@ function ListExample({ variant }: { variant: string }) {
               "#checkbox",
               SquareCheck,
             ],
-            ["Tabs", "Switch between views", "#tabs", PanelsTopLeft],
+            ["Tabs", "Move between views", "#tabs", PanelsTopLeft],
             ["DatePicker", "Pick dates or a range", "#calendar", CalendarDays],
             ["Card", "Group related content", "#cards", CreditCard],
+            ["Switch", "Turn a setting on or off", "#switch", ToggleRight],
+            ["Slider", "Adjust a numeric value", "#slider", SlidersHorizontal],
+            ["Dropdown", "Find an option by name", "#dropdown", ListFilter],
           ] as const
         ).map(([title, description, href, Icon]) => (
           <ListItem
@@ -409,12 +419,19 @@ function ListExample({ variant }: { variant: string }) {
     );
   return (
     <List aria-label="Select documents">
-      <ListItem
-        selection={{ checked, onChange: setChecked }}
-        leading={<FileText size={18} />}
-      >
-        Project brief
-      </ListItem>
+      {documents.map((title) => (
+        <ListItem
+          key={title}
+          selection={{
+            checked: !!checked[title],
+            onChange: (value) =>
+              setChecked((current) => ({ ...current, [title]: value })),
+          }}
+          leading={<FileText size={18} />}
+        >
+          {title}
+        </ListItem>
+      ))}
     </List>
   );
 }
