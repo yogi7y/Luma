@@ -31,6 +31,11 @@ export function ViewCode({
     }
   }, [open]);
   const [file, choose] = useState(options[0]);
+  const path = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const viewport = path.current?.closest(".lu-content");
+    if (viewport) viewport.scrollTop = 0;
+  }, [file]);
   return (
     <>
       <Button
@@ -69,7 +74,9 @@ export function ViewCode({
                 value && choose(options[names.indexOf(value)])
               }
             />
-            <span className="source-path">{file}</span>
+            <span ref={path} className="source-path">
+              {file}
+            </span>
             <CodeBlock
               key={file}
               code={files[file]}

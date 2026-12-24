@@ -10,6 +10,8 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./main";
+import viewerCSS from "./ViewCode.css?raw";
+import codeCSS from "./CodeBlock.css?raw";
 import { applications } from "./Patterns";
 beforeEach(() => {
   const storage = new Map<string, string>();
@@ -58,6 +60,55 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       );
       expect(actions.sort()).toEqual([...new Set(headings)].sort());
       expect(actions).toHaveLength(page === "components" ? 30 : 7);
+    },
+  );
+  it.each([390, 1280])(
+    "keeps the toolbar in flow and resets the source at %ipx",
+    async (width) => {
+      vi.stubGlobal("innerWidth", width);
+      const style = document.createElement("style");
+      style.textContent = viewerCSS + "\n" + codeCSS;
+      document.head.append(style);
+      try {
+        for (const [page, name] of [
+          ["applications/studio-calendar", "View code for Studio calendar"],
+          ["patterns/command-palette", "View code for Command Palette"],
+          ["components", "View code for Checkbox"],
+          ["components", "Buttons"],
+        ]) {
+          const user = mount(page);
+          const trigger = screen.getByRole("button", { name });
+          trigger.focus();
+          await user.keyboard("{Enter}");
+          const bar = document.querySelector<HTMLElement>(
+            ".lu-content .exampleCodeBar",
+          )!;
+          expect(["", "static"]).toContain(getComputedStyle(bar).position);
+          const source = bar.nextElementSibling!;
+          expect(source.tagName).toBe("PRE");
+          expect(["", "visible"]).toContain(getComputedStyle(source).overflowY);
+          if (page.includes("calendar")) {
+            const view = bar.closest(".lu-content")!;
+            view.scrollTop = 800;
+            await user.click(
+              screen.getByRole("combobox", { name: "Source file" }),
+            );
+            await user.keyboard("{End}{Enter}");
+            expect(view.scrollTop).toBe(0);
+            const full = (await import("./sources.generated")).files[
+              "apps/playground-web/src/useWorkspace.ts"
+            ];
+            expect(view.querySelector("pre")?.textContent).toBe(full);
+            await user.click(screen.getByLabelText("Copy code"));
+            expect(await navigator.clipboard.readText()).toBe(full);
+          }
+          await user.keyboard("{Escape}");
+          expect(document.activeElement).toBe(trigger);
+          cleanup();
+        }
+      } finally {
+        style.remove();
+      }
     },
   );
   it("copies full component files and restores focus", async () => {

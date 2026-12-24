@@ -32,12 +32,6 @@ section:has(> .code-float) > :is(.cap, h3) {
   right: calc(env(safe-area-inset-right) + 16px);
   z-index: 8;
 }
-.lu-canvas:has(.exampleCode) .exampleCodeBar {
-  position: sticky;
-  top: 0;
-  background: var(--soft);
-  z-index: 1;
-}
 .lu-canvas .lu-label,
 .lu-canvas .lu-label button {
   overflow-wrap: anywhere;
