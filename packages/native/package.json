@@ -1,0 +1,24 @@
+{
+  "name": "@luma/native",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p ."
+  },
+  "dependencies": {
+    "@expo-google-fonts/figtree": "^0.4.0",
+    "@luma/core": "workspace:^",
+    "lucide-react-native": "^1.96.0"
+  },
+  "peerDependencies": {
+    "@react-native-community/datetimepicker": ">=9",
+    "expo-font": ">=55",
+    "react": ">=19",
+    "react-native": ">=0.83",
+    "react-native-svg": ">=15"
+  }
+}

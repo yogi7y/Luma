@@ -1,0 +1,22 @@
+{
+  "name": "playground-native",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --port 8081 --localhost",
+    "build": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@luma/core": "workspace:*",
+    "@luma/native": "workspace:*",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "expo": "~58.1.5",
+    "expo-font": "~58.0.0",
+    "lucide-react-native": "^1.96.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "^5",
+    "react-native-svg": "15.16.0"
+  }
+}

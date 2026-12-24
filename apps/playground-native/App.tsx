@@ -1,0 +1,489 @@
+import React, { useState } from "react";
+import {
+  Keyboard,
+  View,
+  ScrollView,
+  Pressable,
+  StatusBar,
+  Modal,
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import {
+  ChevronLeft,
+  Sun,
+  Moon,
+  Type,
+  Palette,
+  Space,
+  SquareRoundCorner,
+  Layers,
+} from "lucide-react-native";
+import {
+  Theme,
+  spacing,
+  radii,
+  roleNames,
+  typography,
+  colorGuide,
+} from "@luma/core";
+import {
+  Button,
+  Switch,
+  Field,
+  OTPField,
+  CurrencyField,
+  Status,
+  Tabs,
+  Dialog,
+  Canvas,
+  Text,
+  Stack,
+  List,
+  ListItem,
+  LumaProvider,
+  useColors,
+  useTheme,
+  corners,
+} from "@luma/native";
+const foundations = {
+  Typography: Type,
+  Colors: Palette,
+  Spacing: Space,
+  "Border radius": SquareRoundCorner,
+  Elevation: Layers,
+};
+const components = [
+  "Text",
+  "Stack",
+  "List",
+  "List item",
+  "Button",
+  "Switch",
+  "Field",
+  "Currency field",
+  "OTP field",
+  "Tabs",
+  "Status",
+  "Dialog",
+  "Canvas",
+];
+export default function App() {
+  const [theme, setTheme] = useState<Theme>("Sage Light");
+  return (
+    <SafeAreaProvider>
+      <LumaProvider theme={theme}>
+        <Gallery
+          toggle={() =>
+            setTheme(theme === "Sage Light" ? "Rose Dark" : "Sage Light")
+          }
+        />
+      </LumaProvider>
+    </SafeAreaProvider>
+  );
+}
+function Gallery({ toggle }: { toggle: () => void }) {
+  const [page, open] = useState("");
+  const c = useColors(),
+    Icon = c.dark ? Sun : Moon;
+  const action = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={c.dark ? "Sage Light" : "Rose Dark"}
+      style={{ padding: 12 }}
+      onPress={toggle}
+    >
+      <Icon color={c.brand} size={22} />
+    </Pressable>
+  );
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+      <StatusBar barStyle={c.dark ? "light-content" : "dark-content"} />
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingHorizontal: 20,
+        }}
+      >
+        <Text kind="display">Luma</Text>
+        {action}
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 24, gap: 32 }}>
+        {["Foundations", "Components", "Patterns", "Applications"].map(
+          (title, i) => (
+            <Stack key={title} gap={8}>
+              <Text kind="heading-lg" accessibilityRole="header">
+                {title}
+              </Text>
+              <List>
+                {i === 0
+                  ? Object.entries(foundations).map(([name, Glyph]) => (
+                      <ListItem
+                        title={name}
+                        key={name}
+                        onPress={() => open(name)}
+                      >
+                        <Glyph color={c.brand} size={20} />
+                      </ListItem>
+                    ))
+                  : i === 1
+                    ? components.map((name) => (
+                        <ListItem
+                          title={name}
+                          key={name}
+                          onPress={() => open(name)}
+                        />
+                      ))
+                    : null}
+              </List>
+            </Stack>
+          ),
+        )}
+      </ScrollView>
+      {page ? (
+        <Modal visible onRequestClose={() => open("")}>
+          <SafeAreaProvider>
+            <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  paddingHorizontal: 8,
+                }}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  onPress={() => open("")}
+                  style={{ padding: 12 }}
+                >
+                  <ChevronLeft color={c.brand} />
+                </Pressable>
+                <Text kind="heading-md" style={{ flex: 1 }}>
+                  {page}
+                </Text>
+                {action}
+              </View>
+              <ScrollView
+                automaticallyAdjustKeyboardInsets
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ padding: 24, gap: 24 }}
+              >
+                <Detail name={page} />
+              </ScrollView>
+            </SafeAreaView>
+          </SafeAreaProvider>
+        </Modal>
+      ) : null}
+    </SafeAreaView>
+  );
+}
+function Detail({ name }: { name: string }) {
+  const c = useColors(),
+    guide = colorGuide(useTheme());
+  if (name === "Typography")
+    return roleNames.map((role) => {
+      const t = typography(role, true);
+      return (
+        <Stack gap={4} key={role}>
+          <Text kind={role}>
+            {role.startsWith("metric") ? "$1,248.00" : "A quiet morning"}
+          </Text>
+          <Text kind="caption" style={{ color: c.mute }}>
+            {role} · Figtree {t.fontWeight} · {t.fontSize}/{t.lineHeight} pt
+          </Text>
+        </Stack>
+      );
+    });
+  if (name === "Colors")
+    return (
+      <>
+        {guide.ramps.map((r) => (
+          <Stack key={r.name}>
+            <Text kind="heading-md">{r.name}</Text>
+            {r.swatches.map((s) => (
+              <Swatch key={s.label} title={s.label} color={s.color} />
+            ))}
+          </Stack>
+        ))}
+        {guide.groups.map((g) => (
+          <Stack key={g.name}>
+            <Text kind="heading-md">{g.name}</Text>
+            {g.items.map((s) => (
+              <Swatch
+                key={s.key}
+                title={s.label}
+                color={s.color}
+                description={s.description}
+              />
+            ))}
+          </Stack>
+        ))}
+      </>
+    );
+  if (name === "Spacing")
+    return spacing.map((n) => (
+      <Stack key={n} style={{ flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ width: 64 }}>{n} pt</Text>
+        <View style={{ width: n, height: 24, backgroundColor: c.brand }} />
+      </Stack>
+    ));
+  if (name === "Border radius")
+    return radii.map((n) => (
+      <View
+        key={n}
+        style={{ ...corners(n), padding: 24, backgroundColor: c.soft }}
+      >
+        <Text>{n} pt</Text>
+      </View>
+    ));
+  if (name === "Elevation")
+    return ["Surface", "Raised", "Floating", "Overlay"].map((title, i) => (
+      <View
+        key={title}
+        style={{
+          ...corners(),
+          padding: 24,
+          backgroundColor: c.paper,
+          shadowColor: c.ink,
+          shadowRadius: i * 4,
+          shadowOffset: { width: 0, height: i * 2 },
+          shadowOpacity: i * 0.06,
+          elevation: i * 3,
+        }}
+      >
+        <Text>{title}</Text>
+      </View>
+    ));
+  return <Example name={name} />;
+}
+function Swatch({
+  title,
+  color,
+  description,
+}: {
+  title: string;
+  color: string;
+  description?: string;
+}) {
+  const c = useColors();
+  return (
+    <Stack style={{ flexDirection: "row", alignItems: "center" }}>
+      <View
+        style={{
+          ...corners(12),
+          width: 44,
+          height: 44,
+          backgroundColor: color,
+          borderWidth: 0.5,
+          borderColor: c.edge,
+        }}
+      />
+      <Stack gap={2} style={{ flex: 1 }}>
+        <Text kind="label-md">{title}</Text>
+        <Text kind="caption" style={{ color: c.mute }}>
+          {color} {description}
+        </Text>
+      </Stack>
+    </Stack>
+  );
+}
+
+function Example({ name }: { name: string }) {
+  const [enabled, setEnabled] = useState(true),
+    [loading, setLoading] = useState(false),
+    [value, setValue] = useState(""),
+    [visible, show] = useState(false);
+  const [choice, choose] = useState("Week");
+  const [size, setSize] = useState("Medium");
+  const [tone, setTone] = useState<"success" | "warning" | "error" | "info">(
+    "success",
+  );
+  const c = useColors();
+  const options = (
+    <Tabs
+      options={["Small", "Medium", "Large"]}
+      value={size}
+      onChange={setSize}
+    />
+  );
+  const toggle = (
+    <Switch label="Enabled" value={enabled} onChange={setEnabled} />
+  );
+  const items = ["Morning walk", "Team lunch", "Book a train"];
+  switch (name) {
+    case "Text":
+      return (
+        <>
+          {options}
+          <Field
+            label="Sample"
+            value={value}
+            onChange={setValue}
+            placeholder="A quiet morning"
+          />
+          <Text
+            kind={
+              size === "Large"
+                ? "body-lg"
+                : size === "Small"
+                  ? "body-sm"
+                  : "body-md"
+            }
+          >
+            {value || "A quiet morning"}
+          </Text>
+        </>
+      );
+    case "Stack":
+      return (
+        <>
+          {options}
+          <Stack gap={size === "Small" ? 4 : size === "Medium" ? 12 : 24}>
+            {items.map((item) => (
+              <Text key={item} style={{ backgroundColor: c.soft, padding: 12 }}>
+                {item}
+              </Text>
+            ))}
+          </Stack>
+        </>
+      );
+    case "List":
+    case "List item":
+      return (
+        <>
+          <Switch label="Show icons" value={enabled} onChange={setEnabled} />
+          <List>
+            {items.slice(0, name === "List" ? 3 : 1).map((item) => (
+              <ListItem key={item} title={item} onPress={() => setValue(item)}>
+                {enabled && <Sun size={20} color={c.brand} />}
+              </ListItem>
+            ))}
+          </List>
+          {value && <Status tone="success">Selected {value}</Status>}
+        </>
+      );
+    case "Button":
+      return (
+        <>
+          {toggle}
+          <Switch label="Loading" value={loading} onChange={setLoading} />
+          {(["primary", "secondary", "quiet", "destructive"] as const).map(
+            (variant, i) => (
+              <Button
+                key={variant}
+                variant={variant}
+                loading={loading}
+                disabled={!enabled}
+                onPress={() => setValue(variant)}
+              >
+                {["Save changes", "Save draft", "Cancel", "Delete draft"][i]}
+              </Button>
+            ),
+          )}
+          {value && <Text>{value} pressed</Text>}
+        </>
+      );
+    case "Switch":
+      return (
+        <>
+          {toggle}
+          <Switch
+            label="Daily reminder"
+            disabled={!enabled}
+            value={loading}
+            onChange={setLoading}
+          />
+        </>
+      );
+    case "Field":
+    case "Currency field":
+    case "OTP field": {
+      const Input =
+        name === "Field"
+          ? Field
+          : name === "Currency field"
+            ? CurrencyField
+            : OTPField;
+      return (
+        <>
+          <Switch
+            label="Show error"
+            value={!enabled}
+            onChange={(v) => setEnabled(!v)}
+          />
+          <Input
+            label={
+              name === "Field"
+                ? "Trip name"
+                : name === "Currency field"
+                  ? "Amount (USD)"
+                  : "Verification code"
+            }
+            value={value}
+            onChange={setValue}
+            error={enabled ? undefined : "Check your entry and try again."}
+          />
+          <Button onPress={() => Keyboard.dismiss()}>Done</Button>
+          <Button variant="quiet" onPress={() => setValue("")}>
+            Clear
+          </Button>
+        </>
+      );
+    }
+    case "Tabs":
+      return (
+        <>
+          <Tabs
+            options={["Day", "Week", "Month"]}
+            value={choice}
+            onChange={choose}
+          />
+          <Text kind="heading-md">{choice} overview</Text>
+        </>
+      );
+    case "Status":
+      return (
+        <>
+          <Tabs
+            options={["success", "info", "warning", "error"] as const}
+            value={tone}
+            onChange={setTone}
+          />
+          <Status tone={tone}>
+            {
+              {
+                success: "Trip saved.",
+                info: "Draft available offline.",
+                warning: "No connection. Your draft is safe.",
+                error: "Could not save. Try again.",
+              }[tone]
+            }
+          </Status>
+        </>
+      );
+    case "Dialog":
+    case "Canvas": {
+      const Panel = name === "Dialog" ? Dialog : Canvas;
+      return (
+        <>
+          <Button onPress={() => show(true)}>{`Open ${name}`}</Button>
+          <Panel
+            visible={visible}
+            title="Trip details"
+            onClose={() => show(false)}
+          >
+            <Field
+              label="Destination"
+              value={value}
+              onChange={setValue}
+              placeholder="Lisbon"
+            />
+          </Panel>
+          {value && <Text>{value}</Text>}
+        </>
+      );
+    }
+  }
+}

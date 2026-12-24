@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Luma",
+    "slug": "luma-playground",
+    "scheme": "luma",
+    "ios": { "bundleIdentifier": "dev.luma.playground" },
+    "android": { "package": "dev.luma.playground" }
+  }
+}
