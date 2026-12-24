@@ -16,8 +16,11 @@ it("resolves reported iPhone touches to their painted class", () => {
     [289, 235, "Public equity"],
     [320, 305, "Public equity"],
     [81, 315, "Private equity"],
+    [100, 375, "Private equity"],
   ] as const) {
     const i = allocationAt(segments, x - 68, y - 176, 266);
+    expect(allocationAt(segments, x - 68, y - 126, 266, 366)).toBe(i);
+    expect(allocationAt(segments, x - 18, y - 176, 366, 266)).toBe(i);
     expect(i === undefined ? null : classes[i]).toBe(label);
   }
 });

@@ -528,13 +528,13 @@ export function AllocationRing({
 }: AllocationProps & { children?: React.ReactNode }) {
   const segments = allocationSegments(data),
     circumference = 2 * ringRadius * Math.PI;
-  const [width, measure] = useState(ringSize);
+  const [bounds, measure] = useState({ width: ringSize, height: ringSize });
   return (
     <View
       style={{
         alignSelf: "center",
-        width: "100%",
-        maxWidth: ringSize,
+        width: ringSize,
+        maxWidth: "100%",
         aspectRatio: 1,
         justifyContent: "center",
         alignItems: "center",
@@ -544,9 +544,15 @@ export function AllocationRing({
         accessible={false}
         accessibilityLabel={label}
         style={{ position: "absolute", inset: 0 }}
-        onLayout={(e) => measure(e.nativeEvent.layout.width)}
+        onLayout={(e) => measure(e.nativeEvent.layout)}
         onPress={({ nativeEvent: { locationX, locationY } }) => {
-          const index = allocationAt(segments, locationX, locationY, width);
+          const index = allocationAt(
+            segments,
+            locationX,
+            locationY,
+            bounds.width,
+            bounds.height,
+          );
           if (index !== undefined) onSelect?.(index);
         }}
       >

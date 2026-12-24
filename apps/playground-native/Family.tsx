@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ScrollView, View, Pressable, useWindowDimensions } from "react-native";
-import { allocationColors } from "@luma/core";
+import { wealthColors } from "@luma/core";
 import {
   AllocationRing,
   Tabs,
@@ -39,7 +39,7 @@ const tabs = ["Overview", "Positions", "Performance", "Entities"],
 const between = { ...row, justifyContent: "space-between" } as const;
 export function Family({ back }: { back: () => void }) {
   const c = useColors(),
-    colors = allocationColors(c.brand),
+    colors = wealthColors(c.brand, c.ink),
     [notes, set] = useWorkspace("family", initial),
     [page, route] = useState("Overview"),
     [entity, choose] = useState(""),

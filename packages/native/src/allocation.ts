@@ -9,10 +9,13 @@ export function allocationAt(
   x: number,
   y: number,
   width: number,
+  height = width,
 ) {
-  if (!(width > 0)) return;
-  const dx = (x / width - 0.5) * ringSize,
-    dy = (y / width - 0.5) * ringSize;
+  const side = Math.min(width, height);
+  if (!(side > 0)) return;
+  // Match the centered SVG viewBox even when layout leaves space on one axis.
+  const dx = ((x - width / 2) * ringSize) / side,
+    dy = ((y - height / 2) * ringSize) / side;
   if (Math.abs(Math.hypot(dx, dy) - ringRadius) > ringStroke / 2) return;
   const turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1;
   return segments.find(

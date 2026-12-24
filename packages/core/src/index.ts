@@ -501,3 +501,11 @@ export function allocationSegments(data: AllocationProps["data"]) {
     })
     .filter((d) => d.share > 0);
 }
+
+export const wealthColors = (brand: string, ink: string) => [
+  brand,
+  tint(ink, "#cd9246", 82),
+  tint(ink, "#5796ae", 84),
+  "#ac82b4",
+  "#bd7060",
+];
