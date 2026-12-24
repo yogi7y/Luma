@@ -1,0 +1,74 @@
+.exampleCode {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  corner-shape: squircle;
+}
+.exampleCodeBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 8px 6px 16px;
+  color: var(--mute);
+  font: var(--label-sm);
+  border-bottom: 1px solid var(--edge);
+}
+.exampleCodeBar [role="status"] {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font: var(--caption);
+}
+.exampleCode .exampleCodeBar .lu-btn {
+  color: var(--ink);
+  gap: 6px;
+  padding-inline: 10px;
+  font: var(--label-sm);
+}
+.exampleCode .exampleCodeBar .lu-btn:hover {
+  background: var(--paper);
+}
+.exampleCode pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.exampleCode pre,
+.exampleCode pre code {
+  font: var(--code-md);
+  font-variant-numeric: tabular-nums;
+}
+.exampleCode .token-tag,
+.exampleCode .token-keyword {
+  color: var(--brand);
+  font-weight: 700;
+}
+.exampleCode .token-prop,
+.exampleCode .token-call {
+  color: var(--info);
+  font-weight: 600;
+}
+.exampleCode .token-string,
+.exampleCode .token-template {
+  color: var(--good);
+}
+.exampleCode .token-literal {
+  color: var(--warn);
+}
+.exampleCode .token-comment {
+  color: var(--mute);
+  font-style: italic;
+}
+.exampleCode .splitProps .token-prop::before {
+  content: "\A" "  ";
+}
+.exampleCode .splitProps .token-tag:last-child::before {
+  content: "\A";
+}
