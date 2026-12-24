@@ -1,0 +1,22 @@
+{
+  "name": "@luma/web",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "style.css"
+  ],
+  "scripts": {
+    "build": "tsc -p ."
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "dependencies": {
+    "@luma/core": "workspace:^",
+    "lucide-react": "^0.577.0",
+    "@fontsource-variable/figtree": "^5"
+  }
+}

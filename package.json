@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "web": "pnpm --filter playground-web dev",
+    "build": "pnpm -r build",
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "^19",
+    "prettier": "^3",
+    "vitest": "^4",
+    "jsdom": "^27",
+    "@testing-library/react": "^16",
+    "@testing-library/user-event": "^14"
+  }
+}
