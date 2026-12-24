@@ -140,14 +140,26 @@ export function Inbox({ back }: { back: () => void }) {
               <Avatar name={t.name} />
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={between}>
-                  <Text kind="label-lg">
-                    {t.unread ? "● " : ""}
-                    {t.name}
-                  </Text>
-                  <Text kind="caption">
-                    {t.priority ? "⚑ " : ""}
-                    {age(t.time)}
-                  </Text>
+                  <View style={{ ...row, gap: 6 }}>
+                    {t.unread && (
+                      <View
+                        accessibilityLabel="Unread"
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: 4,
+                          backgroundColor: c.brand,
+                        }}
+                      />
+                    )}
+                    <Text kind="label-lg">{t.name}</Text>
+                  </View>
+                  <View style={{ ...row, gap: 4 }}>
+                    {t.priority && (
+                      <Flag size={14} color={c.warn} fill={c.warn} />
+                    )}
+                    <Text kind="caption">{age(t.time)}</Text>
+                  </View>
                 </View>
                 <Text
                   kind="body-sm"

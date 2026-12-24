@@ -16,6 +16,7 @@ import {
   DatePicker,
 } from "@luma/native";
 import {
+  Star,
   Heart,
   ChevronRight,
   ChevronLeft,
@@ -157,7 +158,10 @@ export function Booking({ back }: { back: () => void }) {
               })
             }
           >
-            <Text kind="label-md">★ 4.98 · Guest favorite</Text>
+            <View style={row}>
+              <Star size={16} color={c.ink} fill={c.ink} />
+              <Text kind="label-md">4.98 · Guest favorite</Text>
+            </View>
           </Pressable>
           {person("Hosted by Maya", "Superhost · 6 years hosting", 6)}
           <View style={{ ...row, ...rule }}>
@@ -193,7 +197,15 @@ export function Booking({ back }: { back: () => void }) {
           >
             <Text kind="metric-lg">4.98</Text>
             <Text kind="heading-md">Guest favorite</Text>
-            <Text>★★★★★</Text>
+            <View
+              style={{ ...row, gap: 4 }}
+              accessible
+              accessibilityLabel="5 out of 5 stars"
+            >
+              {Array.from({ length: 5 }, (_, i) => (
+                <Star key={i} size={15} color={c.ink} fill={c.ink} />
+              ))}
+            </View>
           </View>
           {person("Julian", "Stayed for three nights", 29)}
           <Text>{review}</Text>

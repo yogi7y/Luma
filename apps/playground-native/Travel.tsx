@@ -20,6 +20,7 @@ import {
   DatePicker,
 } from "@luma/native";
 import {
+  Star,
   Heart,
   ChevronRight,
   ChevronLeft,
@@ -129,9 +130,15 @@ export function Travel({ back }: { back: () => void }) {
           <Text kind="label-md" numberOfLines={1}>
             {a.city}, {a.state}
           </Text>
-          <Text kind="caption" style={{ color: c.mute }}>
-            {money(a.rate * 3)} for 3 nights · ★ {a.rating}
-          </Text>
+          <View style={{ ...row, gap: 3 }}>
+            <Text kind="caption" style={{ color: c.mute }}>
+              {money(a.rate * 3)} for 3 nights ·
+            </Text>
+            <Star color={c.mute} fill={c.mute} size={12} />
+            <Text kind="caption" style={{ color: c.mute }}>
+              {a.rating}
+            </Text>
+          </View>
         </Pressable>
         {save(i)}
       </View>
@@ -346,10 +353,14 @@ export function Travel({ back }: { back: () => void }) {
               <Text kind="heading-md">
                 {s.city}, {s.state}
               </Text>
-              <Text>
-                {guests(s.capacity)} maximum · ★ {s.rating}
-                {s.favorite ? " · Guest favorite" : ""}
-              </Text>
+              <Text>{guests(s.capacity)} maximum</Text>
+              <View style={row}>
+                <Star color={c.ink} fill={c.ink} size={16} />
+                <Text>
+                  {s.rating}
+                  {s.favorite ? " · Guest favorite" : ""}
+                </Text>
+              </View>
               <Text kind="label-lg">{money(s.rate * 3)} for 3 nights</Text>
               <Text>
                 {money(s.rate)} per night · {guests(q.count)}

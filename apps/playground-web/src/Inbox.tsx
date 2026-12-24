@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Button, Stack, Field, Select, Dialog, Avatar } from "@luma/web";
 import {
+  X,
   PanelLeft,
   PanelRight,
   SquarePen,
@@ -534,7 +535,7 @@ export function Inbox() {
                         save({ ...x, tags: x.tags.filter((a) => a !== t) })
                       }
                     >
-                      {t} ×
+                      {t} <X size={14} />
                     </Button>
                   ))}
                   {icon(Plus, "Add tag", () => show("Add tag"))}
