@@ -677,6 +677,19 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Shared"));
     expect(screen.getByText("Release checklist")).toBeTruthy();
   });
+  it("sorts reader documents by title and opens a thumbnail", async () => {
+    const user = mount("applications/reader");
+    await user.click(screen.getByText("Library"));
+    await user.click(screen.getByText("All"));
+    await user.selectOptions(screen.getByLabelText("Sort documents"), "Title");
+    expect(document.querySelector(".r-open strong")?.textContent).toBe(
+      "A front step wide enough for two",
+    );
+    await user.click(
+      screen.getByLabelText("Open A front step wide enough for two"),
+    );
+    expect(screen.getByText("Tara Roy", { exact: false })).toBeTruthy();
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));

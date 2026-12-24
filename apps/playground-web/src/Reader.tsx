@@ -1,5 +1,13 @@
 import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
-import { Button, Field, Dialog, TextArea, Slider, Stack } from "@luma/web";
+import {
+  Button,
+  Field,
+  Dialog,
+  TextArea,
+  Slider,
+  Stack,
+  Select,
+} from "@luma/web";
 import {
   BookOpen,
   ChevronLeft,
@@ -32,6 +40,7 @@ export function Reader() {
   const [db, set] = useWorkspace("reader", () => library()),
     [list, browse] = useState(false),
     [view, filter] = useState("Inbox"),
+    [sort, order] = useState("Recent"),
     [q, search] = useState(""),
     [zen, focus] = useState(false),
     [toc, left] = useState(innerWidth > 1150),
@@ -82,6 +91,7 @@ export function Reader() {
   }
   function move(x: Story, place: string) {
     patch({ place: x.place === place ? "Inbox" : place }, x);
+    if (!list) go();
   }
   function selection() {
     const s = window.getSelection(),
@@ -197,6 +207,8 @@ export function Reader() {
         .toLowerCase()
         .includes(q.toLowerCase()),
   );
+  if (sort === "Title") entries.sort((a, b) => a.title.localeCompare(b.title));
+  if (sort === "Reading time") entries.sort((a, b) => minutes(a) - minutes(b));
   const pct = Math.round(d.progress * 100) + "%";
   return (
     <div id="reader">
@@ -237,9 +249,9 @@ export function Reader() {
                 value={q}
                 onChange={(e) => search(e.target.value)}
               />
-              <Button onPress={() => show("Add article")}>
+              <Button onPress={() => show("Add document")}>
                 <Plus />
-                Add article
+                Add document
               </Button>
             </div>
             <div className="readRow">
@@ -253,15 +265,42 @@ export function Reader() {
                 </Button>
               ))}
             </div>
+            <div className="readRow">
+              <small>
+                {entries.length} document{entries.length === 1 ? "" : "s"}
+              </small>
+              <Select
+                label="Sort documents"
+                value={sort}
+                options={["Recent", "Title", "Reading time"]}
+                onChange={order}
+              />
+            </div>
             {entries.map((x) => (
               <div className="readRow r-item" key={db.docs.indexOf(x)}>
                 {x.photo !== null && (
-                  <img src={String(photos[x.photo])} alt="" />
+                  <button
+                    className="readerThumbnail"
+                    aria-label={"Open " + x.title}
+                    onClick={() => open(x)}
+                  >
+                    <img src={String(photos[x.photo])} alt="" />
+                  </button>
                 )}
                 <button className="r-open" onClick={() => open(x)}>
                   <strong>{x.title}</strong>
                   <small>
-                    {x.source} · {x.author} · {minutes(x)} min read
+                    {x.source} · {x.author} · {minutes(x)} min read{" "}
+                    {x.progress > 0
+                      ? " · " + Math.round(x.progress * 100) + "%"
+                      : ""}
+                  </small>
+                  <small className="readExcerpt">
+                    {view === "Highlights"
+                      ? x.notes
+                          .map((m) => plain(x, m.i).slice(m.a, m.b))
+                          .join(" … ")
+                      : plain(x, 0)}
                   </small>
                 </button>
                 {actions(x)}
@@ -432,7 +471,7 @@ export function Reader() {
       )}
       {modal && (
         <Dialog title={modal} onClose={() => show("")}>
-          {modal === "Add article" ? (
+          {modal === "Add document" ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -455,6 +494,8 @@ export function Reader() {
                   ],
                 });
                 paste("");
+                filter("Inbox");
+                search("");
                 show("");
                 browse(false);
                 cursor(-1);
