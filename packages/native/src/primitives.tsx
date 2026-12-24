@@ -1,6 +1,7 @@
 import React, { createContext, useContext, PropsWithChildren } from "react";
 import {
   StyleSheet,
+  useWindowDimensions,
   Text as RNText,
   TextProps,
   View,
@@ -520,6 +521,15 @@ type Overlay = PropsWithChildren<{
 }>;
 export function Dialog({ visible, title, onClose, children }: Overlay) {
   const c = useColors();
+  const spaciousText = useWindowDimensions().fontScale >= 2;
+  const heading = (
+    <Text
+      accessibilityRole="header"
+      kind={spaciousText ? "heading-sm" : "heading-lg"}
+    >
+      {title}
+    </Text>
+  );
   return (
     <Modal transparent visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -529,7 +539,7 @@ export function Dialog({ visible, title, onClose, children }: Overlay) {
         style={{
           flex: 1,
           justifyContent: "center",
-          padding: 24,
+          padding: spaciousText ? 12 : 24,
           backgroundColor: c["overlay-scrim"],
         }}
       >
@@ -537,12 +547,16 @@ export function Dialog({ visible, title, onClose, children }: Overlay) {
           style={{
             ...corners(24),
             backgroundColor: c.paper,
-            padding: 24,
-            maxHeight: "85%",
+            padding: spaciousText ? 12 : 24,
+            maxHeight: spaciousText ? "90%" : "85%",
           }}
         >
-          <Text kind="heading-lg">{title}</Text>
-          <ScrollView keyboardShouldPersistTaps="handled">
+          {!spaciousText && heading}
+          <ScrollView
+            contentContainerStyle={{ gap: 8 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            {spaciousText && heading}
             {children}
           </ScrollView>
           <Button onPress={onClose}>Close</Button>
@@ -565,6 +579,8 @@ export function Canvas({
   topInset?: number;
 }) {
   const heading = useRef<React.ComponentRef<typeof View>>(null);
+  const { fontScale, width } = useWindowDimensions();
+  const stacked = fontScale >= 2 || (width < 340 && fontScale >= 1.5);
   const wasVisible = useRef(false);
   useEffect(() => {
     if (Platform.OS !== "ios" && wasVisible.current && !visible) onDismiss?.();
@@ -575,13 +591,14 @@ export function Canvas({
   const [expanded, set] = useState(false);
   const start = useRef(0);
   const [size, resize] = useState(0);
+  const offset = size * (stacked ? 0.2 : 0.38);
   const settle = (full: boolean, velocity = 0) => {
     set(full);
-    move(full ? 0 : size * 0.38, velocity);
+    move(full ? 0 : offset, velocity);
   };
   useEffect(() => {
-    if (visible && size) value.setValue(expanded ? 0 : size * 0.38);
-  }, [visible, size, reduced]);
+    if (visible && size) value.setValue(expanded ? 0 : offset);
+  }, [visible, offset, reduced]);
   const pan = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => !reduced && Math.abs(g.dy) > 4,
     onPanResponderGrant: () => value.stopAnimation((n) => (start.current = n)),
@@ -591,12 +608,27 @@ export function Canvas({
       if (!expanded && g.dy > size * 0.23) onClose();
       else
         settle(
-          Math.abs(g.vy) > 0.4 ? g.vy < 0 : start.current + g.dy < size * 0.19,
+          Math.abs(g.vy) > 0.4 ? g.vy < 0 : start.current + g.dy < offset / 2,
           g.vy * 1000,
         );
     },
     onPanResponderTerminate: () => settle(expanded),
   });
+  const titleView = (
+    <View
+      ref={heading}
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={title}
+    >
+      <Text
+        kind={stacked ? "heading-sm" : "heading-md"}
+        style={{ textAlign: "center" }}
+      >
+        {title}
+      </Text>
+    </View>
+  );
   return (
     <Modal
       visible={visible}
@@ -639,16 +671,12 @@ export function Canvas({
                 backgroundColor: c.edge,
               }}
             />
-            <View
-              ref={heading}
-              accessible
-              accessibilityRole="header"
-              accessibilityLabel={title}
-            >
-              <Text kind="heading-md">{title}</Text>
-            </View>
+            {!stacked && titleView}
           </View>
-          <Stack style={{ flexDirection: "row" }}>
+          <Stack
+            gap={stacked ? 4 : 12}
+            style={{ flexDirection: stacked ? "column" : "row" }}
+          >
             <Button variant="secondary" onPress={() => settle(!expanded)}>
               {expanded ? "Collapse" : "Expand"}
             </Button>
@@ -660,10 +688,12 @@ export function Canvas({
             automaticallyAdjustKeyboardInsets
             contentContainerStyle={{
               paddingTop: 20,
+              gap: stacked ? 16 : 0,
               paddingBottom:
-                (expanded ? 0 : size * 0.38) + Math.max(60, bottomInset + 24),
+                (expanded ? 0 : offset) + Math.max(60, bottomInset + 24),
             }}
           >
+            {stacked && titleView}
             {children}
           </ScrollView>
         </Animated.View>
@@ -685,15 +715,52 @@ export function ScreenHeader({
   onTitlePress?: () => void;
   large?: boolean;
 }) {
+  const stacked = useWindowDimensions().fontScale >= 2;
   const heading = (
     <Text
       accessibilityRole={onTitlePress ? undefined : "header"}
-      kind={large ? "display" : "heading-md"}
+      kind={large ? "display" : stacked ? "heading-sm" : "heading-md"}
       style={{ textAlign: "center" }}
     >
       {title}
     </Text>
   );
+  const control = onTitlePress ? (
+    <Pressable
+      accessible
+      focusable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint="Opens usage details"
+      onPress={onTitlePress}
+      style={{
+        minHeight: 48,
+        paddingVertical: 8,
+        justifyContent: "center",
+      }}
+    >
+      {heading}
+    </Pressable>
+  ) : (
+    heading
+  );
+  if (stacked && (leading || trailing))
+    return (
+      <View style={{ flexDirection: "column", paddingHorizontal: 8 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            minHeight: 48,
+          }}
+        >
+          <View style={{ width: 48, alignItems: "center" }}>{leading}</View>
+          <View style={{ width: 48, alignItems: "center" }}>{trailing}</View>
+        </View>
+        {control}
+      </View>
+    );
   return (
     <View
       style={{
@@ -704,27 +771,7 @@ export function ScreenHeader({
       }}
     >
       <View style={{ width: 48, alignItems: "center" }}>{leading}</View>
-      <View style={{ flex: 1, paddingHorizontal: 4 }}>
-        {onTitlePress ? (
-          <Pressable
-            accessible
-            focusable
-            accessibilityRole="button"
-            accessibilityLabel={title}
-            accessibilityHint="Opens usage details"
-            onPress={onTitlePress}
-            style={{
-              minHeight: 48,
-              paddingVertical: 8,
-              justifyContent: "center",
-            }}
-          >
-            {heading}
-          </Pressable>
-        ) : (
-          heading
-        )}
-      </View>
+      <View style={{ flex: 1, paddingHorizontal: 4 }}>{control}</View>
       <View style={{ width: 48, alignItems: "center" }}>{trailing}</View>
     </View>
   );

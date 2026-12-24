@@ -103,7 +103,9 @@ vi.mock("react-native", () => {
       fontScale: 1,
       scale: 3,
     })),
-    ScrollView: View,
+    ScrollView: ({ children }: PropsWithChildren) => (
+      <div data-scroll="">{children}</div>
+    ),
     KeyboardAvoidingView: View,
     Text: ({ children }: PropsWithChildren) => <span>{children}</span>,
     StatusBar: () => null,
@@ -478,6 +480,46 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     expect(current().getByText("Each corner is a right angle.")).toBeTruthy();
     tap("Show less");
   });
+  it(
+    "keeps sheet actions available and long titles scrollable at maximum text size in " +
+      theme,
+    () => {
+      const dimensions = vi.mocked(useWindowDimensions);
+      const normal = dimensions();
+      try {
+        dimensions.mockReturnValue({ ...normal, fontScale: 3.5 });
+        mount();
+        tap("Dropdown");
+        const title = current().getByRole("button", { name: "Dropdown" });
+        expect(title.parentElement?.dataset.direction).toBe("column");
+        tap("Dropdown info");
+        const close = () => current().getByRole("button", { name: "Close" });
+        for (const action of ["Expand", "Collapse"]) {
+          const button = current().getByRole("button", { name: action });
+          const actions = button.parentElement!.parentElement!;
+          expect(actions.dataset.direction).toBe("column");
+          expect(actions.contains(close())).toBe(true);
+          expect(close().closest("[data-scroll]")).toBeNull();
+          expect(
+            current().getByText("Dropdown").closest("[data-scroll]"),
+          ).toBeTruthy();
+          tap(action);
+        }
+        tap("Close");
+        tap("City");
+        fireEvent.change(current().getByLabelText("Search City"), {
+          target: { value: "cop" },
+        });
+        expect(current().getByText("City").closest("[data-scroll]")).toContain(
+          current().getByText("Copenhagen"),
+        );
+        tap("Copenhagen");
+        expect(current().getByText("Copenhagen")).toBeTruthy();
+      } finally {
+        dimensions.mockReturnValue(normal);
+      }
+    },
+  );
   it(
     "stacks whole tab choices at accessibility sizes without losing selection in " +
       theme,
