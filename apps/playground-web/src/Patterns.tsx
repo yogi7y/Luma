@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ChevronRight,
+  LockKeyhole,
   CloudOff,
   FolderOpen,
   Loader,
@@ -14,7 +15,15 @@ import {
 import { Button, Field, Icon, Row, Skeleton, Stack, Text } from "@luma/web";
 import "./Patterns.css";
 
-const patterns = [
+import { Authentication } from "./Authentication";
+export const patterns = [
+  {
+    slug: "authentication",
+    name: "Authentication",
+    icon: LockKeyhole,
+    description: "Sign in to a workspace with an email and password.",
+    Demo: Authentication,
+  },
   {
     slug: "loading",
     name: "Loading",

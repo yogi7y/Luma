@@ -1,5 +1,5 @@
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
-import { Patterns } from "./Patterns";
+import { Patterns, patterns } from "./Patterns";
 import {
   FoundationGuide,
   FoundationTitle,
@@ -283,7 +283,7 @@ const componentNames = [
   "Accordion",
   "Divider",
 ];
-const patternNames = ["Loading", "Empty", "Error"];
+const patternNames = patterns.map((pattern) => pattern.name);
 const isPatternPage = () =>
   patternNames.some(
     (name) => location.hash === "#patterns/" + name.toLowerCase(),

@@ -40,13 +40,14 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       const user = userEvent.setup();
       mount();
       const links = {
+        Authentication: "Sign in",
         Loading: "Files",
         Empty: "No lists yet",
         Error: "Activity unavailable",
       };
       for (const [name, title] of Object.entries(links)) {
         const list = screen.getByRole("list", { name: "Patterns" });
-        expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+        expect(within(list).getAllByRole("listitem")).toHaveLength(4);
         const link = within(list).getByRole("link", { name: new RegExp(name) });
         expect(link.getAttribute("href")).toBe(
           "#patterns/" + name.toLowerCase(),
@@ -70,6 +71,31 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       }
     },
   );
+  it("validates and discards demo credentials in " + theme, () => {
+    vi.useFakeTimers();
+    mount("/authentication");
+    const email = screen.getByLabelText("Email") as HTMLInputElement;
+    const password = screen.getByLabelText("Password") as HTMLInputElement;
+    const submit = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    submit();
+    expect(document.activeElement).toBe(email);
+    expect(screen.getByText("Use at least 8 characters.")).toBeTruthy();
+    fireEvent.change(email, { target: { value: "demo@example.com" } });
+    fireEvent.change(password, { target: { value: "demo-only" } });
+    fireEvent.click(screen.getByLabelText("Show password"));
+    expect(password.type).toBe("text");
+    fireEvent.click(screen.getByLabelText("Hide password"));
+    expect(password.type).toBe("password");
+    submit();
+    expect(email.value + password.value).toBe("");
+    expect(password.disabled).toBe(true);
+    act(() => vi.advanceTimersByTime(1100));
+    expect(document.activeElement?.textContent).toBe("You’re signed in");
+    fireEvent.click(screen.getByText("Reset demo"));
+    act(() => vi.advanceTimersByTime(32));
+    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+  });
   it("loads and refreshes files on a deep link in " + theme, () => {
     vi.useFakeTimers();
     mount("/loading");

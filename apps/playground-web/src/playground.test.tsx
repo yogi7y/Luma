@@ -271,7 +271,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       String(innerWidth / 2 + 64),
     );
   });
-  it.each(["Loading", "Empty", "Error"])(
+  it.each(["Authentication", "Loading", "Empty", "Error"])(
     "restores the %s link with Back and Escape",
     async (name) => {
       const user = mount("patterns");
