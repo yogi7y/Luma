@@ -613,9 +613,6 @@ export function DatePicker(props: DatePickerProps) {
           style={{ transform: [{ rotate: cursor ? "180deg" : "0deg" }] }}
         />
       </Pressable>
-      {props.mode === "multiple" && dates.length > 0 && (
-        <Text kind="body-sm">{dates.map((d) => formatDate(d)).join(", ")}</Text>
-      )}
       {cursor && (
         <Stack gap={4}>
           <Stack
@@ -695,6 +692,9 @@ export function DatePicker(props: DatePickerProps) {
             </View>
           ))}
         </Stack>
+      )}
+      {props.mode === "multiple" && dates.length > 0 && (
+        <Text kind="body-sm">{dates.map((d) => formatDate(d)).join(", ")}</Text>
       )}
       {clear && dates.length > 0 && (
         <Button variant="quiet" onPress={clear}>

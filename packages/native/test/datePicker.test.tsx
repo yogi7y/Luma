@@ -120,6 +120,15 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
     expect(screen.getByText("Dec 2, 2026, Dec 21, 2026")).toBeTruthy();
     tap("Clear");
     expect(button("0 selected")).toBeTruthy();
+    const target = button("Dec 8, 2026");
+    fireEvent.click(target);
+    expect(
+      target.compareDocumentPosition(screen.getByText("Dec 8, 2026")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(button("Dec 8, 2026")).toBe(target);
+    fireEvent.click(target);
+    expect(button("0 selected")).toBeTruthy();
   });
   it(
     "keeps single selection compatible and supports clearing in " + theme,
