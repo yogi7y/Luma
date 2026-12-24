@@ -18,31 +18,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it.each(["Sage Light", "Rose Dark"] as const)(
-  "creates a list and recovers activity in %s",
-  (theme) => {
-    vi.useFakeTimers();
-    render(
-      <LumaProvider theme={theme}>
-        <FeedbackGallery />
-      </LumaProvider>,
-    );
-    fireEvent.click(screen.getByText("Try again"));
-    expect(screen.getByText("Refreshing activity…")).toBeTruthy();
-    expect(screen.queryByText("Try again")).toBeNull();
-    fireEvent.click(screen.getByText("Create list"));
-    fireEvent.change(screen.getByLabelText("List name"), {
-      target: { value: "Weekend plans" },
-    });
-    fireEvent.click(screen.getByText("Save list"));
-    act(() => vi.advanceTimersByTime(1600));
-    expect(screen.getByText("Weekend plans")).toBeTruthy();
-    expect(screen.getByText("Activity updated")).toBeTruthy();
-    fireEvent.click(screen.getByText("Simulate error"));
-    expect(screen.getByText("Try again")).toBeTruthy();
-  },
-);
-
-it.each(["Sage Light", "Rose Dark"] as const)(
   "shows keyboard feedback and restores focus in %s",
   (theme) => {
     vi.useFakeTimers();
@@ -66,6 +41,11 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     fireEvent.keyDown(show, { key: "Escape" });
     expect(screen.queryByRole("tooltip")).toBeNull();
     fireEvent.click(screen.getByText("Show notification"));
+    const notification = screen.getByText("Changes saved");
+    fireEvent.mouseEnter(notification);
+    act(() => vi.advanceTimersByTime(4000));
+    expect(notification.isConnected).toBe(true);
+    fireEvent.mouseLeave(notification);
     act(() => vi.advanceTimersByTime(4000));
     expect(screen.queryByText("Changes saved")).toBeNull();
     const trigger = screen.getByText("Open confirmation");
@@ -132,7 +112,9 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     );
     const buttons =
       container.querySelectorAll<HTMLButtonElement>("section h3 button");
-    expect(buttons).toHaveLength(13);
+    expect(buttons).toHaveLength(9);
+    expect(screen.queryByText("Keyboard shortcuts")).toBeNull();
+    expect(screen.queryByText("No lists yet")).toBeNull();
     const defaults: Record<string, string> = {
       "Toast.duration": "4000 ms",
       "Confirmation.destructive": "false",
@@ -171,7 +153,12 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       ])
         expect(panel.textContent).toContain(heading);
       const component = panel.getAttribute("aria-label")!.split(" ")[0];
-      const rows = panel.querySelectorAll("dl > div");
+      const rows = panel.querySelector("dl")!.querySelectorAll("div:has(> dt)");
+      if (component === "CommandMenu") {
+        expect(panel.querySelectorAll("dl")[1].textContent).toContain(
+          "readonly string[]",
+        );
+      }
       expect(rows).toHaveLength(counts[component]);
       for (const row of rows) {
         const prop = row.querySelector("dt")!.textContent;

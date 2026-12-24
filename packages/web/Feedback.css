@@ -15,26 +15,47 @@
 .lu-callout svg {
   flex: none;
 }
-.lu-toast,
 .lu-tooltip [role="tooltip"] {
   background: var(--ink);
   color: var(--paper);
   border-radius: 14px;
   corner-shape: squircle;
-  font: var(--label-md);
 }
 .lu-toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: max(20px, env(safe-area-inset-top));
+  right: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  corner-shape: squircle;
+  background: var(--background-elevated);
+  color: var(--ink);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ink) 14%, transparent);
+  min-height: 72px;
+  gap: 12px;
+  font: var(--label-lg);
   z-index: 1200;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  padding: 6px 6px 6px 16px;
+  width: min(380px, calc(100% - 40px));
+  padding: 16px 12px 16px 20px;
+}
+.lu-toast [role="status"] {
+  flex: 1;
+}
+.lu-toast > svg {
+  flex: none;
+  color: var(--brand);
 }
 .lu-toast .lu-btn.quiet {
-  color: inherit;
+  padding: 8px;
+}
+.lu-canvas .lu-toast {
+  top: 56px;
+}
+.lu-tooltip [role="tooltip"]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
 }
 .lu-tooltip {
   display: inline-flex;
@@ -43,11 +64,11 @@
 .lu-tooltip [role="tooltip"] {
   position: absolute;
   left: 0;
-  bottom: 100%;
+  bottom: calc(100% + 10px);
   z-index: 1;
   padding: 8px 12px;
   width: max-content;
-  max-width: min(250px, 100%);
+  max-width: min(248px, 80vw);
   overflow-wrap: anywhere;
   font: var(--caption);
 }
@@ -61,11 +82,13 @@
   padding: 4px 8px;
   font: var(--code-sm);
   border-radius: 12px;
+  corner-shape: squircle;
 }
 .lu-progress,
 .lu-skeleton {
   background: var(--edge);
   border-radius: 12px;
+  corner-shape: squircle;
   overflow: hidden;
   height: 14px;
 }
@@ -76,6 +99,7 @@
   background: var(--brand);
   height: 100%;
   border-radius: inherit;
+  corner-shape: inherit;
 }
 .lu-content-state {
   align-items: center;

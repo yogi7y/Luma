@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Bell,
   CircleCheck,
   CircleAlert,
   Info,
@@ -157,6 +158,7 @@ export function Toast({
       onFocus={() => focus(true)}
       onBlur={() => focus(false)}
     >
+      <Icon icon={Bell} size={24} />
       <span role="status">{message}</span>
       <Button
         size="small"

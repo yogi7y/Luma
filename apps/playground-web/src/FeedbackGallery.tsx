@@ -1,3 +1,4 @@
+import { CodeBlock } from "./CodeBlock";
 import {
   useState,
   useEffect,
@@ -124,13 +125,7 @@ const icons = {
   "arrow-up": ArrowUp,
   "panel-right": PanelRight,
 };
-const shortcuts = {
-  Search: ["⌘", "K"],
-  Navigate: ["↑", "↓"],
-  Select: ["↵"],
-  Close: ["Esc"],
-  Submit: ["⌘", "↵"],
-};
+const searchKeys = ["⌘", "K"];
 const tones = ["success", "warning", "info", "error"] as const;
 const samples = {
   success: [
@@ -152,9 +147,52 @@ const samples = {
 };
 
 function LoadingExample() {
+  const [loading, start] = useState(true);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => start(false), 3000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+  if (!loading)
+    return (
+      <Stack gap={16}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Text role="status" kind="label-md">
+            3 files loaded
+          </Text>
+          <Button variant="secondary" size="small" onPress={() => start(true)}>
+            <RefreshCw size={16} />
+            Reload files
+          </Button>
+        </Row>
+        {[
+          ["Project brief", "PDF · 840 KB"],
+          ["Interview notes", "Document · 18 KB"],
+          ["Release checklist", "Spreadsheet · 56 KB"],
+        ].map(([title, meta]) => (
+          <Row key={title}>
+            <span className="pattern-file">
+              <Icon icon={FileText} />
+            </span>
+            <Stack gap={4}>
+              <Text kind="label-md">{title}</Text>
+              <Text kind="caption" style={{ color: "var(--mute)" }}>
+                {meta}
+              </Text>
+            </Stack>
+          </Row>
+        ))}
+      </Stack>
+    );
+
   return (
     <Stack gap={16} role="status" aria-label="Loading files">
-      <Text kind="label-md">Loading files…</Text>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text kind="label-md">Loading files…</Text>
+        <Button size="small" variant="quiet" onPress={() => start(false)}>
+          Show files
+        </Button>
+      </Row>
       {[86, 66, 76].map((width) => (
         <Row key={width} style={{ flexWrap: "nowrap" }} aria-hidden="true">
           <div
@@ -224,7 +262,9 @@ function EmptyExample() {
     );
   return (
     <Stack gap={12} style={{ alignItems: "center" }}>
-      <Icon icon={FolderOpen} size={32} />
+      <span className="pattern-symbol">
+        <Icon icon={FolderOpen} size={32} />
+      </span>
       <ContentState
         state="empty"
         title="No lists yet"
@@ -264,7 +304,7 @@ function ErrorExample() {
     );
   return (
     <Stack style={{ alignItems: "center" }} gap={12}>
-      <span style={{ color: "var(--error)" }}>
+      <span className="pattern-symbol pattern-offline">
         <Icon icon={CloudOff} size={32} />
       </span>
       <ContentState
@@ -277,6 +317,11 @@ function ErrorExample() {
   );
 }
 
+export function PatternDemo({ name }: { name: "Loading" | "Empty" | "Error" }) {
+  if (name === "Loading") return <LoadingExample />;
+  if (name === "Empty") return <EmptyExample />;
+  return <ErrorExample />;
+}
 function ImportExample() {
   const [count, set] = useState(3);
   return (
@@ -458,10 +503,7 @@ function Preview({ name }: { name: Example }) {
     case "Shortcut":
       return (
         <Row>
-          <Shortcut
-            keys={shortcuts.Search}
-            label={primary ? undefined : "Search"}
-          />
+          <Shortcut keys={searchKeys} label={primary ? undefined : "Search"} />
           <Button variant="secondary" onPress={() => toggle(!primary)}>
             Toggle label
           </Button>
@@ -519,7 +561,7 @@ function Overlays({
       )}
       {only === "CommandMenu" && (
         <Button variant="quiet" onPress={() => open("menu")}>
-          Open command menu <Shortcut keys={shortcuts.Search} />
+          Open command menu <Shortcut keys={searchKeys} />
         </Button>
       )}
       {modal === "confirm" && (
@@ -727,10 +769,6 @@ export function FeedbackGallery() {
   const name = panel.name;
   return (
     <>
-      <style>{`
-:is(#feedback,#symbols,#states,.lu-content) :is(.lu-skeleton,.lu-progress,.lu-progress>div,.lu-shortcut kbd,.feedback-code) {corner-shape:squircle}
-.feedback-state {background:var(--soft);padding:20px;border-radius:20px;corner-shape:squircle;display:grid;align-content:center;min-height:240px;flex:1;overflow-wrap:anywhere}
-`}</style>
       <section id="feedback">
         <div className="cap">
           <h2>Feedback & overlays</h2>
@@ -783,101 +821,86 @@ export function FeedbackGallery() {
       </section>
       <section id="symbols">
         <div className="cap">
-          <h2>Icons & keyboard</h2>
+          <h2>Icons</h2>
         </div>
-        <Stack className="frame" gap={32}>
+        <Stack className="frame">
           {sample("Icon", <Symbols />, "Icons · Lucide only")}
-          {sample(
-            "Shortcut",
-            <Row gap={20}>
-              {Object.entries(shortcuts).map(([label, keys]) => (
-                <Shortcut key={label} keys={keys} label={label} />
-              ))}
-            </Row>,
-            "Keyboard shortcuts",
-          )}
         </Stack>
       </section>
-      <section id="states">
+      <section id="progress">
         <div className="cap">
-          <h2>Loading, empty & error states</h2>
+          <h2>Progress & placeholders</h2>
         </div>
-        <Stack className="frame" gap={32}>
-          <div style={grid}>
-            {sample(
-              "Loading",
-              <div className="feedback-state">
-                <LoadingExample />
-              </div>,
-            )}
-            {sample(
-              "Empty",
-              <div className="feedback-state">
-                <EmptyExample />
-              </div>,
-            )}
-            {sample(
-              "Error",
-              <div className="feedback-state">
-                <ErrorExample />
-              </div>,
-            )}
-          </div>
-          <div style={grid}>
-            {sample("Progress", <ImportExample />)}
-            {sample("Skeleton", <Skeleton lines={3} />)}
-          </div>
-        </Stack>
+        <div className="frame" style={grid}>
+          {sample("Progress", <ImportExample />)}
+          {sample("Skeleton", <Skeleton lines={3} />)}
+        </div>
       </section>
-      <Canvas
-        title={name + " details"}
+      <FeedbackInspector
+        name={name}
+        request={panel.request}
         open={panel.open}
-        requestKey={panel.request}
         onClose={() => set((p) => ({ ...p, open: false }))}
-      >
-        {panel.open && (
-          <Stack style={{ overflowWrap: "anywhere" }} gap={24}>
-            <Stack gap={8}>
-              <Text kind="heading-lg">
-                {name === "Icon" ? "Icons · Lucide only" : name}
-              </Text>
-              <Text>{guide[name][0]}</Text>
-            </Stack>
-            <Stack gap={8}>
-              <h3>Usage</h3>
-              <Text>{guide[name][1]}</Text>
-            </Stack>
-            <Stack gap={12}>
-              <h3>Live preview</h3>
-              <Preview key={name} name={name} />
-            </Stack>
-            <Stack gap={8}>
-              <h3>Props</h3>
-              <PropList name={name} />
-            </Stack>
-            <Stack gap={8}>
-              <h3>Variants</h3>
-              <Text>{variants[name]}</Text>
-            </Stack>
-            <Stack gap={8}>
-              <h3>Example</h3>
-              <pre
-                className="feedback-code"
-                style={{
-                  background: "var(--soft)",
-                  padding: 16,
-                  borderRadius: 17,
-                  whiteSpace: "pre-wrap",
-                  margin: 0,
-                  font: "var(--code-sm)",
-                }}
-              >
-                <code style={{ font: "inherit" }}>{snippet(name)}</code>
-              </pre>
-            </Stack>
-          </Stack>
-        )}
-      </Canvas>
+      />
     </>
+  );
+}
+export function FeedbackInspector({
+  name,
+  request,
+  open,
+  onClose,
+}: {
+  name: Example;
+  request?: number;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Canvas
+      title={name + " details"}
+      open={open}
+      requestKey={request}
+      onClose={onClose}
+    >
+      {open && (
+        <Stack style={{ overflowWrap: "anywhere" }} gap={24}>
+          <Stack gap={8}>
+            <Text kind="heading-lg">
+              {name === "Icon" ? "Icons · Lucide only" : name}
+            </Text>
+            <Text>{guide[name][0]}</Text>
+          </Stack>
+          <Stack gap={8}>
+            <h3>Usage</h3>
+            <Text>{guide[name][1]}</Text>
+          </Stack>
+          <Stack gap={12}>
+            <h3>Live preview</h3>
+            <Preview key={name} name={name} />
+          </Stack>
+          <Stack gap={8}>
+            <h3>Props</h3>
+            <PropList name={name} />
+          </Stack>
+          {name === "CommandMenu" && (
+            <Stack gap={8}>
+              <h3>Shortcut props</h3>
+              <Text>{guide.Shortcut[1]}</Text>
+              <PropList name="Shortcut" />
+              <CodeBlock code={snippet("Shortcut")} />
+            </Stack>
+          )}
+          <Stack gap={8}>
+            <h3>Variants</h3>
+            <Text>{variants[name]}</Text>
+          </Stack>
+          <Stack gap={8}>
+            <h3>Example</h3>
+            <CodeBlock code={snippet(name)} />
+          </Stack>
+        </Stack>
+      )}
+    </Canvas>
   );
 }
