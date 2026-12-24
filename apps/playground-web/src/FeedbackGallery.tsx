@@ -1,7 +1,7 @@
+import { EmptyExample, ErrorExample } from "./Patterns";
 import { CodeBlock } from "./CodeBlock";
 import {
   useState,
-  useEffect,
   useCallback,
   type ComponentProps,
   type ReactNode,
@@ -14,7 +14,6 @@ import {
   Row,
   Stack,
   Status,
-  Field,
   Text,
   Select,
   Callout,
@@ -30,9 +29,6 @@ import {
 
 import {
   Trash2,
-  FolderOpen,
-  CloudOff,
-  FileText,
   House,
   Hotel,
   Globe,
@@ -148,182 +144,6 @@ const samples = {
   error: ["Blocked", "Upload failed", "Choose a file smaller than 10 MB."],
 };
 
-function LoadingExample() {
-  const [loading, start] = useState(true);
-  useEffect(() => {
-    if (!loading) return;
-    const timer = setTimeout(() => start(false), 3000);
-    return () => clearTimeout(timer);
-  }, [loading]);
-  if (!loading)
-    return (
-      <Stack gap={16}>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Text role="status" kind="label-md">
-            3 files loaded
-          </Text>
-          <Button variant="secondary" size="small" onPress={() => start(true)}>
-            <RefreshCw size={16} />
-            Reload files
-          </Button>
-        </Row>
-        {[
-          ["Project brief", "PDF · 840 KB"],
-          ["Interview notes", "Document · 18 KB"],
-          ["Release checklist", "Spreadsheet · 56 KB"],
-        ].map(([title, meta]) => (
-          <Row key={title}>
-            <span className="pattern-file">
-              <Icon icon={FileText} />
-            </span>
-            <Stack gap={4}>
-              <Text kind="label-md">{title}</Text>
-              <Text kind="caption" style={{ color: "var(--mute)" }}>
-                {meta}
-              </Text>
-            </Stack>
-          </Row>
-        ))}
-      </Stack>
-    );
-
-  return (
-    <Stack gap={16} role="status" aria-label="Loading files">
-      <Row style={{ justifyContent: "space-between" }}>
-        <Text kind="label-md">Loading files…</Text>
-        <Button size="small" variant="quiet" onPress={() => start(false)}>
-          Show files
-        </Button>
-      </Row>
-      {[86, 66, 76].map((width) => (
-        <Row key={width} style={{ flexWrap: "nowrap" }} aria-hidden="true">
-          <div
-            className="lu-skeleton"
-            style={{ height: 40, width: 40, flexShrink: 0 }}
-          />
-          <Stack gap={8} style={{ flex: 1 }}>
-            <div style={{ width: width + "%" }}>
-              <Skeleton lines={1} />
-            </div>
-            <div style={{ width: width - 28 + "%" }}>
-              <Skeleton lines={1} />
-            </div>
-          </Stack>
-        </Row>
-      ))}
-    </Stack>
-  );
-}
-
-function EmptyExample() {
-  const [mode, set] = useState<"empty" | "editing" | "saved">("empty");
-  const [name, edit] = useState("");
-  if (mode === "editing")
-    return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim()) set("saved");
-        }}
-      >
-        <Stack>
-          <Field
-            label="List name"
-            autoFocus
-            maxLength={60}
-            value={name}
-            onChange={(e) => edit(e.target.value)}
-          />
-          <Row>
-            <Button size="small" type="submit" disabled={!name.trim()}>
-              Save list
-            </Button>
-            <Button size="small" variant="quiet" onPress={() => set("empty")}>
-              Cancel
-            </Button>
-          </Row>
-        </Stack>
-      </form>
-    );
-  if (mode === "saved")
-    return (
-      <Stack style={{ alignItems: "center", overflowWrap: "anywhere" }}>
-        <Status tone="success">List created</Status>
-        <Text kind="heading-sm">{name.trim()}</Text>
-        <Button
-          size="small"
-          variant="secondary"
-          onPress={() => {
-            edit("");
-            set("empty");
-          }}
-        >
-          Start over
-        </Button>
-      </Stack>
-    );
-  return (
-    <Stack gap={12} style={{ alignItems: "center" }}>
-      <span className="pattern-symbol">
-        <Icon icon={FolderOpen} size={32} />
-      </span>
-      <ContentState
-        state="empty"
-        title="No lists yet"
-        description="Create a list to keep related tasks together."
-        action={
-          <Button size="small" onPress={() => set("editing")}>
-            <Plus size={16} />
-            Create list
-          </Button>
-        }
-      />
-    </Stack>
-  );
-}
-
-function ErrorExample() {
-  const [phase, set] = useState<"error" | "loading" | "ready">("error");
-  useEffect(() => {
-    if (phase !== "loading") return;
-    const timer = setTimeout(() => set("ready"), 1200);
-    return () => clearTimeout(timer);
-  }, [phase]);
-  if (phase === "loading")
-    return <ContentState state="loading" title="Refreshing activity…" />;
-  if (phase === "ready")
-    return (
-      <Stack style={{ alignItems: "center" }}>
-        <Status tone="success">Activity updated</Status>
-        <Row>
-          <Icon icon={FileText} />
-          Research notes edited
-        </Row>
-        <Button size="small" variant="secondary" onPress={() => set("error")}>
-          Simulate error
-        </Button>
-      </Stack>
-    );
-  return (
-    <Stack style={{ alignItems: "center" }} gap={12}>
-      <span className="pattern-symbol pattern-offline">
-        <Icon icon={CloudOff} size={32} />
-      </span>
-      <ContentState
-        state="error"
-        title="Activity unavailable"
-        description="Check your connection and try again. Your edits are saved locally."
-        onRetry={() => set("loading")}
-      />
-    </Stack>
-  );
-}
-
-export function PatternDemo({ name }: { name: "Loading" | "Empty" | "Error" }) {
-  if (name === "Loading") return <LoadingExample />;
-  if (name === "Empty") return <EmptyExample />;
-  return <ErrorExample />;
-}
 function ImportExample() {
   const [count, set] = useState(3);
   return (
@@ -612,11 +432,7 @@ function Symbols() {
   }
   return (
     <Stack>
-      <Row style={{ justifyContent: "space-between" }}>
-        <Text>
-          Lucide is the only icon pack. Import icons from lucide-react or choose
-          one to copy its SVG.
-        </Text>
+      <Row style={{ justifyContent: "flex-end" }}>
         <Button
           size="small"
           variant="secondary"
@@ -693,7 +509,7 @@ const guide = {
   ],
   Icon: [
     "Lucide is the only icon pack in Luma.",
-    "Import a named icon from lucide-react and pass it to Icon. Set label when the icon conveys meaning on its own.",
+    "Import a named icon from lucide-react and pass it to Icon. Set label when the icon conveys meaning on its own. Select an icon in the gallery to copy its SVG.",
     '<Icon icon={Heart} size={20} label="Favorite" />',
   ],
   Shortcut: [
@@ -812,7 +628,7 @@ export function FeedbackGallery() {
             item === "CommandMenu" ? "Command menu" : item,
           ),
       )}
-      {sample("Icon", <Symbols />, "Icons · Lucide only")}
+      {sample("Icon", <Symbols />, "Icons")}
       {sample("Progress", <ImportExample />)}
       {sample("Skeleton", <Skeleton lines={3} />)}
       <FeedbackInspector
@@ -845,9 +661,7 @@ export function FeedbackInspector({
       {open && (
         <Stack style={{ overflowWrap: "anywhere" }} gap={24}>
           <Stack gap={8}>
-            <Text kind="heading-lg">
-              {name === "Icon" ? "Icons · Lucide only" : name}
-            </Text>
+            <Text kind="heading-lg">{name === "Icon" ? "Icons" : name}</Text>
             <Text>{guide[name][0]}</Text>
           </Stack>
           <Stack gap={8}>

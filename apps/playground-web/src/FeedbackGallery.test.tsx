@@ -80,6 +80,8 @@ it("copies standalone SVG and runs a command from the keyboard", async () => {
       <FeedbackGallery />
     </LumaProvider>,
   );
+  expect(screen.getByRole("button", { name: "Icons" })).toBeTruthy();
+  expect(screen.queryByText(/Lucide/i)).toBeNull();
   fireEvent.click(screen.getByText("Show all icons"));
   await act(async () => {
     fireEvent.click(screen.getByLabelText("Copy heart SVG"));
@@ -177,7 +179,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       expect(panel.querySelector("pre code")?.textContent).toContain(
         'from "@luma/web";\n',
       );
-      if (button.textContent?.includes("Lucide"))
+      if (button.textContent === "Icons")
         expect(panel.textContent).toContain("only icon pack");
       await user.keyboard("{Escape}");
       expect(document.activeElement).toBe(button);
