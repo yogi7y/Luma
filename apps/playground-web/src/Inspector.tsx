@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { PanelRight } from "lucide-react";
+
 import {
   Field,
   CurrencyField,
@@ -28,6 +28,7 @@ const components = {
 export type ComponentName = keyof typeof components;
 type Catalog = {
   [K in ComponentName]: {
+    guidance: string;
     usage: string;
     props: Partial<
       Record<
@@ -45,27 +46,35 @@ const valueProps = {
 } satisfies Catalog["CurrencyField"]["props"];
 const catalog: Catalog = {
   Field: {
+    guidance:
+      "Use a field for one short answer. Keep its label visible and put a specific correction below the input when validation fails.",
     usage:
       '<Field label="Project" value={name} onChange={e => setName(e.target.value)} />',
     props: {
       ...valueProps,
-      value: ['InputHTMLAttributes["value"]', "Optional"],
+      value: ['InputHTMLAttributes<HTMLInputElement>["value"]', "Optional"],
       onChange: ["ChangeEventHandler<HTMLInputElement>", "Optional"],
       disabled: ["boolean", "false"],
       type: ["HTMLInputTypeAttribute", "text"],
     },
   },
   CurrencyField: {
+    guidance:
+      "Name the currency in the label. Keep the amount as a string while editing so a trailing decimal is preserved. The field accepts up to two fractional digits.",
     usage:
       '<CurrencyField label="Amount (USD)" value={amount} onChange={setAmount} />',
     props: valueProps,
   },
   OTPField: {
+    guidance:
+      "Use this for a six-digit verification code. Allow paste and keep the value as text so leading zeros survive.",
     usage:
       '<OTPField label="Verification code" value={code} onChange={setCode} />',
     props: valueProps,
   },
   DateRange: {
+    guidance:
+      "Use a range for a booking or report period. Store both dates together and check the end date before submitting.",
     usage: "<DateRange value={[start, end]} onChange={setRange} />",
     props: {
       value: ["[string, string] · YYYY-MM-DD", "Required"],
@@ -73,6 +82,8 @@ const catalog: Catalog = {
     },
   },
   Switch: {
+    guidance:
+      "Use a switch for a setting that takes effect immediately. Name the setting so its label still makes sense when it is off.",
     usage: '<Switch label="Email receipt" checked={send} onChange={setSend} />',
     props: {
       label: ["string", "Required"],
@@ -81,6 +92,8 @@ const catalog: Catalog = {
     },
   },
   Tabs: {
+    guidance:
+      "Use tabs for closely related views of the same data. Choose a value from the supplied options and use the arrow keys to move between them.",
     usage:
       '<Tabs options={["Day", "Week", "Month"]} value={period} onChange={setPeriod} />',
     props: {
@@ -90,6 +103,8 @@ const catalog: Catalog = {
     },
   },
   Chart: {
+    guidance:
+      "Compare measurements in order. Give each point a short label and use null for a missing observation. Hover to preview a value or select it to keep it visible.",
     usage:
       '<Chart data={[{label: "Mon", value: 12}, {label: "Tue", value: 30}]} unit="tasks" />',
     props: {
@@ -98,6 +113,8 @@ const catalog: Catalog = {
     },
   },
   Canvas: {
+    guidance:
+      "Open a Canvas for details that belong beside the current task. Keep it mounted while closing so the exit animation can finish.",
     usage:
       '<Canvas title="Review" open={open} onClose={() => setOpen(false)}>{children}</Canvas>',
     props: {
@@ -124,16 +141,19 @@ export function Sample({
 }) {
   return (
     <Stack gap={8}>
-      <button
-        type="button"
-        className="inspect sample-link"
-        aria-label={"Inspect " + name}
-        aria-expanded={expanded}
-        onClick={reveal}
-      >
-        <Text kind="label-md">{name}</Text>
-        <PanelRight size={15} /> Details
-      </button>
+      <h3>
+        <button
+          type="button"
+          className="inspect-title"
+          aria-expanded={expanded}
+          onClick={(e) => {
+            e.currentTarget.focus({ preventScroll: true });
+            reveal();
+          }}
+        >
+          {name}
+        </button>
+      </h3>
       {children}
     </Stack>
   );
@@ -330,14 +350,17 @@ export function Inspector({
   flush: boolean;
   setFlush: (flush: boolean) => void;
 }) {
-  const { usage, props } = catalog[name];
+  const { guidance, usage, props } = catalog[name];
   return (
     <Stack gap={24}>
       <Text kind="heading-lg">{name}</Text>
       <Editor key={name} name={name} flush={flush} setFlush={setFlush} />
       <Stack>
         <h3>Usage</h3>
-        <Text kind="code-md">{usage}</Text>
+        <p>{guidance}</p>
+        <pre>
+          <code>{usage}</code>
+        </pre>
       </Stack>
       <Stack>
         <h3>Props</h3>

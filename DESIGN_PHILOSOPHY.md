@@ -2,7 +2,7 @@
 
 Luma gives our apps a common way to look, respond and recover from mistakes. A person who has saved a task in one app should already know how to save an expense in another. The product decides what matters on the screen. Luma handles the details people expect to work the same way every time.
 
-Use the web and native Playgrounds to see these decisions in context. Follow these principles when an example doesn't cover your case.
+Use the web and native Playgrounds to see these decisions in context. The [design rules](./DESIGN_RULES.md) describe how to apply them across products.
 
 ## Start with the task
 
@@ -16,7 +16,7 @@ Give groups room to breathe. In dense views, align labels, values and controls s
 
 - Choose a Figtree role from the type scale. Use the desktop or mobile values for that role. Align comparable numbers with tabular figures.
 - Use spacing on a 4-point base with 2-point adjustments for small details. Prefer named spacing roles where the relationship is known.
-- Give controls room for their content, padding and a comfortable minimum target. Let them grow with text. Use Lucide icons.
+- Give controls room for their content, padding and a comfortable minimum target. Let them grow with text. Use only Lucide icons and give every icon-only action an accessible name.
 - Give surfaces and controls continuous squircle corners. Start at 17 px and choose a radius token of 12, 14, 17, 20, 24, 28 or 32 px. Use continuous curves wherever supported and fall back to rounded corners of the same radius. Keep intentional circles, pills and flush edges intact.
 
 ## Keep meaning stable across themes
@@ -30,6 +30,16 @@ Start with Sage Light. Check Rose Dark early and verify the other built-in theme
 Design first for desktop web on a 14-inch laptop and for native phones. Adapt to the space available. Keep names and actions familiar across platforms and choose the interaction that fits each one.
 
 On desktop, make every task reachable by keyboard. Show shortcuts for frequent actions and keep focus visible. When an overlay closes, return focus to the control that opened it. Protect typing from unrelated shortcuts. On a phone, keep actions reachable with the keyboard open and offer a tap alternative to gestures.
+
+Make dropdowns searchable by default. Someone assigning a project should be able to type part of a name, move through the results with the arrow keys, confirm with Enter or cancel with Escape. Keep the current selection when search is cancelled.
+
+## Show one component at a time
+
+Use unnumbered headings in the Playground. Make the component name itself a button that opens its inspector. Keep the example independent so pressing “Save changes” runs the demo. Tab should reach the heading, Enter or Space should open the Canvas, and Escape should close it and return focus to that heading. Opening another inspector replaces the first one.
+
+Choose generic examples that make the component’s purpose clear. A switch can turn alerts on and off. A date range can select a reporting period. Show how to use each component, which props are required, how callbacks work and what happens when optional props are omitted. Include a short example using public exports. For foundations, explain which rules are fixed and what the product can configure.
+
+Align section headings and give peer surfaces the same inset. Start with 8 px between a field label and input, 16–24 px between groups and 32–48 px between sections. Check both the resting state and the space needed for a validation message.
 
 ## Make motion explain the change
 

@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { Maximize2, Minimize2, X } from "lucide-react";
+const activePanels = new WeakMap<Element, () => void>();
 type Mode = "normal" | "full" | "collapsed" | "closed";
 export type CanvasProps = {
   title: string;
@@ -125,9 +126,24 @@ export function Canvas({
       el.removeAttribute("data-sizing");
       if (handle.hasPointerCapture?.(id)) handle.releasePointerCapture(id);
     }
+    const group = el.closest("[data-canvas-group]");
+    function dismissForReplacement() {
+      // The next panel owns focus. Returning to the previous trigger would steal it.
+      origin = null;
+      detach();
+      const wasOpen = state !== "closed";
+      set("closed", true);
+      if (wasOpen) callbacks.current.onClose();
+    }
     function show(active: boolean, flush: boolean) {
       detach();
       if (active) {
+        if (group) {
+          const previous = activePanels.get(group);
+          if (previous !== dismissForReplacement) previous?.();
+          activePanels.set(group, dismissForReplacement);
+        }
+        el.querySelector(".lu-content")?.scrollTo?.(0, 0);
         el.dataset.layout = flush ? "flush" : "floating";
         inset = flush ? 0 : 10;
         if (!el.contains(document.activeElement))
@@ -277,6 +293,8 @@ export function Canvas({
       options,
     );
     return () => {
+      if (group && activePanels.get(group) === dismissForReplacement)
+        activePanels.delete(group);
       controller.abort();
       cancelAnimationFrame(frame);
       if (el.contains(document.activeElement))

@@ -1,3 +1,4 @@
+import { FoundationTitle } from "./FoundationGuide";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { colorGuide, type Theme } from "@luma/core";
 import "./ColorGuide.css";
@@ -81,14 +82,13 @@ export function ColorGuide({ theme }: { theme: Theme }) {
   }
   return (
     <section id="color" className="cg" aria-labelledby="colorTitle">
-      <div className="cg-cap">
-        <span className="cg-num">02</span>
-        <h2 id="colorTitle">Colors</h2>
+      <div className="cap">
+        <FoundationTitle topic="Colors" id="colorTitle" />
         <span className="cg-tail">Select any swatch to copy its value</span>
       </div>
-      <div className="cg-frame">
+      <div className="frame cg-frame">
         <div className="cg-ramps">
-          <h3>Color palette</h3>
+          <FoundationTitle topic="Color palette" level="h3" />
           <dl className="palette">
             {ramps.map(({ name, swatches }, index) => {
               const feedback = name === "Feedback";
@@ -131,7 +131,7 @@ export function ColorGuide({ theme }: { theme: Theme }) {
               );
             })}
           </dl>
-          <h3>Semantic colors</h3>
+          <FoundationTitle topic="Semantic colors" level="h3" />
           {groups.map(({ name, items }) => (
             <React.Fragment key={name}>
               <h4>{name}</h4>

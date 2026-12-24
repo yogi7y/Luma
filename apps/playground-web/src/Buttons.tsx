@@ -1,3 +1,4 @@
+import { FoundationTitle } from "./FoundationGuide";
 import {
   Fragment,
   useEffect,
@@ -16,7 +17,7 @@ import {
   Select,
   Status,
 } from "@luma/web";
-import { Heart, PanelRight, RefreshCw, Info } from "lucide-react";
+import { Heart, RefreshCw, Info } from "lucide-react";
 const variants = ["primary", "secondary", "quiet", "destructive"] as const;
 const sizes = ["small", "medium", "large"] as const;
 const actions = ["Save changes", "Cancel", "Learn more", "Delete"];
@@ -88,18 +89,24 @@ export function ButtonDetails() {
       </Stack>
       <Stack>
         <h3>Usage</h3>
-        <Text kind="code-md">
-          {'<Button variant="' +
-            variant +
-            '" size="' +
-            size +
-            '"' +
-            (disabled ? " disabled" : "") +
-            (loading ? " loading" : "") +
-            " onPress={save}>{" +
-            JSON.stringify(label || "Save changes") +
-            "}</Button>"}
-        </Text>
+        <p>
+          Use one primary button for the main action. Name the outcome and set
+          loading while the request runs to prevent duplicate submissions.
+        </p>
+        <pre>
+          <code>
+            {'<Button variant="' +
+              variant +
+              '" size="' +
+              size +
+              '"' +
+              (disabled ? " disabled" : "") +
+              (loading ? " loading" : "") +
+              " onPress={save}>{" +
+              JSON.stringify(label || "Save changes") +
+              "}</Button>"}
+          </code>
+        </pre>
       </Stack>
       <Stack>
         <h3>Props</h3>
@@ -136,8 +143,7 @@ export function Buttons({
     [saved, save] = useState(false),
     [notice, notify] = useState(""),
     [dialog, show] = useState("");
-  const trigger = useRef<HTMLButtonElement>(null),
-    timer = useRef<number>(undefined),
+  const timer = useRef<number>(undefined),
     sync = useRef<number>(undefined);
   useEffect(
     () => () => {
@@ -154,11 +160,14 @@ export function Buttons({
   return (
     <section id="buttons">
       <div className="cap">
-        <span>07</span>
         <h2>
           <button
             className="inspect-title"
-            onClick={inspect}
+            type="button"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              inspect();
+            }}
             aria-expanded={expanded}
           >
             Buttons
@@ -167,29 +176,9 @@ export function Buttons({
         <span style={{ marginLeft: "auto" }}>
           Four variants · five states · three sizes
         </span>
-        <button
-          ref={trigger}
-          className="inspect"
-          onClick={inspect}
-          aria-expanded={expanded}
-          aria-label="Button details"
-        >
-          <PanelRight size={16} />
-          Details
-        </button>
       </div>
-      <div
-        className="frame"
-        onClick={(e) => {
-          if (
-            !(e.target as Element).closest("button,input,select,a,label") &&
-            !window.getSelection()?.toString()
-          ) {
-            trigger.current?.focus({ preventScroll: true });
-            inspect();
-          }
-        }}
-      >
+      <div className="frame">
+        {" "}
         <div className="matrix">
           <span />
           {variants.map((v) => (
@@ -303,8 +292,7 @@ export function Motion() {
   return (
     <section id="motion">
       <div className="cap">
-        <span>06</span>
-        <h2>Motion</h2>
+        <FoundationTitle topic="Motion" />
       </div>
       <Row gap={32} className="frame">
         <Stack gap={8}>

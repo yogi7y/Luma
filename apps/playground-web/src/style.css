@@ -101,7 +101,8 @@ header {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 12px 18px;
+  padding: 12px 16px;
+  corner-shape: squircle;
   border-radius: 17px;
   border: none;
   background: var(--ink);
@@ -110,21 +111,16 @@ header {
   font: var(--label-md);
 }
 .luma {
-  --unit: clamp(24px, 2.35vw, 50px);
-  --g: clamp(26px, 3.4vw, 84px);
+  --unit: 32px;
 }
 .cap {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 13px;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
   color: var(--mute);
   font: var(--caption);
-  padding-right: max(0px, 68px - var(--g));
-}
-.cap > span:first-child {
-  min-width: 19px;
-  font: var(--code-sm);
 }
 .cap h2 {
   color: var(--ink);
@@ -137,7 +133,8 @@ header {
 }
 .frame {
   background: var(--paper);
-  padding: var(--unit) max(var(--unit), calc(64px - var(--g)));
+  padding: var(--unit);
+  min-width: 0;
   box-shadow:
     0 1px 3px #00000006,
     0 0 0 1px #1111110a;
@@ -192,11 +189,11 @@ header {
 .elevations {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 24px;
   flex-wrap: wrap;
 }
 .elevations span {
-  padding: 18px 24px;
+  padding: 16px 24px;
   border-radius: 17px;
   corner-shape: squircle;
   background: var(--background-elevated);
@@ -226,7 +223,7 @@ header {
   grid-template-columns: minmax(90px, 0.72fr) repeat(4, minmax(121px, 1fr));
   align-items: center;
   justify-items: start;
-  gap: 15.12px 10px;
+  gap: 16px 12px;
 }
 .matrix .lu-btn {
   min-width: 114px;
@@ -279,10 +276,10 @@ header {
 }
 @media (max-width: 960px) {
   .matrix {
-    padding: 7px;
+    padding: 8px;
     min-width: 560px;
     grid-template-columns: 76px repeat(4, 1fr);
-    gap: 15px 6px;
+    gap: 16px 6px;
   }
   .matrix .lu-btn {
     padding-inline: 8px;
@@ -293,31 +290,71 @@ header {
 .frame > .dimensions {
   padding: 0;
 }
-.inspect,
-.inspect-title {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+@media (max-width: 960px) {
+  .luma {
+    --unit: 24px;
+  }
 }
-.inspect {
+@media (max-width: 700px) {
+  .luma {
+    --unit: 16px;
+  }
+}
+.luma main :is(h2, h3, h4) > button:not(.lu-btn),
+.luma .inspect-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font: var(--label-md);
-  color: var(--brand);
-}
-.inspect:hover,
-.inspect-title:hover {
-  text-decoration: underline;
-}
-#buttons .cap {
-  flex-wrap: wrap;
-}
-#buttons .frame {
+  gap: 8px;
+  min-height: 32px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
   cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  scroll-margin-top: 152px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+}
+.luma
+  main
+  :is(h2, h3, h4)
+  > button:not(.lu-btn):is(:hover, :focus-visible, [aria-expanded="true"]),
+.luma .inspect-title:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--brand);
+  text-decoration-color: currentColor;
+}
+.luma main :is(h2, h3, h4) > button:focus-visible,
+.luma .inspect-title:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.sample-group .lu-switch {
+  align-self: flex-start;
+}
+.lu-content pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  background: var(--soft);
+  border-radius: 17px;
+  corner-shape: squircle;
+  padding: 16px;
+}
+.lu-content :is(code, pre) {
+  font: var(--code-md);
+  font-variant-numeric: tabular-nums;
+}
+.lu-content label:has(> select) {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font: var(--label-md);
 }
 .lu-content .lu-btn {
   white-space: normal;
@@ -332,19 +369,6 @@ header {
   min-height: 34px;
   padding-block: 4px;
 }
-.sample-link {
-  min-height: 36px;
-  width: 100%;
-}
-.sample-link > span {
-  margin-right: auto;
-  color: var(--ink);
-}
-.sample-link:hover {
-  background: var(--soft);
-  border-radius: 12px;
-}
-
 .theme-select {
   position: relative;
   display: inline-flex;

@@ -1,3 +1,4 @@
+import { FoundationTitle } from "./FoundationGuide";
 import { roleNames, typography, type Role } from "@luma/core";
 import "./TypeScale.css";
 
@@ -25,8 +26,7 @@ export function TypeScale() {
   return (
     <section id="type">
       <div className="cap">
-        <span className="num">01</span>
-        <h2>Type scale</h2>
+        <FoundationTitle topic="Type scale" />
         <span className="tail">Figtree · Size / line height in px</span>
       </div>
       <div className="frame">

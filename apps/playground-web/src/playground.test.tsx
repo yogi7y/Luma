@@ -82,7 +82,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     ).toBeNull();
     const fav = screen.getByLabelText("Favorite");
     await user.click(fav);
-    const trigger = screen.getByLabelText("Button details");
+    const trigger = screen.getByRole("button", { name: "Buttons" });
     trigger.focus();
     await user.keyboard("{Enter}");
     const pane = screen.getByRole("region", { name: "Button details" });
@@ -165,13 +165,25 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       "Chart",
       "Canvas",
     ]) {
-      const trigger = screen.getByRole("button", { name: "Inspect " + name });
+      const group =
+        name === "Canvas"
+          ? document.querySelector("#canvas-example")!
+          : screen
+              .getByText(
+                ["Chart", "Tabs"].includes(name) ? "Activity" : "Inputs",
+              )
+              .closest("section")!;
+      const trigger = within(group as HTMLElement).getByRole("button", {
+        name,
+      });
       trigger.focus();
       await user.keyboard("{Enter}");
       const pane = screen.getByRole("region", { name: name + " details" });
       const info = within(pane);
       for (const title of ["Live preview", "Controls", "Usage", "Props"])
         expect(info.getByText(title)).toBeTruthy();
+      expect(pane.querySelector("pre code")?.textContent).toContain("<" + name);
+      expect(info.getByText("Usage").nextElementSibling?.tagName).toBe("P");
       if (name === "CurrencyField") {
         await user.click(info.getByText("Clear value"));
         expect(
@@ -190,5 +202,57 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       expect(document.activeElement).toBe(trigger);
     }
     expect((amount as HTMLInputElement).value).toBe("20.75");
+  });
+  it("opens every foundation from its heading, preserving keyboard focus and the examples", async () => {
+    const user = mount("foundations");
+    const examples = new Set();
+    expect(document.querySelector(".num,.cg-num")).toBeNull();
+    for (const topic of [
+      "Type scale",
+      "Colors",
+      "Color palette",
+      "Semantic colors",
+      "Spacing",
+      "Border radius",
+      "Elevation",
+      "Motion",
+    ]) {
+      const heading = screen.getByRole("heading", { name: topic });
+      const trigger = within(heading).getByRole("button", { name: topic });
+      trigger.focus();
+      await user.keyboard("{Enter}");
+      const pane = screen.getByRole("region", { name: topic + " details" });
+      for (const name of ["Rules", "Configuration", "Usage"])
+        expect(within(pane).getByText(name)).toBeTruthy();
+      expect(document.activeElement).toBe(within(pane).getByRole("separator"));
+      const example = pane.querySelector("pre code")?.textContent;
+      expect(example).toContain("@luma/");
+      examples.add(example);
+      await user.keyboard("{Escape}");
+      expect(document.activeElement).toBe(trigger);
+    }
+    expect(examples.size).toBe(8);
+  });
+  it("replaces the Button inspector with Checkbox and restores the latest heading on Escape", async () => {
+    const user = mount();
+    const first = screen.getByRole("button", { name: "Buttons" });
+    const next = screen.getByRole("button", { name: "Checkbox" });
+    expect(screen.queryByText("Details")).toBeNull();
+    await user.click(first);
+    expect(screen.getByRole("region", { name: "Button details" })).toBeTruthy();
+    next.focus();
+    await user.keyboard(" ");
+    expect(
+      screen.getByRole("region", { name: "Checkbox details" }),
+    ).toBeTruthy();
+    expect(document.querySelectorAll(".lu-canvas:not([hidden])")).toHaveLength(
+      1,
+    );
+    expect(first.getAttribute("aria-expanded")).toBe("false");
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(next);
+    expect(document.querySelectorAll(".lu-canvas:not([hidden])")).toHaveLength(
+      0,
+    );
   });
 });

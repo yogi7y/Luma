@@ -1,3 +1,8 @@
+import {
+  FoundationGuide,
+  FoundationTitle,
+  type Topic,
+} from "./FoundationGuide";
 import { CollectionsGallery } from "./CollectionsGallery";
 import { ControlsGallery } from "./ControlsGallery";
 import { FeedbackGallery } from "./FeedbackGallery";
@@ -45,19 +50,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     </section>
   );
 }
-export function Cap({
-  number,
-  title,
-  tail,
-}: {
-  number: string;
-  title: string;
-  tail?: string;
-}) {
+export function Cap({ title, tail }: { title: Topic; tail?: string }) {
   return (
     <div className="cap">
-      <span>{number}</span>
-      <h2>{title}</h2>
+      <FoundationTitle topic={title} />
       <span>{tail}</span>
     </div>
   );
@@ -66,7 +62,7 @@ export function Measures() {
   return (
     <>
       <section id="space">
-        <Cap number="03" title="Spacing" tail="4 px base · 2 px adjustment" />
+        <Cap title="Spacing" tail="4 px base · 2 px adjustment" />
         <div className="frame">
           <ul className="dimensions">
             {spacing.map((n) => (
@@ -79,11 +75,7 @@ export function Measures() {
         </div>
       </section>
       <section id="radius">
-        <Cap
-          number="04"
-          title="Border radius"
-          tail="Continuous corners · Squircle"
-        />
+        <Cap title="Border radius" tail="Continuous corners · Squircle" />
         <div className="frame">
           <ul className="dimensions">
             {radii.map((n) => (
@@ -98,7 +90,7 @@ export function Measures() {
         </div>
       </section>
       <section id="elevation">
-        <Cap number="05" title="Elevation" />
+        <Cap title="Elevation" />
         <div className="frame elevations">
           {["Surface", "Control", "Menu", "Dialog"].map((n) => (
             <span key={n}>{n}</span>
@@ -108,14 +100,24 @@ export function Measures() {
     </>
   );
 }
-export function Foundations({ theme }: { theme: Theme }) {
+export function Foundations({
+  theme,
+  onTheme,
+}: {
+  theme: Theme;
+  onTheme: (theme: Theme) => void;
+}) {
   return (
-    <>
+    <FoundationGuide
+      themeControl={
+        <ThemeSelect label="Canvas theme" theme={theme} onChange={onTheme} />
+      }
+    >
       <TypeScale />
       <ColorGuide theme={theme} />
       <Measures />
       <Motion />
-    </>
+    </FoundationGuide>
   );
 }
 function ThemeSelect({
@@ -181,7 +183,7 @@ export function Components({
       <ControlsGallery />
       <div className="grid">
         <Section title="Inputs">
-          <Card>
+          <Card gap={24} className="sample-group">
             {sample(
               "Field",
               <Field label="Receipt note" defaultValue="Studio supplies" />,
@@ -210,7 +212,7 @@ export function Components({
           </Card>
         </Section>
         <Section title="Activity">
-          <Card>
+          <Card gap={24} className="sample-group">
             {sample(
               "Tabs",
               <Tabs
@@ -237,26 +239,38 @@ export function Components({
           </Card>
         </Section>
       </div>
-      <Section title="Canvas">
+      <section id="canvas-example">
+        <div className="cap">
+          <h2>
+            <button
+              type="button"
+              className="inspect-title"
+              aria-expanded={panel === "Canvas" && !collapsed}
+              onClick={(e) => {
+                e.currentTarget.focus({ preventScroll: true });
+                reveal("Canvas");
+              }}
+            >
+              Canvas
+            </button>
+          </h2>
+        </div>
         <Card>
-          {sample(
-            "Canvas",
-            <Row>
-              {(["Floating", "Flush"] as const).map((v) => (
-                <Button
-                  key={v}
-                  aria-expanded={panel === v && !collapsed}
-                  onPress={() => reveal(v)}
-                >
-                  <PanelRight size={16} />
-                  {v}
-                </Button>
-              ))}
-            </Row>,
-          )}
+          <Row>
+            {(["Floating", "Flush"] as const).map((v) => (
+              <Button
+                key={v}
+                aria-expanded={panel === v && !collapsed}
+                onPress={() => reveal(v)}
+              >
+                <PanelRight size={16} />
+                {v}
+              </Button>
+            ))}
+          </Row>
           <p>Drag the divider or focus it and use the left and right arrows.</p>
         </Card>
-      </Section>
+      </section>
       <FeedbackGallery />
       <CollectionsGallery />
       <Canvas
@@ -364,14 +378,14 @@ export function App() {
         </Row>
       </header>
       {page < 2 && (
-        <main>
+        <main data-canvas-group="">
           <Stack gap={8}>
             <h1>{pages[page]}</h1>
             <p>{descriptions[page]}</p>
           </Stack>
           {
             [
-              <Foundations theme={theme} />,
+              <Foundations theme={theme} onTheme={setTheme} />,
               <Components theme={theme} onTheme={setTheme} />,
             ][page]
           }
