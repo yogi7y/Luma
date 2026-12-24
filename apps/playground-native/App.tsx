@@ -458,6 +458,7 @@ function Swatch({
 }
 
 function Example({ name }: { name: string }) {
+  const insets = useSafeAreaInsets();
   const [enabled, setEnabled] = useState(true),
     [loading, setLoading] = useState(false),
     [value, setValue] = useState(""),
@@ -684,6 +685,8 @@ function Example({ name }: { name: string }) {
         <>
           <Button onPress={() => show(true)}>{`Open ${name}`}</Button>
           <Panel
+            topInset={insets.top}
+            bottomInset={insets.bottom}
             visible={visible}
             title="Trip details"
             onClose={() => show(false)}
