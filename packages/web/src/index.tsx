@@ -317,7 +317,7 @@ export function Dialog({
     </dialog>
   );
 }
-export { Canvas, type CanvasProps } from "./Canvas.js";
+export { Canvas, dismissCanvasGroup, type CanvasProps } from "./Canvas.js";
 export { CommandMenu } from "./CommandMenu.js";
 type ChartProps = { data: Point[]; unit: string };
 export function Chart({ data, unit }: ChartProps) {

@@ -30,6 +30,7 @@ import {
   DateRange,
   Switch,
   Canvas,
+  dismissCanvasGroup,
   CommandMenu,
   Chart,
 } from "@luma/web";
@@ -284,7 +285,11 @@ export function Components({
     </>
   );
 }
+function isCollectionLink(hash: string) {
+  return hash === "#table" || hash === "#filters";
+}
 function pageIndex(hash: string) {
+  if (isCollectionLink(hash)) return pages.indexOf("Components");
   return Math.max(
     0,
     pages.findIndex((p) => p.toLowerCase() === hash.slice(1).split("/")[0]),
@@ -338,6 +343,17 @@ export function App() {
   const heading = React.useRef<HTMLHeadingElement>(null);
   const [navigation, requestFocus] = useState(0);
   useEffect(() => {
+    const group = heading.current?.closest("[data-canvas-group]");
+    if (group && isCollectionLink(location.hash)) {
+      previousRoute.current = location.hash;
+      dismissCanvasGroup(group);
+      const target = group.querySelector<HTMLButtonElement>(
+        location.hash + " h2 .inspect-title",
+      );
+      target?.scrollIntoView?.({ block: "start" });
+      target?.focus({ preventScroll: true });
+      return;
+    }
     if (navigation) {
       const from = previousRoute.current;
       previousRoute.current = location.hash;
@@ -441,7 +457,33 @@ export function App() {
         </Row>
       </header>
       {page < 3 && (
-        <main data-canvas-group="">
+        <main
+          data-canvas-group=""
+          onClick={(event) => {
+            if (
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            const link =
+              event.target instanceof Element
+                ? event.target.closest("a")
+                : null;
+            // Re-activating the current fragment does not dispatch hashchange.
+            if (
+              link &&
+              link.getAttribute("href") === location.hash &&
+              isCollectionLink(location.hash)
+            ) {
+              event.preventDefault();
+              requestFocus((n) => n + 1);
+            }
+          }}
+        >
           <Stack gap={8}>
             <h1 ref={heading} tabIndex={-1}>
               {pages[page]}

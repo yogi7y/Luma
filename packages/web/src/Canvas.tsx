@@ -6,6 +6,9 @@ import {
   type ReactNode,
 } from "react";
 const activePanels = new WeakMap<Element, () => void>();
+export function dismissCanvasGroup(group: Element) {
+  activePanels.get(group)?.();
+}
 type Mode = "normal" | "full" | "collapsed" | "closed";
 export type CanvasProps = {
   title: string;
@@ -125,7 +128,12 @@ export function Canvas({
       if (handle.hasPointerCapture?.(id)) handle.releasePointerCapture(id);
     }
     const group = el.closest("[data-canvas-group]");
+    function releaseGroup() {
+      if (group && activePanels.get(group) === dismissForReplacement)
+        activePanels.delete(group);
+    }
     function dismissForReplacement() {
+      releaseGroup();
       // The next panel owns focus. Returning to the previous trigger would steal it.
       origin = null;
       detach();
@@ -149,6 +157,7 @@ export function Canvas({
         set("normal");
         handle.focus({ preventScroll: true });
       } else if (state !== "closed") {
+        releaseGroup();
         set("closed");
         origin?.focus({ preventScroll: true });
         origin = null;
@@ -308,8 +317,7 @@ export function Canvas({
       options,
     );
     return () => {
-      if (group && activePanels.get(group) === dismissForReplacement)
-        activePanels.delete(group);
+      releaseGroup();
       controller.abort();
       cancelAnimationFrame(frame);
       if (el.contains(document.activeElement))

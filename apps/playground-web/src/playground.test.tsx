@@ -297,6 +297,44 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       0,
     );
   });
+  it.each(["Table", "Filters"])(
+    "opens and refocuses %s via deep link, List and ListItem navigation",
+    async (title) => {
+      const id = title.toLowerCase();
+      const scroll = vi.fn();
+      Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+        configurable: true,
+        value: scroll,
+      });
+      try {
+        const user = mount(id);
+        const target = () => document.querySelector("#" + id + " h2 button");
+        expect(target()).not.toBeNull();
+        expect(document.activeElement).toBe(target());
+        expect(scroll.mock.contexts.at(-1)).toBe(target());
+        for (const name of ["List", "ListItem"]) {
+          await user.click(screen.getByRole("button", { name }));
+          const pane = within(
+            screen.getByRole("region", { name: name + " details" }),
+          );
+          await user.click(pane.getByText("Navigation"));
+          const link = pane.getByRole("link", { name: new RegExp(title) });
+          scroll.mockClear();
+          link.focus();
+          await user.keyboard("{Enter}");
+          await waitFor(() => expect(document.activeElement).toBe(target()));
+          expect(location.hash).toBe("#" + id);
+          expect(scroll.mock.contexts.at(-1)).toBe(target());
+          expect(
+            screen.queryByRole("region", { name: name + " details" }),
+          ).toBeNull();
+          await user.click(screen.getByRole("button", { name: "Components" }));
+        }
+      } finally {
+        Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+      }
+    },
+  );
   it("routes breadcrumbs to the visible destination heading, including the current page", async () => {
     const user = mount();
     const nav = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
