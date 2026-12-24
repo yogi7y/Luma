@@ -1,4 +1,4 @@
-import { activity, documents } from "../gallery-data";
+import { activity, documents } from "./gallery-data";
 import { IconGallery } from "./IconGallery";
 import { examples, usage, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";

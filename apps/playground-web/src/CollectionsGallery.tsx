@@ -1,4 +1,4 @@
-import { activity, documents } from "../../gallery-data";
+import { activity, documents } from "../../playground-native/gallery-data";
 import { Approval, approvalDescription } from "./Approval";
 import { useState, type ComponentProps } from "react";
 import {
