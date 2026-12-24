@@ -1,0 +1,75 @@
+.lu-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  width: fit-content;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 17px;
+  corner-shape: squircle;
+}
+.lu-tabs .lu-btn {
+  isolation: isolate;
+  min-width: 0;
+  min-height: 36px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
+  border-radius: 14px;
+  color: var(--mute);
+}
+.lu-tabs .lu-btn:is([aria-pressed="true"], [aria-selected="true"]) {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+}
+.lu-tab-indicator {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--paper);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.lu-tabs[data-variant="underline"],
+.lu-tabs[data-variant="pill"] {
+  padding: 0;
+  background: transparent;
+}
+.lu-tabs[data-variant="underline"] {
+  width: 100%;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+}
+.lu-tabs[data-variant="underline"] .lu-btn {
+  min-height: 44px;
+}
+.lu-tabs[data-variant="underline"] .lu-tab-indicator {
+  top: auto;
+  bottom: -2px;
+  height: 2px;
+  background: var(--brand);
+  box-shadow: none;
+}
+.lu-tabs[data-variant="pill"] .lu-btn {
+  border-radius: 999px;
+  corner-shape: round;
+  border-color: var(--edge);
+}
+.lu-tabs[data-variant="pill"] .lu-tab-indicator {
+  background: var(--background-selected);
+  box-shadow: none;
+}
+.lu-tabs[data-variant="pill"]
+  .lu-btn:is([aria-pressed="true"], [aria-selected="true"]) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+@media (forced-colors: active) {
+  .lu-tab-indicator {
+    outline: 2px solid Highlight;
+  }
+}

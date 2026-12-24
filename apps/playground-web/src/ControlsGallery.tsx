@@ -1,5 +1,7 @@
-import { useState, type ComponentProps } from "react";
+import { CodeBlock } from "./CodeBlock";
+import { useId, useState, type ComponentProps } from "react";
 import {
+  Tabs,
   Dropdown,
   Canvas,
   Card,
@@ -8,7 +10,6 @@ import {
   Select,
   Stack,
   Switch,
-  Tabs,
   Breadcrumbs,
   Checkbox,
   Chip,
@@ -31,7 +32,64 @@ const files = [
   "Launch copy",
   "Brand assets",
 ];
-const filters = ["All files", "Shared", "Starred"];
+const variants = ["segmented", "underline", "pill"] as const;
+type Variant = (typeof variants)[number];
+const tabExamples = {
+  segmented: {
+    title: "Segmented",
+    label: "Booking status",
+    views: {
+      Upcoming: "Studio visit · Friday, 10:00 am",
+      Past: "Design review · Monday, 2:30 pm",
+      Cancelled: "No cancelled bookings",
+    },
+  },
+  underline: {
+    title: "Underline",
+    label: "Project details",
+    views: {
+      Overview: "Website refresh · 12 of 18 tasks complete",
+      Updates: "Maya updated the launch checklist.",
+      Files: "Launch checklist · Brand assets",
+    },
+  },
+  pill: {
+    title: "Pill",
+    label: "Inbox",
+    views: {
+      All: "8 conversations",
+      Unread: "3 unread conversations",
+      Flagged: "2 flagged conversations",
+    },
+  },
+};
+function TabExample({ variant }: { variant: Variant }) {
+  const panelId = useId();
+  const { label, views } = tabExamples[variant];
+  const options = Object.keys(views);
+  const [value, setValue] = useState(options[0]);
+  return (
+    <Stack gap={16}>
+      <Tabs
+        label={label}
+        panelId={panelId}
+        variant={variant}
+        options={options}
+        value={value}
+        onChange={setValue}
+      />
+      <div
+        role="tabpanel"
+        id={panelId}
+        aria-label={value}
+        tabIndex={0}
+        style={{ font: "var(--body-sm)", color: "var(--mute)" }}
+      >
+        {(views as Record<string, string>)[value]}
+      </div>
+    </Stack>
+  );
+}
 const details = {
   Checkbox: {
     purpose: "Choose independent preferences.",
@@ -113,10 +171,12 @@ const details = {
     variants: "Linked ancestors and current page",
   },
   Tabs: {
-    purpose: "Switch between file views.",
-    usage: "Reset pagination when the active view changes.",
-    code: '<Tabs options={["All", "Shared"]} value={view} onChange={setView} />',
-    variants: "Active and inactive views",
+    purpose: "Switch between related views without leaving the page.",
+    usage:
+      "Give the group a label. Use Left and Right to cycle through options, or Home and End to jump. Supply panelId when the tabs control a labelled tabpanel.",
+    code: '<Tabs variant="segmented" label="Inbox" options={["All", "Unread"]} value={view} onChange={setView} />',
+    variants:
+      "Segmented for compact choices, underline for page sections and pill for filters.",
   },
   SearchField: {
     purpose: "Filter a collection as the user types.",
@@ -127,9 +187,11 @@ const details = {
   },
   Pagination: {
     purpose: "Browse a list one page at a time.",
-    usage: "Start at page one and update the page count after filtering.",
-    code: "<Pagination page={page} pages={3} onChange={setPage} />",
-    variants: "First, middle and last pages",
+    usage:
+      "Start at page one and reset after filtering. For more than seven pages, enter a page number and press Enter to jump.",
+    code: "<Pagination page={page} pages={48} onChange={setPage} />",
+    variants:
+      "Previous and Next, numbered pages, and a jump field for longer lists.",
   },
 };
 const components = {
@@ -173,7 +235,12 @@ const props = {
   Switch: toggle,
   Chip: { ...toggle, disabled },
   RadioGroup: { ...choice, label, disabled },
-  Tabs: choice,
+  Tabs: {
+    ...choice,
+    label: ["string", "View"],
+    variant: ['"segmented" | "underline" | "pill"', "segmented"],
+    panelId: ["string", "Optional"],
+  },
   SegmentedControl: { ...choice, label },
   Select: { ...choice, label },
   Slider: {
@@ -259,13 +326,12 @@ export function ControlsGallery({
     [role, assign] = useState("Editor"),
     [notes, edit] = useState(""),
     [date, pick] = useState(() => new Date()),
-    [filter, select] = useState(filters[0]),
+    [variant, setVariant] = useState<Variant>("segmented"),
     [page, go] = useState(1),
+    [previewPage, previewGo] = useState(12),
     [query, search] = useState("");
-  const matches = files.filter(
-    (name, i) =>
-      (filter === filters[0] || i % 2 === filters.indexOf(filter) - 1) &&
-      name.toLowerCase().includes(query.trim().toLowerCase()),
+  const matches = files.filter((name) =>
+    name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const examples = {
     Checkbox: (
@@ -400,14 +466,18 @@ export function ControlsGallery({
       />
     ),
     Tabs: (
-      <Tabs
-        options={filters}
-        value={filter}
-        onChange={(next) => {
-          select(next);
-          go(1);
-        }}
-      />
+      <Stack gap={20}>
+        <label className="lu-label">
+          Variant
+          <Select
+            label="Variant"
+            options={variants}
+            value={variant}
+            onChange={setVariant}
+          />
+        </label>
+        <TabExample key={variant} variant={variant} />
+      </Stack>
     ),
     SearchField: (
       <SearchField
@@ -422,7 +492,7 @@ export function ControlsGallery({
     Pagination: (
       <Pagination
         page={page}
-        pages={Math.max(1, Math.ceil(matches.length / 3))}
+        pages={Math.ceil(matches.length / 3)}
         onChange={go}
       />
     ),
@@ -445,23 +515,26 @@ export function ControlsGallery({
         : "No matching files"}
     </div>
   );
+  function trigger(name: Name) {
+    return (
+      <button
+        type="button"
+        className="inspect-title"
+        aria-expanded={detail === name}
+        onClick={(e) => {
+          e.currentTarget.focus({ preventScroll: true });
+          inspect(name);
+          show((n) => n + 1);
+        }}
+      >
+        {name}
+      </button>
+    );
+  }
   function sample(name: Name) {
     return (
       <Stack gap={8} key={name}>
-        <h3>
-          <button
-            type="button"
-            className="inspect-title"
-            aria-expanded={detail === name}
-            onClick={(e) => {
-              e.currentTarget.focus({ preventScroll: true });
-              inspect(name);
-              show((n) => n + 1);
-            }}
-          >
-            {name}
-          </button>
-        </h3>
+        <h3>{trigger(name)}</h3>
         {examples[name]}
         {name === "Field" && workspace}
       </Stack>
@@ -472,7 +545,6 @@ export function ControlsGallery({
       <section id="selection">
         <div className="cap">
           <h2>Selection &amp; input</h2>
-          <span>Try Tab, Space and the arrow keys</span>
         </div>
         <div className="grid">
           <Card gap={24}>
@@ -491,10 +563,22 @@ export function ControlsGallery({
           </Card>
         </div>
       </section>
+      <section id="tabs">
+        <div className="cap">
+          <h2>{trigger("Tabs")}</h2>
+        </div>
+        <div className="grid">
+          {variants.map((mode) => (
+            <Card key={mode} gap={16}>
+              <strong>{tabExamples[mode].title}</strong>
+              <TabExample variant={mode} />
+            </Card>
+          ))}
+        </div>
+      </section>
       <section id="calendar">
         <div className="cap">
           <h2>Date picker &amp; navigation</h2>
-          <span>Calendar · tabs · breadcrumbs · pagination</span>
         </div>
         <div className="grid">
           <Card gap={24}>
@@ -502,7 +586,6 @@ export function ControlsGallery({
             {sample("Breadcrumbs")}
           </Card>
           <Card gap={24}>
-            {sample("Tabs")}
             {sample("SearchField")}
             {results}
             {sample("Pagination")}
@@ -518,27 +601,23 @@ export function ControlsGallery({
           <Stack gap={20} key={detail}>
             <p>{details[detail].purpose}</p>
             <h3>Live preview</h3>
-            {examples[detail]}
+            {detail === "Pagination" ? (
+              <Pagination page={previewPage} pages={48} onChange={previewGo} />
+            ) : (
+              examples[detail]
+            )}
             {detail === "Field" && workspace}
-            {["Tabs", "SearchField", "Pagination"].includes(detail) && results}
+            {detail === "SearchField" && results}
             <Stack gap={8}>
               <h3>Usage</h3>
               <p>{details[detail].usage}</p>
-              <pre
-                style={{
-                  whiteSpace: "pre-wrap",
-                  overflowWrap: "anywhere",
-                  padding: 16,
-                  margin: 0,
-                  background: "var(--soft)",
-                  borderRadius: 17,
-                  cornerShape: "squircle",
-                }}
-              >
-                <code style={{ font: "var(--code-sm)" }}>
-                  {details[detail].code}
-                </code>
-              </pre>
+              <CodeBlock
+                code={
+                  detail === "Tabs"
+                    ? details.Tabs.code.replace("segmented", variant)
+                    : details[detail].code
+                }
+              />
             </Stack>
             <h3>Props</h3>
             {Object.entries(props[detail]).map(([key, [type, status]]) => (

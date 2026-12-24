@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LumaProvider, DatePicker, Dropdown } from "@luma/web";
+import { LumaProvider, DatePicker, Dropdown, Pagination } from "@luma/web";
 
 import { ControlsGallery } from "./ControlsGallery";
 afterEach(cleanup);
@@ -48,7 +48,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     ).toBe("Ready");
     await user.click(screen.getByText("Next"));
     expect(screen.getByText("Roadmap")).toBeTruthy();
-    await user.click(screen.getByText("Shared"));
+    await user.type(screen.getByRole("searchbox"), "e");
     expect(screen.getByText("Page 1 of 2")).toBeTruthy();
     const trigger = screen.getByRole("button", { name: "Checkbox" });
     await user.click(trigger);
@@ -89,7 +89,8 @@ it("opens every control with a working preview and documentation", async () => {
     </LumaProvider>,
   );
   const triggers = screen
-    .getAllByRole("heading", { level: 3 })
+    .getAllByRole("heading")
+    .filter((heading) => within(heading).queryByRole("button"))
     .map((heading) => within(heading).getByRole("button"));
   expect(triggers).toHaveLength(15);
   for (const button of triggers) {
@@ -108,8 +109,8 @@ it("opens every control with a working preview and documentation", async () => {
       ),
     ).toBeTruthy();
     if (button.textContent !== "Breadcrumbs")
-      expect(pane.getByText("onChange")).toBeTruthy();
-    await user.click(pane.getByLabelText("Close canvas"));
+      expect(pane.getByText("onChange", { selector: "strong" })).toBeTruthy();
+    await user.keyboard("{Escape}");
     expect(document.activeElement).toBe(button);
   }
 });
@@ -235,4 +236,73 @@ it("supports select-only and disabled dropdowns", async () => {
   expect(onChange).toHaveBeenCalledWith("London");
   await user.click(screen.getByLabelText("Locked"));
   expect(screen.queryByRole("listbox")).toBeNull();
+});
+it.each(["Sage Light", "Rose Dark"] as const)(
+  "keeps all tab demos independent and switches inspector variants in %s",
+  async (theme) => {
+    const user = userEvent.setup();
+    render(
+      <LumaProvider theme={theme}>
+        <ControlsGallery />
+      </LumaProvider>,
+    );
+    const tabs = within(
+      screen.getByRole("tablist", { name: "Project details" }),
+    );
+    tabs.getByRole("tab", { selected: true }).focus();
+    await user.keyboard("{End}");
+    expect(document.activeElement).toBe(
+      tabs.getByRole("tab", { name: "Files", selected: true }),
+    );
+    expect(
+      screen.getByRole("tabpanel", { name: "Files" }).textContent,
+    ).toContain("Brand assets");
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(
+      tabs.getByRole("tab", { name: "Overview" }),
+    );
+    await user.keyboard("{ArrowLeft}{Home}{ArrowRight}");
+    expect(document.activeElement).toBe(
+      tabs.getByRole("tab", { name: "Updates" }),
+    );
+    expect(
+      screen.getByRole("tab", { name: "Upcoming", selected: true }),
+    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Tabs" }));
+    const pane = within(screen.getByRole("region", { name: "Tabs details" }));
+    await user.selectOptions(pane.getByLabelText("Variant"), "pill");
+    await user.click(pane.getByRole("tab", { name: "Unread" }));
+    expect(pane.getByRole("tabpanel").textContent).toContain("3 unread");
+    expect(
+      screen.getByRole("tab", { name: "Updates", selected: true }),
+    ).toBeTruthy();
+  },
+);
+it("bounds long pagination, exposes direct jumps and clamps stale pages", async () => {
+  const user = userEvent.setup(),
+    onChange = vi.fn();
+  const view = (page: number, pages: number) => (
+    <LumaProvider>
+      <Pagination page={page} pages={pages} onChange={onChange} />
+    </LumaProvider>
+  );
+  const { rerender } = render(view(500, 1000));
+  expect(screen.getAllByRole("button").length).toBeLessThanOrEqual(9);
+  expect(screen.getByRole("button", { current: "page" }).textContent).toBe(
+    "500",
+  );
+  await user.click(screen.getByRole("button", { name: "Page 1000" }));
+  expect(onChange).toHaveBeenCalledWith(1000);
+  const jump = screen.getByRole("spinbutton", { name: "Go to page" });
+  await user.click(jump);
+  await user.keyboard("723{Enter}");
+  expect(onChange).toHaveBeenLastCalledWith(723);
+  rerender(view(500, 4));
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: "Next" }).disabled,
+  ).toBe(true);
+  await user.click(screen.getByRole("button", { name: "Previous" }));
+  expect(onChange).toHaveBeenLastCalledWith(3);
+  rerender(view(1, 0));
+  expect(screen.queryByRole("navigation")).toBeNull();
 });

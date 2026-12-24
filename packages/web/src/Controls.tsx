@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useId,
   useLayoutEffect,
   useRef,
@@ -12,6 +13,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Ellipsis,
   Minus,
   Search,
   X,
@@ -101,15 +103,8 @@ export function RadioGroup<T extends string>({
     </Row>
   );
 }
-export function SegmentedControl<T extends string>({
-  label,
-  ...props
-}: Group<T>) {
-  return (
-    <div role="group" aria-label={label} className="lu-segments">
-      <Tabs {...props} />
-    </div>
-  );
+export function SegmentedControl<T extends string>(props: Group<T>) {
+  return <Tabs {...props} variant="segmented" />;
 }
 export function Slider({
   label,
@@ -260,31 +255,99 @@ export function Pagination({
   onChange: (page: number) => void;
   label?: string;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const total = Number.isFinite(pages) ? Math.max(0, Math.floor(pages)) : 0;
+  if (!total) return null;
+  const current = Number.isFinite(page)
+    ? Math.min(total, Math.max(1, Math.floor(page)))
+    : 1;
+  const start = Math.max(2, Math.min(current - 1, total - 3));
+  const visible =
+    total <= 7
+      ? Array.from({ length: total }, (_, i) => i + 1)
+      : [1, start, start + 1, start + 2, total];
   return (
-    <nav aria-label={label}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <small aria-live="polite">
-          Page {page} of {pages}
-        </small>
-        <Row gap={8}>
+    <nav aria-label={label} className="lu-pagination">
+      <div className="lu-page-row">
+        {total > 7 ? (
+          <label className="lu-page-jump">
+            Page
+            <input
+              required
+              className="lu-field"
+              type="number"
+              inputMode="numeric"
+              aria-label="Go to page"
+              min={1}
+              max={total}
+              value={draft ?? current}
+              onChange={(event) => setDraft(event.target.value)}
+              onFocus={(event) => event.currentTarget.select()}
+              onBlur={() => setDraft(null)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && draft !== null) {
+                  event.preventDefault();
+                  setDraft(null);
+                }
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                const next = event.currentTarget.valueAsNumber;
+                if (!Number.isInteger(next) || next < 1 || next > total) {
+                  event.currentTarget.reportValidity();
+                  return;
+                }
+                setDraft(null);
+                if (next !== current) onChange(next);
+              }}
+            />
+            of {total}
+          </label>
+        ) : (
+          <small aria-live="polite" aria-atomic="true">
+            Page {current} of {total}
+          </small>
+        )}
+        <div className="lu-page-actions">
           <Button
             variant="secondary"
             size="small"
-            disabled={page <= 1}
-            onPress={() => onChange(page - 1)}
+            aria-label="Previous"
+            disabled={current === 1}
+            onPress={() => onChange(current - 1)}
           >
-            Previous
+            <ChevronLeft size={16} aria-hidden />
+            <span>Previous</span>
           </Button>
+          <div className="lu-page-numbers" data-compact={total <= 3}>
+            {visible.map((n, i) => (
+              <Fragment key={n}>
+                {n - visible[i - 1] > 1 && <Ellipsis size={16} aria-hidden />}
+                <Button
+                  variant="quiet"
+                  size="small"
+                  aria-label={"Page " + n}
+                  aria-current={n === current ? "page" : undefined}
+                  onPress={() => {
+                    if (n !== current) onChange(n);
+                  }}
+                >
+                  {n}
+                </Button>
+              </Fragment>
+            ))}
+          </div>
           <Button
             variant="secondary"
             size="small"
-            disabled={page >= pages}
-            onPress={() => onChange(page + 1)}
+            aria-label="Next"
+            disabled={current === total}
+            onPress={() => onChange(current + 1)}
           >
-            Next
+            <span>Next</span>
+            <ChevronRight size={16} aria-hidden />
           </Button>
-        </Row>
-      </Row>
+        </div>
+      </div>
     </nav>
   );
 }
