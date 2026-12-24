@@ -7,7 +7,15 @@ import {
   type TextareaHTMLAttributes,
   type InputHTMLAttributes,
 } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Search,
+  X,
+} from "lucide-react";
 import type { ChoiceProps, ValueProps } from "@luma/core";
 import { Button, Row, Stack, Status, Tabs } from "./index.js";
 
@@ -31,6 +39,7 @@ export function Checkbox({
   return (
     <label className="lu-choice">
       <input
+        className="lu-checkbox"
         ref={input}
         type="checkbox"
         checked={checked}
@@ -40,6 +49,13 @@ export function Checkbox({
           e.currentTarget.indeterminate = indeterminate;
         }}
       />
+      <span className="lu-mark" aria-hidden>
+        {indeterminate ? (
+          <Minus size={14} strokeWidth={3} />
+        ) : (
+          <Check size={14} strokeWidth={3} />
+        )}
+      </span>
       {label}
     </label>
   );
@@ -396,5 +412,180 @@ export function DatePicker({
         </Button>
       </Row>
     </Stack>
+  );
+}
+
+export type DropdownProps<T extends string> = {
+  label: string;
+  options: readonly T[];
+  value: T | null;
+  onChange: (value: T | null) => void;
+  disabledOptions?: readonly T[];
+  disabled?: boolean;
+  searchable?: boolean;
+  placeholder?: string;
+};
+
+export function Dropdown<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  disabledOptions = [],
+  disabled = false,
+  searchable = true,
+  placeholder = "Choose an option",
+}: DropdownProps<T>) {
+  const id = useId(),
+    input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<T | null>(null);
+  const open = query !== null && !disabled;
+  const term = query?.trim().toLowerCase() ?? "";
+  const matches = term
+    ? options.filter((option) => option.toLowerCase().includes(term))
+    : options;
+  const available = matches.filter(
+    (option) => !disabledOptions.includes(option),
+  );
+  const active =
+    highlight !== null && available.includes(highlight)
+      ? highlight
+      : available[0];
+  const activeId =
+    open && active !== undefined
+      ? id + "-" + matches.indexOf(active)
+      : undefined;
+  useLayoutEffect(() => {
+    if (activeId)
+      document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
+  }, [activeId, active]);
+  function expand() {
+    setQuery("");
+    setHighlight(value);
+    input.current?.focus();
+  }
+  function commit(option: T | null) {
+    setQuery(null);
+    input.current?.focus();
+    onChange(option);
+  }
+  function keyboard(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Tab") {
+      setQuery(null);
+      return;
+    }
+    if (
+      !open &&
+      searchable &&
+      e.key.length === 1 &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey
+    )
+      e.currentTarget.select();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const down = e.key === "ArrowDown";
+      if (!open) {
+        expand();
+        if (value === null)
+          setHighlight((down ? available[0] : available.at(-1)) ?? null);
+      } else if (available.length) {
+        const index = available.indexOf(active);
+        setHighlight(
+          available[
+            (index + (down ? 1 : -1) + available.length) % available.length
+          ],
+        );
+      }
+    } else if (e.key === "Enter" || (!searchable && e.key === " ")) {
+      e.preventDefault();
+      if (!open) expand();
+      else if (active !== undefined) commit(active);
+    } else if (open && e.key === "Escape") {
+      e.preventDefault();
+      setQuery(null);
+    } else if (open && (e.key === "Home" || e.key === "End") && !query) {
+      e.preventDefault();
+      setHighlight(
+        (e.key === "Home" ? available[0] : available.at(-1)) ?? null,
+      );
+    }
+  }
+  return (
+    <div
+      className="lu-label lu-dropdown"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setQuery(null);
+      }}
+    >
+      <label htmlFor={id}>{label}</label>
+      <div className="lu-combo">
+        <input
+          id={id}
+          ref={input}
+          className="lu-field"
+          role="combobox"
+          autoComplete="off"
+          readOnly={!searchable}
+          disabled={disabled}
+          aria-expanded={open}
+          aria-controls={open ? id + "-list" : undefined}
+          aria-autocomplete={searchable ? "list" : "none"}
+          aria-activedescendant={activeId}
+          value={open && searchable ? query : (value ?? "")}
+          placeholder={open && searchable ? "Search…" : placeholder}
+          onFocus={(e) => e.currentTarget.select()}
+          onClick={() => {
+            if (!open) expand();
+            else if (!searchable) setQuery(null);
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setHighlight(null);
+          }}
+          onKeyDown={keyboard}
+        />
+        {value !== null && !disabled && (
+          <button
+            type="button"
+            aria-label={"Clear " + label}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => commit(null)}
+          >
+            <X size={16} aria-hidden />
+          </button>
+        )}
+        <ChevronDown size={18} aria-hidden />
+      </div>
+      {open && (
+        <div className="lu-options" onMouseDown={(e) => e.preventDefault()}>
+          <div role="listbox" aria-label={label} id={id + "-list"}>
+            {matches.map((option, i) => {
+              const blocked = disabledOptions.includes(option);
+              return (
+                <div
+                  key={option}
+                  id={id + "-" + i}
+                  role="option"
+                  aria-disabled={blocked}
+                  aria-selected={option === value}
+                  data-active={option === active}
+                  onClick={() => {
+                    if (!blocked) commit(option);
+                  }}
+                >
+                  {option}
+                  {option === value && <Check size={16} aria-hidden />}
+                </div>
+              );
+            })}
+          </div>
+          {!matches.length && <div role="status">No matches</div>}
+        </div>
+      )}
+    </div>
   );
 }

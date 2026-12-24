@@ -124,3 +124,149 @@ textarea.lu-field {
     scale: 0.92;
   }
 }
+.lu-choice:has(.lu-checkbox) {
+  position: relative;
+}
+.lu-choice .lu-checkbox {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 6px;
+}
+@supports (corner-shape: squircle) {
+  .lu-choice .lu-checkbox {
+    border-radius: 10px;
+    corner-shape: squircle;
+  }
+}
+.lu-mark {
+  position: absolute;
+  display: none;
+  place-items: center;
+  inset-inline-start: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  color: var(--on);
+}
+.lu-checkbox:is(:checked, :indeterminate) {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.lu-checkbox:is(:checked, :indeterminate) + .lu-mark {
+  display: grid;
+}
+.luma .lu-checkbox:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.lu-checkbox:disabled,
+.lu-checkbox:disabled + .lu-mark {
+  opacity: 0.6;
+}
+.lu-dropdown {
+  position: relative;
+}
+.lu-combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lu-combo .lu-field {
+  width: 100%;
+  padding-inline-end: 72px;
+}
+.lu-combo > svg,
+.lu-combo button {
+  position: absolute;
+  inset-inline-end: 12px;
+  color: var(--mute);
+}
+.lu-combo > svg {
+  pointer-events: none;
+}
+.lu-combo button {
+  inset-inline-end: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+}
+.lu-combo button:hover {
+  background: var(--background-hover);
+}
+.lu-combo input:read-only {
+  cursor: pointer;
+}
+.lu-combo input:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.lu-options {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  max-height: 240px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 5;
+  background: var(--background-elevated);
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  padding: 4px;
+  box-shadow: 0 8px 24px var(--overlay-scrim);
+  font: var(--body-md);
+}
+.lu-options [role="option"],
+.lu-options [role="status"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.lu-options [role="option"] {
+  cursor: pointer;
+}
+.lu-options [role="option"][aria-selected="true"] {
+  color: var(--brand);
+  font: var(--label-md);
+}
+.lu-options [role="option"][aria-disabled="true"] {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.lu-options [aria-disabled="false"]:hover {
+  background: var(--background-hover);
+}
+.lu-options [data-active="true"] {
+  background: var(--background-selected);
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+.lu-options,
+.lu-options [role="option"],
+.lu-combo button,
+.lu-days .lu-btn,
+textarea.lu-field {
+  corner-shape: squircle;
+}
+@media (forced-colors: active) {
+  .lu-choice .lu-checkbox {
+    appearance: auto;
+  }
+  .lu-checkbox:is(:checked, :indeterminate) + .lu-mark {
+    display: none;
+  }
+}

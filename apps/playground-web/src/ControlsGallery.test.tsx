@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LumaProvider, DatePicker } from "@luma/web";
+import { LumaProvider, DatePicker, Dropdown } from "@luma/web";
 
 import { ControlsGallery } from "./ControlsGallery";
 afterEach(cleanup);
@@ -50,7 +50,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     expect(screen.getByText("Roadmap")).toBeTruthy();
     await user.click(screen.getByText("Shared"));
     expect(screen.getByText("Page 1 of 2")).toBeTruthy();
-    const trigger = screen.getByRole("button", { name: "Inspect Checkbox" });
+    const trigger = screen.getByRole("button", { name: "Checkbox" });
     await user.click(trigger);
     const panel = within(
       screen.getByRole("region", { name: "Checkbox details" }),
@@ -88,15 +88,27 @@ it("opens every control with a working preview and documentation", async () => {
       <ControlsGallery />
     </LumaProvider>,
   );
-  const triggers = screen.getAllByRole("button", { name: /^Inspect / });
-  expect(triggers).toHaveLength(14);
+  const triggers = screen
+    .getAllByRole("heading", { level: 3 })
+    .map((heading) => within(heading).getByRole("button"));
+  expect(triggers).toHaveLength(15);
   for (const button of triggers) {
-    await user.click(button);
+    button.focus();
+    await user.keyboard("{Enter}");
     const pane = within(
       screen.getByRole("region", { name: button.textContent + " details" }),
     );
-    for (const heading of ["Live preview", "Props", "Variants"])
+    for (const heading of ["Live preview", "Usage", "Props", "Variants"])
       expect(pane.getByText(heading)).toBeTruthy();
+    expect(
+      pane.getByText(
+        (_, el) =>
+          el?.tagName === "CODE" &&
+          !!el.textContent?.startsWith("<" + button.textContent + " "),
+      ),
+    ).toBeTruthy();
+    if (button.textContent !== "Breadcrumbs")
+      expect(pane.getByText("onChange")).toBeTruthy();
     await user.click(pane.getByLabelText("Close canvas"));
     expect(document.activeElement).toBe(button);
   }
@@ -119,4 +131,108 @@ it("browses months without selecting and returns to today", async () => {
       .getByRole("button", { pressed: true })
       .getAttribute("aria-current"),
   ).toBe("date");
+});
+it.each(["Sage Light", "Rose Dark"] as const)(
+  "filters, selects, dismisses and clears the dropdown in %s",
+  async (theme) => {
+    const user = userEvent.setup();
+    render(
+      <LumaProvider theme={theme}>
+        <ControlsGallery />
+      </LumaProvider>,
+    );
+    const combo = screen.getByRole<HTMLInputElement>("combobox", {
+      name: "Project owner",
+    });
+    await user.click(combo);
+    expect(
+      within(screen.getByRole("listbox")).getByRole("option", {
+        selected: true,
+      }).textContent,
+    ).toBe("Maya Chen");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(combo.value).toBe("Sam Rivera");
+    expect(document.activeElement).toBe(combo);
+    await user.type(combo, "xyz");
+    expect(screen.getByText("No matches")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(combo.value).toBe("Sam Rivera");
+    await user.type(combo, "may");
+    expect(
+      within(screen.getByRole("listbox")).getAllByRole("option"),
+    ).toHaveLength(1);
+    await user.click(screen.getByRole("option", { name: "Maya Chen" }));
+    expect(combo.value).toBe("Maya Chen");
+    await user.click(screen.getByLabelText("Clear Project owner"));
+    expect(combo.value).toBe("");
+    expect(document.activeElement).toBe(combo);
+    await user.click(screen.getByRole("button", { name: "Dropdown" }));
+    const pane = within(
+      screen.getByRole("region", { name: "Dropdown details" }),
+    );
+    const preview = pane.getByRole("combobox", { name: "Project owner" });
+    await user.click(preview);
+    await user.click(pane.getByRole("option", { name: "Alex Kim" }));
+    expect(preview.getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(preview);
+    expect(preview.getAttribute("aria-expanded")).toBe("false");
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Dropdown" }),
+    );
+  },
+);
+it("keeps the Components breadcrumb on the components route", async () => {
+  const user = userEvent.setup();
+  const original = location.href;
+  try {
+    history.replaceState(null, "", "#components");
+    render(
+      <LumaProvider>
+        <ControlsGallery />
+      </LumaProvider>,
+    );
+    const crumbs = within(
+      screen.getByRole("navigation", { name: "Breadcrumb" }),
+    );
+    expect(crumbs.getByText("Library").getAttribute("href")).toBe(
+      "#foundations",
+    );
+    const link = crumbs.getByRole("link", { name: "Components" });
+    expect(link.getAttribute("href")).toBe("#components");
+    await user.click(link);
+    expect(location.hash).toBe("#components");
+  } finally {
+    history.replaceState(null, "", original);
+  }
+});
+it("supports select-only and disabled dropdowns", async () => {
+  const user = userEvent.setup(),
+    onChange = vi.fn();
+  render(
+    <LumaProvider>
+      <Dropdown
+        label="City"
+        options={["Paris", "London"]}
+        value={null}
+        searchable={false}
+        onChange={onChange}
+      />
+      <Dropdown
+        label="Locked"
+        options={["Paris"]}
+        value="Paris"
+        disabled
+        onChange={onChange}
+      />
+    </LumaProvider>,
+  );
+  const city = screen.getByRole<HTMLInputElement>("combobox", { name: "City" });
+  expect(city.readOnly).toBe(true);
+  await user.tab();
+  await user.keyboard("{ArrowUp}{Enter}");
+  expect(onChange).toHaveBeenCalledWith("London");
+  await user.click(screen.getByLabelText("Locked"));
+  expect(screen.queryByRole("listbox")).toBeNull();
 });
