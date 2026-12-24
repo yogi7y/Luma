@@ -542,6 +542,13 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   it("filters store analytics and restores a saved audience", async () => {
     const user = mount("applications/store-analytics");
     expect(document.querySelectorAll("#stats .metric")).toHaveLength(6);
+    expect(document.querySelectorAll("#stats .lu-dates span")).toHaveLength(9);
+    expect(
+      document.querySelector("#stats .lu-plot linearGradient"),
+    ).toBeTruthy();
+    expect(
+      document.querySelector("#stats .lu-ticks")?.lastElementChild?.textContent,
+    ).toBe("0");
     await user.click(screen.getByText("Total visits"));
     await user.click(screen.getByLabelText("Bar chart"));
     expect(document.querySelectorAll("#stats .lu-plot rect")).toHaveLength(60);

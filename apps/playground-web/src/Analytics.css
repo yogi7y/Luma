@@ -89,6 +89,7 @@
   margin: 0 0 17px;
 }
 #stats .panel {
+  margin: 0;
   background: var(--paper);
   border: var(--hair);
   border-radius: calc(12px + 4px);
@@ -126,6 +127,7 @@
   border-left: var(--hair);
 }
 #stats .metric[aria-pressed="true"]:after {
+  top: auto;
   content: "";
   height: 3px;
   position: absolute;
@@ -173,7 +175,7 @@
   gap: 20px;
   font: var(--caption);
   letter-spacing: var(--track-caption);
-  color: var(--chart-label);
+  color: var(--mute);
 }
 #stats .sample {
   display: inline-block;
@@ -190,7 +192,7 @@
   height: clamp(226px, 31vh, 340px);
   margin: 0 var(--pad) 14px;
   position: relative;
-  color: var(--chart-label);
+  color: var(--mute);
   font: var(--caption);
   letter-spacing: var(--track-caption);
   cursor: crosshair;
@@ -201,7 +203,7 @@
 #stats .graph .hint {
   position: absolute;
   background: var(--paper);
-  color: var(--chart-foreground);
+  color: var(--ink);
   box-shadow: var(--lift);
   border: var(--hair);
   border-radius: 12px;
@@ -221,7 +223,7 @@
   border: 0;
   background: var(--desk);
   padding: 5px 8px;
-  color: var(--chart-foreground);
+  color: var(--ink);
   font-weight: 500;
 }
 #stats .graphMode {
@@ -387,7 +389,7 @@
   padding: 8px 0;
 }
 #stats .lu-plot {
-  height: clamp(210px, 29vh, 320px);
+  height: clamp(146px, 22vh, 260px);
 }
 #stats .report h3 {
   margin: 0;
@@ -448,4 +450,19 @@
   #stats .numbers b {
     font: var(--metric-sm);
   }
+}
+
+#stats .lu-trend {
+  gap: 4px;
+}
+#stats .lu-trend output {
+  font: var(--caption);
+  color: var(--mute);
+}
+#stats .legend select {
+  height: 30px;
+  min-height: 30px;
+}
+#stats .legend {
+  padding-top: 10px;
 }

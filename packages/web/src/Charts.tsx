@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useId, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 export type ChartDatum = { label: string; value: number };
 export type PlotProps = {
@@ -158,9 +158,24 @@ export function TrendChart(
   props: PlotProps & {
     comparison?: readonly ChartDatum[];
     mode?: "line" | "bars";
+    area?: boolean;
+    tickSpacing?: number;
+    dashedGrid?: boolean;
   },
 ) {
-  const { data, unit, label } = props;
+  const { data, unit, label, area, tickSpacing, dashedGrid } = props;
+  const id = useId();
+  const axis = useRef<HTMLDivElement>(null);
+  const [width, measure] = useState(960);
+  useEffect(() => {
+    if (!axis.current || !tickSpacing || typeof ResizeObserver === "undefined")
+      return;
+    const observer = new ResizeObserver(([entry]) =>
+      measure(entry.contentRect.width),
+    );
+    observer.observe(axis.current);
+    return () => observer.disconnect();
+  }, [tickSpacing, data.length]);
   const { active, pinned, select, preview } = usePoint(props);
   if (!data.length || data.some((d) => !Number.isFinite(d.value)))
     return <span>No data</span>;
@@ -173,11 +188,14 @@ export function TrendChart(
     return <span>Provide one finite comparison per point.</span>;
   const bars = props.mode === "bars";
   const values = [...data, ...(overlay ?? [])].map((d) => d.value);
-  const min = Math.min(...values, bars ? 0 : Infinity),
-    max = Math.max(...values, bars ? 0 : -Infinity);
+  const min = Math.min(...values, bars || area ? 0 : Infinity),
+    max = Math.max(...values, bars || area ? 0 : -Infinity);
   const raw = (max - min || Math.abs(min) || 1) / 4;
   const base = 10 ** Math.floor(Math.log10(raw));
-  const step = ([1, 2, 5, 10].find((n) => n * base >= raw) ?? 10) * base;
+  const step =
+    ((area ? [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 5, 10]).find(
+      (n) => n * base >= raw,
+    ) ?? 10) * base;
   const low = Math.floor(min / step) * step,
     high = Math.max(low + step, Math.ceil(max / step) * step);
   const last = data.length - 1;
@@ -191,6 +209,12 @@ export function TrendChart(
     y: axisY(value),
   });
   const points = data.map(project);
+  const ticks = Math.min(
+    data.length,
+    tickSpacing && tickSpacing > 0
+      ? Math.max(2, Math.floor(width / tickSpacing))
+      : 2,
+  );
   function series(coords: typeof points, prior = false) {
     const color = prior ? "var(--chart-comparison)" : swatch(0);
     if (!bars)
@@ -294,9 +318,28 @@ export function TrendChart(
                 x2="99.5"
                 y1={y}
                 y2={y}
+                strokeDasharray={dashedGrid && y !== 92 ? "4 4" : undefined}
                 stroke="var(--edge)"
               />
             ))}
+            {area && !bars && last > 0 && (
+              <>
+                <defs>
+                  <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                    <stop stopColor="var(--chart-primary)" stopOpacity={0.18} />
+                    <stop
+                      offset="1"
+                      stopColor="var(--chart-primary)"
+                      stopOpacity={0.01}
+                    />
+                  </linearGradient>
+                </defs>
+                <path
+                  d={smoothLine(points) + " L98 " + axisY(0) + " H2 Z"}
+                  fill={"url(#" + id + ")"}
+                />
+              </>
+            )}
             {overlay && series(overlay.map(project), true)}
             {series(points)}
             <line
@@ -310,9 +353,12 @@ export function TrendChart(
           </svg>
           <i style={{ left: x + "%", top: y + "%" }} />
         </div>
-        <div className="lu-dates">
-          <span>{data[0].label}</span>
-          {last > 0 && <span>{data[last].label}</span>}
+        <div className="lu-dates" ref={axis}>
+          {Array.from({ length: ticks }, (_, i) => (
+            <span key={i}>
+              {data[Math.round((i * last) / Math.max(1, ticks - 1))].label}
+            </span>
+          ))}
         </div>
       </div>
       <output>{describe(active)}</output>

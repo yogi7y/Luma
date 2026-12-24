@@ -415,6 +415,9 @@ export function Analytics() {
           </div>
           <div className="graph">
             <TrendChart
+              area
+              dashedGrid
+              tickSpacing={100}
               label={titles[metric]}
               data={points(active)}
               comparison={prior ? points(prior) : undefined}
