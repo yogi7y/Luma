@@ -584,7 +584,13 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Reply"));
     expect(screen.getByDisplayValue("Reply draft")).toBeTruthy();
     await user.click(screen.getByText("Send and close"));
+    await user.click(screen.getByLabelText("Search inbox"));
+    await user.type(
+      screen.getByLabelText("Search this inbox"),
+      "Other contact",
+    );
     await user.click(screen.getByText("Undo"));
+    expect(screen.queryByLabelText("Search this inbox")).toBeNull();
     expect(screen.getAllByText("Reply draft").length).toBeGreaterThan(0);
   });
   it("splits a spending record and preserves both amounts", async () => {
@@ -595,6 +601,13 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Save changes"));
     expect(screen.getAllByText("Lunch delivery")).toHaveLength(2);
     expect(screen.getByText("−₹548")).toBeTruthy();
+  });
+  it("changes listing photos from the dialog close button", async () => {
+    const user = mount("applications/listing-reservation");
+    await user.click(screen.getByLabelText("Open photo 1"));
+    screen.getByRole("dialog").querySelector("button")!.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByText("Open kitchen")).toBeTruthy();
   });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");

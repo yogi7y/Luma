@@ -234,14 +234,17 @@ export function Listing({
         </Dialog>
       )}
       {photo >= 0 && (
-        <Dialog title={back ? name : captions[photo]} onClose={() => view(-1)}>
-          <div
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                e.preventDefault();
-                view((photo + (e.key === "ArrowRight" ? 1 : 4)) % 5);
-              }
-            }}
+        <div
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              view((photo + (e.key === "ArrowRight" ? 1 : 4)) % 5);
+            }
+          }}
+        >
+          <Dialog
+            title={back ? name : captions[photo]}
+            onClose={() => view(-1)}
           >
             <img
               style={{ width: "100%", maxHeight: "55vh", objectFit: "contain" }}
@@ -266,8 +269,8 @@ export function Listing({
                 <ChevronRight />
               </Button>
             </div>
-          </div>
-        </Dialog>
+          </Dialog>
+        </div>
       )}
     </div>
   );

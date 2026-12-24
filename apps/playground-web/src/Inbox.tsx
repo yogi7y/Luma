@@ -55,7 +55,15 @@ export function Inbox() {
     [details, right] = useState(innerWidth >= 920),
     [thread, read] = useState(false),
     [expanded, expand] = useState(false),
-    [before, undo] = useState<Ticket>(),
+    [before, undo] = useState<
+      Ticket & {
+        scope: string;
+        q: string;
+        find: boolean;
+        thread: boolean;
+        order: number;
+      }
+    >(),
     [find, look] = useState(false),
     [tag, label] = useState(""),
     [date, when] = useState(""),
@@ -98,7 +106,7 @@ export function Inbox() {
     }
   }
   function move(status: number, until = 0) {
-    undo(x);
+    undo({ ...x, scope, q, find, thread, order });
     save(
       log(
         { ...x, status, until },
@@ -119,7 +127,7 @@ export function Inbox() {
   }
   function submit(end = false) {
     if (!x.draft[mode].trim()) return;
-    if (end) undo(x);
+    if (end) undo({ ...x, scope, q, find, thread, order });
     save(send(x, mode, end));
     expand(false);
     if (end || (!mode && status)) {
@@ -550,6 +558,15 @@ export function Inbox() {
                 ),
               );
               tab(before.status);
+              choose(before.scope);
+              search(before.q);
+              look(before.find);
+              read(before.thread);
+              sort(before.order);
+              if (innerWidth < 920) {
+                right(false);
+                left(false);
+              }
               open(before.id);
               undo(undefined);
             }}
