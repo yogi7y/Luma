@@ -11,7 +11,7 @@ If you built the change, hand the review to a fresh reviewer. For a standalone r
 
 ## Reproduce the task
 
-1. Read the brief, spec and [design philosophy](../../DESIGN_PHILOSOPHY.md). Ask which platform to review if unspecified. Record the revision, local edits, Playground reference sections, approved mockups and agreed exceptions.
+1. Read the brief, spec and [design philosophy](../../DESIGN_PHILOSOPHY.md) and [design rules](../../DESIGN_RULES.md). Ask which platform to review if unspecified. Record the revision, local edits, Playground reference sections, approved mockups and agreed exceptions.
 2. Run each requested platform. Use a device or simulator for native. Start with realistic data. Find the primary action and complete the task. Switch between Sage Light and Rose Dark midway. Check the other themes and sizes in scope.
 3. Interrupt the task. For a form, retry and check what the app saved. For a read-only view, try an empty result and a failed load.
 4. Check the applicable control states. Include default, hover, focus, pressed, selected and disabled. Check loading, empty, populated, error, retry and success states. Explain any exclusions.

@@ -16,7 +16,7 @@ Ask only what would change the work. Use the grilling skill if available, or ask
 - For a small, isolated edit, follow [Luma Build](../luma-build/SKILL.md) and check the affected states. Skip scoring unless the user asks for independent review.
 - For a new flow, migration, shared component or change to behavior or multiple screens, run the full review below. Before a migration, record what the app saves and how it handles failure.
 
-Check installed exports and nearby examples. Consult the [design philosophy](../../DESIGN_PHILOSOPHY.md) and the closest Playground reference screen. Before adding a shared component or extending its public API, explain what the app could do locally. Ask for approval unless the user already requested the shared change.
+Check installed exports and nearby examples. Consult the [design philosophy](../../DESIGN_PHILOSOPHY.md) and [design rules](../../DESIGN_RULES.md) and the closest Playground reference screen. Before adding a shared component or extending its public API, explain what the app could do locally. Ask for approval unless the user already requested the shared change.
 
 ## Assign the work
 

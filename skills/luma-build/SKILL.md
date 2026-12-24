@@ -13,7 +13,7 @@ Read the request and spec. If neither names the platform, ask "Desktop web, nati
 - For a migration, run the current flow. Preserve requests, validation, navigation, saved state, recovery and business rules. Flag any conflict with the brief.
 - For a bug, reproduce it. If you can't, check the revision and test data before changing code.
 
-Read the [design philosophy](../../DESIGN_PHILOSOPHY.md). Record the closest Playground reference sections. If one is missing, ask for a substitute and say what you couldn't check.
+Read the [design philosophy](../../DESIGN_PHILOSOPHY.md) and [design rules](../../DESIGN_RULES.md). Record the closest Playground reference sections. If one is missing, ask for a substitute and say what you couldn't check.
 
 Check the installed version, exports, props and Playground examples. A mockup can't tell you which components the app can import.
 
