@@ -1,3 +1,4 @@
+import { patterns, PatternScreen } from "./Patterns";
 import { more, MoreExamples } from "./MoreExamples";
 import { charts, ChartExample } from "./ChartExamples";
 import { activity, documents } from "./gallery-data";
@@ -102,7 +103,7 @@ const components = {
 const sections = {
   Foundations: foundations,
   Components: components,
-  Patterns: null,
+  Patterns: patterns,
   Applications: null,
 };
 export default function App() {
@@ -214,55 +215,63 @@ function Gallery({ toggle }: { toggle: () => void }) {
                 backgroundColor: page === "Elevation" ? c.desk : c.paper,
               }}
             >
-              <ScreenHeader
-                onTitlePress={showInfo}
-                title={page}
-                trailing={
-                  <Pressable
-                    accessibilityRole="button"
-                    focusable
-                    ref={info}
-                    accessibilityLabel={page + " info"}
-                    onPress={showInfo}
-                    style={{ padding: 12 }}
+              {page in patterns ? (
+                <PatternScreen name={page} back={() => open("")} />
+              ) : (
+                <>
+                  <ScreenHeader
+                    onTitlePress={showInfo}
+                    title={page}
+                    trailing={
+                      <Pressable
+                        accessibilityRole="button"
+                        focusable
+                        ref={info}
+                        accessibilityLabel={page + " info"}
+                        onPress={showInfo}
+                        style={{ padding: 12 }}
+                      >
+                        <Info size={22} color={c.brand} />
+                      </Pressable>
+                    }
+                    leading={
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Back"
+                        onPress={() => open("")}
+                        style={{ padding: 12 }}
+                      >
+                        <ChevronLeft color={c.brand} />
+                      </Pressable>
+                    }
+                  />
+                  <ScrollView
+                    automaticallyAdjustKeyboardInsets
+                    keyboardShouldPersistTaps="handled"
+                    key={page}
+                    contentContainerStyle={{ padding: 24, gap: 24 }}
                   >
-                    <Info size={22} color={c.brand} />
-                  </Pressable>
-                }
-                leading={
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Back"
-                    onPress={() => open("")}
-                    style={{ padding: 12 }}
+                    <Detail key={page} name={page} open={open} />
+                  </ScrollView>
+                  <Canvas
+                    visible={inspecting}
+                    onClose={() => inspect(false)}
+                    onDismiss={restoreFocus}
+                    topInset={insets.top}
+                    bottomInset={insets.bottom}
+                    title={page}
                   >
-                    <ChevronLeft color={c.brand} />
-                  </Pressable>
-                }
-              />
-              <ScrollView
-                automaticallyAdjustKeyboardInsets
-                keyboardShouldPersistTaps="handled"
-                key={page}
-                contentContainerStyle={{ padding: 24, gap: 24 }}
-              >
-                <Detail key={page} name={page} open={open} />
-              </ScrollView>
-              <Canvas
-                visible={inspecting}
-                onClose={() => inspect(false)}
-                onDismiss={restoreFocus}
-                topInset={insets.top}
-                bottomInset={insets.bottom}
-                title={page}
-              >
-                <Stack gap={24}>
-                  <GuideContent name={page as GuideName} />
-                  <Button variant="secondary" onPress={toggle}>
-                    {c.dark ? "Switch to Sage Light" : "Switch to Rose Dark"}
-                  </Button>
-                </Stack>
-              </Canvas>
+                    <Stack gap={24}>
+                      <GuideContent name={page as GuideName} />
+                      <Button variant="secondary" onPress={toggle}>
+                        {c.dark
+                          ? "Switch to Sage Light"
+                          : "Switch to Rose Dark"}
+                      </Button>
+                    </Stack>
+                  </Canvas>
+                </>
+              )}
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>

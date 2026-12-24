@@ -12,6 +12,11 @@ import {
 import { Keyboard } from "react-native";
 import App from "../App";
 
+vi.mock("react-native-svg", () => ({
+  default: "svg",
+  Path: "path",
+  Circle: "circle",
+}));
 vi.mock("../../../packages/native/node_modules/react-native-svg", () => ({
   default: "svg",
   Polyline: "polyline",
@@ -66,6 +71,9 @@ vi.mock("react-native", () => {
       View,
       Value: class {
         setValue() {}
+        interpolate() {
+          return 0;
+        }
       },
     },
     AccessibilityInfo: {
@@ -112,7 +120,10 @@ vi.mock("react-native", () => {
     ),
   };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 function current() {
   return within(screen.queryAllByRole("dialog").at(-1) ?? document.body);
 }
@@ -296,6 +307,41 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("pill");
     tap("Day");
     expect(current().getByText("Day overview")).toBeTruthy();
+  });
+  it("runs immersive pattern flows in " + theme, () => {
+    vi.useFakeTimers();
+    mount();
+    tap("Authentication");
+    expect(current().queryByLabelText("Authentication info")).toBeNull();
+    const type = (name: string, value: string) =>
+      fireEvent.change(current().getByLabelText(name), { target: { value } });
+    tap("Sign in");
+    expect(current().getByText("Enter a valid email address.")).toBeTruthy();
+    type("Email", "demo@example.com");
+    type("Password", "sample-data");
+    tap("Show password");
+    tap("Hide password");
+    tap("Sign in");
+    expect(
+      (current().getByLabelText("Password") as HTMLInputElement).value,
+    ).toBe("");
+    act(() => vi.advanceTimersByTime(1100));
+    tap("Reset demo");
+    tap("Back");
+    tap("Empty");
+    tap("Create list");
+    type("List name", "Weekend");
+    tap("Save list");
+    expect(current().getByText("Weekend")).toBeTruthy();
+    tap("Back");
+    tap("Error");
+    tap("Try again");
+    act(() => vi.advanceTimersByTime(1200));
+    expect(current().getByText("Added the onboarding guide")).toBeTruthy();
+    tap("Back");
+    tap("Loading");
+    act(() => vi.advanceTimersByTime(3000));
+    expect(current().getByText("8 files loaded")).toBeTruthy();
   });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();

@@ -365,31 +365,6 @@ const guides: Record<keyof typeof rules, Guide> = {
     ],
     '<Toast message="Saved" onDismiss={hide} />',
   ),
-  Loading: guide(
-    "Reserve space for arriving content.",
-    [["state", "loading"], title, ["lines", "number", "2"]],
-    '<ContentState state="loading" title="Loading reminders…" />',
-  ),
-  "Empty state": guide(
-    "Show the next step before there is content.",
-    [
-      ["state", "empty"],
-      title,
-      ["description", "string"],
-      ["action", "ReactNode", "Optional"],
-    ],
-    '<ContentState state="empty" title="No lists" description="Create your first list." action={createButton} />',
-  ),
-  "Retryable error": guide(
-    "Recover from an interrupted operation.",
-    [
-      ["state", "error"],
-      title,
-      ["description", "string"],
-      ["onRetry", "() => void"],
-    ],
-    '<ContentState state="error" title="Couldn’t load lists" description="Check your connection." onRetry={retry} />',
-  ),
   Card: guide(
     "Place related information on one surface.",
     [["style", "StyleProp<ViewStyle>", "Optional"], content],

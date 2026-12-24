@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Animated, Pressable } from "react-native";
 import {
   CheckSquare,
@@ -10,9 +10,6 @@ import {
   Columns2,
   Info,
   Bell,
-  LoaderCircle,
-  Inbox,
-  RefreshCw,
   Square,
 } from "lucide-react-native";
 import {
@@ -30,8 +27,6 @@ import {
   type DatePickerRange,
   Callout,
   Toast,
-  ContentState,
-  Status,
   useColors,
   useSpring,
   springs,
@@ -49,9 +44,6 @@ export const examples = {
   "Date picker": CalendarDays,
   Callout: Info,
   Toast: Bell,
-  Loading: LoaderCircle,
-  "Empty state": Inbox,
-  "Retryable error": RefreshCw,
   Card: Square,
 };
 export const usage = {
@@ -92,12 +84,6 @@ export const usage = {
   Callout: "Keep important context next to the action it affects.",
   Toast:
     "Confirm a completed action briefly. Keep critical information on screen instead.",
-  Loading:
-    "Show a placeholder while the duration is unknown. Replace it with the result when ready.",
-  "Empty state":
-    "Explain why the list is empty and offer a useful first action.",
-  "Retryable error":
-    "Keep the current work intact and offer a retry when a request fails.",
   Card: "Group related content on a single surface. Use padding to separate it from neighboring content.",
 };
 const cities = [
@@ -122,13 +108,6 @@ export function ControlDemo({ name }: { name: string }) {
     [mode, setMode] = useState("Single"),
     [multiple, setMultiple] = useState<Date[]>([]),
     [range, setRange] = useState<DatePickerRange>([]);
-  const [retry, setRetry] = useState<"error" | "loading" | "done">("error");
-  useEffect(() => {
-    if (retry === "loading") {
-      const timer = setTimeout(() => setRetry("done"), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [retry]);
   const group = {
     label: "Summary",
     options: ["Daily", "Weekly", "Monthly"],
@@ -278,53 +257,6 @@ export function ControlDemo({ name }: { name: string }) {
           {checked && (
             <Toast message="Changes saved" onDismiss={() => check(false)} />
           )}
-        </>
-      );
-    case "Loading":
-      return (
-        <>
-          {checked ? (
-            <Status tone="success">Reminders loaded</Status>
-          ) : (
-            <ContentState
-              state="loading"
-              title="Loading reminders…"
-              lines={3}
-            />
-          )}
-          <Button onPress={() => check(!checked)}>
-            {checked ? "Load again" : "Finish loading"}
-          </Button>
-        </>
-      );
-    case "Empty state":
-      return checked ? (
-        <>
-          <Text>Morning walk</Text>
-          <Button onPress={() => check(false)}>Remove reminder</Button>
-        </>
-      ) : (
-        <ContentState
-          state="empty"
-          title="No reminders yet"
-          description="Add a reminder for your morning walk."
-          action={<Button onPress={() => check(true)}>Add reminder</Button>}
-        />
-      );
-    case "Retryable error":
-      return retry === "error" ? (
-        <ContentState
-          state="error"
-          title="Couldn’t load reminders"
-          description="Check your connection and try again."
-          onRetry={() => setRetry("loading")}
-        />
-      ) : retry === "loading" ? (
-        <ContentState state="loading" title="Loading reminders…" />
-      ) : (
-        <>
-          <Status tone="success">Reminders loaded</Status>
-          <Button onPress={() => setRetry("error")}>Simulate error</Button>
         </>
       );
     case "Card":
