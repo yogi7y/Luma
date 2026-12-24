@@ -221,12 +221,6 @@ export function ControlDemo({ name }: { name: string }) {
     case "Date picker":
       return (
         <>
-          <SegmentedControl
-            label="Selection mode"
-            options={["Single", "Multiple", "Range"]}
-            value={mode}
-            onChange={setMode}
-          />
           {mode === "Range" ? (
             <DatePicker
               key={mode}
@@ -253,6 +247,12 @@ export function ControlDemo({ name }: { name: string }) {
               </Button>
             </>
           )}
+          <SegmentedControl
+            label="Selection mode"
+            options={["Single", "Multiple", "Range"]}
+            value={mode}
+            onChange={setMode}
+          />
         </>
       );
     case "Callout":
@@ -342,9 +342,6 @@ export function ControlDemo({ name }: { name: string }) {
 export function Motion() {
   return (
     <>
-      <Text>
-        Tap a track to move its marker. Tap again during motion to reverse it.
-      </Text>
       {(Object.keys(springs) as (keyof typeof springs)[]).map((p) => (
         <Track preset={p} key={p} />
       ))}

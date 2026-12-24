@@ -40,6 +40,11 @@ Use these checks when building or reviewing UI. The [design philosophy](DESIGN_P
 - Command search moves focus to the matching gallery heading. Only activating the heading opens its inspector. Keep usage guidance inside that inspector.
 - List patterns with an icon, title and short description. Give each preview the full viewport without Playground navigation. Support browser Back and Escape.
 
+- Keep the same variants, states, settings and destinations on both platforms. Adapt the inspector to a scrollable bottom sheet on phones. Center the detail title and give the Info action an accessible name. Show the live example before its settings. Keep usage, rules, grouped props, defaults and code inside the sheet. Leave validation beside the input.
+- Preserve the example and its settings while the guide is open. Dismiss the keyboard before opening it. Move accessibility focus into the sheet and return it to Info on dismissal. Respect safe areas and reduced motion.
+- Show eight to ten distinct rows in list demonstrations. Use real destinations for navigation and independent choices for selection. Keep menus and option counts accurate.
+- Give full-page Patterns and Applications examples their own screen without gallery controls. Offer one Project tracker in Applications until it has been reviewed.
+
 ## Verification
 
 Check Sage Light and Rose Dark on desktop and an actual phone or simulator. For mobile headers, compare the title midpoint with the screen midpoint with one action, two actions and larger text. Record any states you could not verify.

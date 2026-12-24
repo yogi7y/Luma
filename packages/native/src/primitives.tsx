@@ -520,7 +520,25 @@ export function Dialog({ visible, title, onClose, children }: Overlay) {
     </Modal>
   );
 }
-export function Canvas({ visible, title, onClose, children }: Overlay) {
+export function Canvas({
+  visible,
+  title,
+  onClose,
+  children,
+  onDismiss,
+  bottomInset = 0,
+  topInset = 0,
+}: Overlay & {
+  onDismiss?: () => void;
+  bottomInset?: number;
+  topInset?: number;
+}) {
+  const heading = useRef<React.ComponentRef<typeof View>>(null);
+  const wasVisible = useRef(false);
+  useEffect(() => {
+    if (Platform.OS !== "ios" && wasVisible.current && !visible) onDismiss?.();
+    wasVisible.current = visible;
+  }, [visible, onDismiss]);
   const c = useColors(),
     { value, move, reduced } = useSpring(0, "smooth");
   const [expanded, set] = useState(false);
@@ -549,12 +567,25 @@ export function Canvas({ visible, title, onClose, children }: Overlay) {
     onPanResponderTerminate: () => settle(expanded),
   });
   return (
-    <Modal visible={visible} transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      onRequestClose={onClose}
+      onDismiss={Platform.OS === "ios" ? onDismiss : undefined}
+      onShow={() => {
+        if (heading.current)
+          AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
+      }}
+    >
       <View
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}
         onLayout={(e) => resize(e.nativeEvent.layout.height)}
-        style={{ flex: 1, paddingTop: 80, backgroundColor: c["overlay-scrim"] }}
+        style={{
+          flex: 1,
+          paddingTop: Math.max(topInset + 12, 80),
+          backgroundColor: c["overlay-scrim"],
+        }}
       >
         <Animated.View
           style={{
@@ -577,7 +608,14 @@ export function Canvas({ visible, title, onClose, children }: Overlay) {
                 backgroundColor: c.edge,
               }}
             />
-            <Text kind="heading-md">{title}</Text>
+            <View
+              ref={heading}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={title}
+            >
+              <Text kind="heading-md">{title}</Text>
+            </View>
           </View>
           <Stack style={{ flexDirection: "row" }}>
             <Button variant="secondary" onPress={() => settle(!expanded)}>
@@ -591,7 +629,8 @@ export function Canvas({ visible, title, onClose, children }: Overlay) {
             automaticallyAdjustKeyboardInsets
             contentContainerStyle={{
               paddingTop: 20,
-              paddingBottom: expanded ? 60 : size * 0.38 + 60,
+              paddingBottom:
+                (expanded ? 0 : size * 0.38) + Math.max(60, bottomInset + 24),
             }}
           >
             {children}

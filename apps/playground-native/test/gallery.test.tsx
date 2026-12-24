@@ -12,6 +12,7 @@ import App from "../App";
 
 vi.mock("@luma/native", () => import("../../../packages/native/src/index"));
 vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 44, bottom: 34 }),
   SafeAreaView: "div",
   SafeAreaProvider: "div",
 }));
@@ -137,7 +138,7 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
           .getByRole("button", { name: "heart" })
           .getAttribute("aria-pressed"),
       ).toBe("true");
-      tap("Icons");
+      tap("Icons info");
       expect(current().getByText(/Lucide/)).toBeTruthy();
       tap("Close");
       tap("Back");
@@ -174,6 +175,25 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       expect(current().getByText("Choose a city")).toBeTruthy();
     },
   );
+  it("opens usage and props without resetting the demo in " + theme, () => {
+    mount();
+    tap("Button");
+    expect(current().queryByText(/Name the action/)).toBeNull();
+    tap("Save changes");
+    tap("Button info");
+    expect(current().getByText(/Name the action/)).toBeTruthy();
+    expect(current().getByText("Props")).toBeTruthy();
+    expect(current().getByText("Default · primary")).toBeTruthy();
+    expect(current().getByText(/<Button loading/)).toBeTruthy();
+    tap("Close");
+    expect(current().getByText("primary pressed")).toBeTruthy();
+    tap("Back");
+    tap("Spacing");
+    tap("Spacing info");
+    expect(current().getByText("Usage")).toBeTruthy();
+    tap("Close");
+    tap("Back");
+  });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();
     tap("List item");

@@ -1,18 +1,25 @@
 import { activity, documents } from "./gallery-data";
 import { IconGallery } from "./IconGallery";
-import { examples, usage, ControlDemo, Motion } from "./Examples";
+import { GuideContent, type GuideName } from "./Guide";
+import { examples, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";
 import {
   Keyboard,
+  AccessibilityInfo,
   View,
   ScrollView,
   Pressable,
   StatusBar,
   Modal,
 } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import {
   ChevronLeft,
+  Info,
   Sun,
   Moon,
   Type,
@@ -120,7 +127,18 @@ function Gallery({ toggle }: { toggle: () => void }) {
       name ? [...previous, name] : previous.slice(0, -1),
     );
   }
-  const note = usage[page as keyof typeof usage];
+  const info = React.useRef<React.ComponentRef<typeof View>>(null);
+  const insets = useSafeAreaInsets();
+  const showInfo = () => {
+    Keyboard.dismiss();
+    inspect(true);
+  };
+  const restoreFocus = () => {
+    if (info.current) {
+      info.current.focus();
+      AccessibilityInfo.sendAccessibilityEvent(info.current, "focus");
+    }
+  };
   const c = useColors(),
     Icon = c.dark ? Sun : Moon;
   const action = (
@@ -171,16 +189,19 @@ function Gallery({ toggle }: { toggle: () => void }) {
               }}
             >
               <ScreenHeader
-                onTitlePress={
-                  note
-                    ? () => {
-                        Keyboard.dismiss();
-                        inspect(true);
-                      }
-                    : undefined
-                }
+                onTitlePress={showInfo}
                 title={page}
-                trailing={action}
+                trailing={
+                  <Pressable
+                    accessibilityRole="button"
+                    ref={info}
+                    accessibilityLabel={page + " info"}
+                    onPress={showInfo}
+                    style={{ padding: 12 }}
+                  >
+                    <Info size={22} color={c.brand} />
+                  </Pressable>
+                }
                 leading={
                   <Pressable
                     accessibilityRole="button"
@@ -200,21 +221,21 @@ function Gallery({ toggle }: { toggle: () => void }) {
               >
                 <Detail key={page} name={page} open={open} />
               </ScrollView>
-              {note && (
-                <Canvas
-                  visible={inspecting}
-                  onClose={() => inspect(false)}
-                  title={page}
-                >
-                  <Stack>
-                    <Text kind="heading-sm">When to use it</Text>
-                    <Text>{note}</Text>
-                    <Text kind="caption" style={{ color: c.mute }}>
-                      @luma/native
-                    </Text>
-                  </Stack>
-                </Canvas>
-              )}
+              <Canvas
+                visible={inspecting}
+                onClose={() => inspect(false)}
+                onDismiss={restoreFocus}
+                topInset={insets.top}
+                bottomInset={insets.bottom}
+                title={page}
+              >
+                <Stack gap={24}>
+                  <GuideContent name={page as GuideName} />
+                  <Button variant="secondary" onPress={toggle}>
+                    {c.dark ? "Switch to Sage Light" : "Switch to Rose Dark"}
+                  </Button>
+                </Stack>
+              </Canvas>
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>
@@ -391,13 +412,6 @@ function Example({ name }: { name: string }) {
     case "Text":
       return (
         <>
-          {options}
-          <Field
-            label="Sample"
-            value={value}
-            onChange={setValue}
-            placeholder="A quiet morning"
-          />
           <Text
             kind={
               size === "Large"
@@ -409,12 +423,18 @@ function Example({ name }: { name: string }) {
           >
             {value || "A quiet morning"}
           </Text>
+          {options}
+          <Field
+            label="Sample"
+            value={value}
+            onChange={setValue}
+            placeholder="A quiet morning"
+          />
         </>
       );
     case "Stack":
       return (
         <>
-          {options}
           <Stack gap={size === "Small" ? 4 : size === "Medium" ? 12 : 24}>
             {items.map((item) => (
               <Text
@@ -425,13 +445,12 @@ function Example({ name }: { name: string }) {
               </Text>
             ))}
           </Stack>
+          {options}
         </>
       );
     case "Button":
       return (
         <>
-          {toggle}
-          <Switch label="Loading" value={loading} onChange={setLoading} />
           {(["primary", "secondary", "quiet", "destructive"] as const).map(
             (variant, i) => (
               <Button
@@ -446,6 +465,8 @@ function Example({ name }: { name: string }) {
             ),
           )}
           {value && <Text>{value} pressed</Text>}
+          <Switch label="Loading" value={loading} onChange={setLoading} />
+          {toggle}
         </>
       );
     case "Switch":
@@ -465,11 +486,6 @@ function Example({ name }: { name: string }) {
       const Input = name === "Field" ? Field : CurrencyField;
       return (
         <>
-          <Switch
-            label="Show error"
-            value={!enabled}
-            onChange={(v) => setEnabled(!v)}
-          />
           <Input
             label={name === "Field" ? "Trip name" : "Amount (USD)"}
             value={value}
@@ -480,6 +496,11 @@ function Example({ name }: { name: string }) {
           <Button variant="quiet" onPress={() => setValue("")}>
             Clear
           </Button>
+          <Switch
+            label="Show error"
+            value={!enabled}
+            onChange={(v) => setEnabled(!v)}
+          />
         </>
       );
     }
@@ -497,11 +518,6 @@ function Example({ name }: { name: string }) {
     case "Status":
       return (
         <>
-          <Tabs
-            options={["success", "info", "warning", "error"] as const}
-            value={tone}
-            onChange={setTone}
-          />
           <Status tone={tone}>
             {
               {
@@ -512,6 +528,11 @@ function Example({ name }: { name: string }) {
               }[tone]
             }
           </Status>
+          <Tabs
+            options={["success", "info", "warning", "error"] as const}
+            value={tone}
+            onChange={setTone}
+          />
         </>
       );
     case "Dialog":

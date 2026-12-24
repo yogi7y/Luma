@@ -1,0 +1,314 @@
+import React from "react";
+import { Text, Stack, corners, useColors } from "@luma/native";
+import { usage } from "./Examples";
+
+const rules = {
+  ...usage,
+  Typography:
+    "Choose the role by meaning. Keep text scaling enabled and let long labels wrap.",
+  Colors:
+    "Choose a semantic name for its purpose. Test foreground and surface together in light and dark themes.",
+  Spacing:
+    "Start with a four-point grid. Keep related items close and separate groups with larger gaps.",
+  "Border radius":
+    "Use 17 points for standard surfaces. Reduce the radius for small controls and clip nested content to the parent curve.",
+  Elevation:
+    "Use surface color and a dark shadow together. Reserve the strongest elevation for overlays.",
+  Motion:
+    "Tap a track to reverse the marker. Respect reduced motion by moving to the final position immediately.",
+};
+type Prop = [string, string, string?];
+type Guide = { description: string; props: Prop[]; code: string };
+const label: Prop = ["label", "string"],
+  disabled: Prop = ["disabled", "boolean", "false"],
+  content: Prop = ["children", "ReactNode"],
+  title: Prop = ["title", "string"];
+const toggle: Prop[] = [
+  label,
+  ["checked", "boolean"],
+  ["onChange", "(checked: boolean) => void"],
+  disabled,
+];
+const choice: Prop[] = [
+  ["options", "readonly T[]"],
+  ["value", "T"],
+  ["onChange", "(value: T) => void"],
+];
+const field: Prop[] = [
+  label,
+  ["value", "string"],
+  ["onChange", "(value: string) => void"],
+  ["error", "string", "Optional"],
+];
+const overlay: Prop[] = [
+  title,
+  ["visible", "boolean"],
+  ["onClose", "() => void"],
+  content,
+];
+const tone: Prop = ["tone", "success | info | warning | error"];
+const guide = (description: string, props: Prop[], code: string): Guide => ({
+  description,
+  props,
+  code,
+});
+const guides: Record<keyof typeof rules, Guide> = {
+  Typography: guide(
+    "Figtree roles set size, weight and line height together.",
+    [["kind", "Role", "body-md"], content],
+    '<Text kind="heading-md">Overview</Text>',
+  ),
+  Colors: guide(
+    "The provider supplies the active palette.",
+    [["theme", "Theme"], content],
+    "const colors = useColors();\n<Text style={{ color: colors.mute }}>Draft</Text>",
+  ),
+  Icons: guide(
+    "Pair a familiar symbol with its action.",
+    [
+      ["size", "number", "24"],
+      ["color", "string", "currentColor"],
+      ["strokeWidth", "number", "2"],
+    ],
+    "<Heart size={20} color={colors.brand} />",
+  ),
+  Spacing: guide(
+    "Spacing separates related groups.",
+    [["gap", "number", "12"]],
+    "<Stack gap={16}>{rows}</Stack>",
+  ),
+  "Border radius": guide(
+    "Continuous corners soften the edge of a surface.",
+    [["radius", "number", "17"]],
+    "<View style={corners(12)} />",
+  ),
+  Elevation: guide(
+    "Elevation places floating content above the page.",
+    [
+      ["backgroundColor", "string", "Optional"],
+      ["elevation", "number", "0"],
+    ],
+    "<View style={{ backgroundColor: colors.raised, elevation: 3 }} />",
+  ),
+  Motion: guide(
+    "Spring presets control how quickly movement settles.",
+    [
+      ["initial", "number"],
+      ["preset", "keyof typeof springs"],
+    ],
+    'const { value, move } = useSpring(0, "smooth");\nmove(1);',
+  ),
+  Text: guide(
+    "Display a label, paragraph or metric.",
+    [["kind", "Role", "body-md"], content],
+    '<Text kind="metric-md">$125</Text>',
+  ),
+  Stack: guide(
+    "Arrange children vertically.",
+    [["gap", "number", "12"], content],
+    "<Stack gap={8}>{rows}</Stack>",
+  ),
+  "List item": guide(
+    "Open a destination from a full-width row.",
+    [title, ["onPress", "() => void"], ["children", "ReactNode", "Optional"]],
+    '<ListItem title="Notes" onPress={openNotes} />',
+  ),
+  Button: guide(
+    "Run one action on press.",
+    [
+      ["children", "string"],
+      ["variant", "primary | secondary | quiet | destructive", "primary"],
+      disabled,
+      ["loading", "boolean", "false"],
+      ["onPress", "() => void", "Optional"],
+    ],
+    "<Button loading={saving} onPress={save}>Save changes</Button>",
+  ),
+  Switch: guide(
+    "Change a binary setting.",
+    [label, ["value", "boolean"], ...toggle.slice(2)],
+    '<Switch label="Daily reminder" value={enabled} onChange={setEnabled} />',
+  ),
+  Field: guide(
+    "Edit one line of text.",
+    [
+      ...field,
+      ["placeholder", "string", "Optional"],
+      ["editable", "boolean", "true"],
+      ["maxLength", "number", "Optional"],
+    ],
+    '<Field label="Trip name" value={name} onChange={setName} />',
+  ),
+  "Currency field": guide(
+    "Enter a decimal amount.",
+    field,
+    '<CurrencyField label="Amount (USD)" value={amount} onChange={setAmount} />',
+  ),
+  Tabs: guide(
+    "Show one view at a time.",
+    choice,
+    '<Tabs options={["Day", "Week"]} value={view} onChange={setView} />',
+  ),
+  Status: guide(
+    "Show the outcome of an action.",
+    [tone, content],
+    '<Status tone="success">Saved</Status>',
+  ),
+  Dialog: guide(
+    "Pause the current flow for a decision.",
+    overlay,
+    '<Dialog visible={open} title="Trip details" onClose={close}>{form}</Dialog>',
+  ),
+  Canvas: guide(
+    "Show a resizable bottom sheet.",
+    overlay,
+    '<Canvas visible={open} title="Details" onClose={close}>{details}</Canvas>',
+  ),
+  Checkbox: guide(
+    "Mark a choice or a group of choices.",
+    [...toggle, ["indeterminate", "boolean", "false"]],
+    '<Checkbox label="Select all" checked={all} indeterminate={some} onChange={selectAll} />',
+  ),
+  Chip: guide(
+    "Toggle a compact filter.",
+    toggle,
+    '<Chip label="Unread" checked={active} onChange={setActive} />',
+  ),
+  "Radio group": guide(
+    "Select one visible option.",
+    [label, ...choice, disabled],
+    '<RadioGroup label="Summary" options={periods} value={period} onChange={setPeriod} />',
+  ),
+  "Segmented control": guide(
+    "Choose between adjacent options.",
+    [label, ...choice, disabled],
+    '<SegmentedControl label="Summary" options={periods} value={period} onChange={setPeriod} />',
+  ),
+  Slider: guide(
+    "Adjust a number within a range.",
+    [
+      label,
+      ["value", "number"],
+      ["min", "number", "0"],
+      ["max", "number", "100"],
+      ["step", "number", "1"],
+      ["format", "(value: number) => string", "String"],
+      ["onChange", "(value: number) => void"],
+      disabled,
+    ],
+    '<Slider label="Volume" value={volume} step={5} onChange={setVolume} />',
+  ),
+  Dropdown: guide(
+    "Find and select a single option.",
+    [
+      label,
+      choice[0],
+      ["value", "T | null"],
+      ["onChange", "(value: T | null) => void"],
+      ["searchable", "boolean", "true"],
+      ["clearable", "boolean", "true"],
+      ["disabledOptions", "readonly T[]", "[]"],
+      ["placeholder", "string", "Choose an option"],
+      disabled,
+    ],
+    '<Dropdown label="City" options={cities} value={city} onChange={setCity} />',
+  ),
+  "Date picker": guide(
+    "Select calendar dates by day.",
+    [
+      ["mode", "single | multiple | range", "single"],
+      ["label", "string", "By mode"],
+      ["value", "Date | null, readonly Date[] or DatePickerRange"],
+      ["onChange", "(selection) => void"],
+      ["onClear", "() => void", "Optional in single mode"],
+    ],
+    '<DatePicker mode="range" value={range} onChange={setRange} />',
+  ),
+  Callout: guide(
+    "Explain a change near its context.",
+    [title, tone, content],
+    '<Callout tone="warning" title="Offline">Changes will sync later.</Callout>',
+  ),
+  Toast: guide(
+    "Acknowledge a recent action.",
+    [
+      ["message", "string"],
+      ["duration", "number", "4000 ms"],
+      ["onDismiss", "() => void"],
+    ],
+    '<Toast message="Saved" onDismiss={hide} />',
+  ),
+  Loading: guide(
+    "Reserve space for arriving content.",
+    [["state", "loading"], title, ["lines", "number", "2"]],
+    '<ContentState state="loading" title="Loading reminders…" />',
+  ),
+  "Empty state": guide(
+    "Show the next step before there is content.",
+    [
+      ["state", "empty"],
+      title,
+      ["description", "string"],
+      ["action", "ReactNode", "Optional"],
+    ],
+    '<ContentState state="empty" title="No lists" description="Create your first list." action={createButton} />',
+  ),
+  "Retryable error": guide(
+    "Recover from an interrupted operation.",
+    [
+      ["state", "error"],
+      title,
+      ["description", "string"],
+      ["onRetry", "() => void"],
+    ],
+    '<ContentState state="error" title="Couldn’t load lists" description="Check your connection." onRetry={retry} />',
+  ),
+  Card: guide(
+    "Place related information on one surface.",
+    [["style", "StyleProp<ViewStyle>", "Optional"], content],
+    "<Card><Text>Meeting notes</Text></Card>",
+  ),
+};
+export type GuideName = keyof typeof guides;
+export function GuideContent({ name }: { name: GuideName }) {
+  const { description, props, code } = guides[name];
+  const c = useColors();
+  const surface = { ...corners(), backgroundColor: c.soft, padding: 16 };
+  return (
+    <Stack gap={20}>
+      <Text>{description}</Text>
+      <Stack gap={8}>
+        <Text kind="heading-sm" accessibilityRole="header">
+          Usage
+        </Text>
+        <Text>{rules[name]}</Text>
+      </Stack>
+      <Stack gap={16} style={surface}>
+        <Text kind="heading-sm" accessibilityRole="header">
+          Props
+        </Text>
+        {props.map(([key, type, fallback]) => (
+          <Stack key={key} gap={4}>
+            <Text kind="label-lg">{key}</Text>
+            <Text kind="code-sm">{type}</Text>
+            <Text kind="caption" style={{ color: c.mute }}>
+              {fallback === undefined
+                ? "Required"
+                : fallback.startsWith("Optional")
+                  ? fallback
+                  : "Default · " + fallback}
+            </Text>
+          </Stack>
+        ))}
+      </Stack>
+      <Stack gap={8}>
+        <Text kind="heading-sm" accessibilityRole="header">
+          Example
+        </Text>
+        <Text selectable kind="code-md" style={surface}>
+          {code}
+        </Text>
+      </Stack>
+    </Stack>
+  );
+}
