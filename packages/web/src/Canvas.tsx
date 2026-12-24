@@ -257,7 +257,7 @@ export function Canvas({
           drag ||
           event.button !== 0 ||
           event.composedPath().includes(el) ||
-          document.querySelector("dialog[open]")
+          document.querySelector("dialog[open]:not([data-inline])")
         )
           return;
         origin = null;
@@ -273,7 +273,7 @@ export function Canvas({
           e.key === "Escape" &&
           !e.defaultPrevented &&
           !e.isComposing &&
-          !document.querySelector("dialog[open]")
+          !document.querySelector("dialog[open]:not([data-inline])")
         ) {
           e.preventDefault();
           callbacks.current.onClose();

@@ -12,6 +12,7 @@ import {
   corners,
 } from "@luma/native";
 import {
+  Command,
   LockKeyhole,
   CloudOff,
   Loader,
@@ -33,6 +34,7 @@ export const patterns = {
   Loading: Loader,
   Empty: FolderOpen,
   Error: CloudOff,
+  "Command Palette": Command,
 };
 export function PatternScreen({
   name,

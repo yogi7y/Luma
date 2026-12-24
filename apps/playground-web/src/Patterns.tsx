@@ -2,6 +2,7 @@ import { Approval, approvalDescription } from "./Approval";
 import { activity } from "../../playground-native/gallery-data";
 import { useRef, useEffect, useState, useSyncExternalStore } from "react";
 import {
+  Command,
   ChevronRight,
   LockKeyhole,
   CloudOff,
@@ -23,6 +24,7 @@ import {
 import { Button, Field, Icon, Row, Skeleton, Stack, Text } from "@luma/web";
 import "./Patterns.css";
 
+import { CommandPalette } from "./CommandPalette";
 import { Authentication } from "./Authentication";
 export const patterns = [
   {
@@ -52,6 +54,13 @@ export const patterns = [
     icon: CloudOff,
     description: "Retry a failed activity update.",
     Demo: ErrorExample,
+  },
+  {
+    slug: "command-palette",
+    name: "Command Palette",
+    Demo: CommandPalette,
+    description: "Find destinations, manage favorites and copy links.",
+    icon: Command,
   },
 ];
 function subscribe(notify: () => void) {

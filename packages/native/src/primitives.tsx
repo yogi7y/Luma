@@ -386,6 +386,10 @@ export function Field({
 }: ValueProps &
   Pick<
     TextInputProps,
+    | "autoFocus"
+    | "onKeyPress"
+    | "onSubmitEditing"
+    | "submitBehavior"
     | "keyboardType"
     | "placeholder"
     | "maxLength"

@@ -69,6 +69,17 @@ for (const platform of ["web", "native"]) {
     web ? "ControlsGallery" : "Examples",
     "Controls",
   );
+  register(
+    "Command Palette",
+    web
+      ? [
+          "CommandPalette.tsx",
+          pkg + "src/CommandMenu.tsx",
+          pkg + "CommandMenu.css",
+          "packages/core/src/commandScore.ts",
+        ]
+      : ["CommandPalette.tsx", "packages/core/src/commandScore.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

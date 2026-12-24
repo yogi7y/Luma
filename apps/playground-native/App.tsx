@@ -1,3 +1,4 @@
+import { CommandPalette, entries } from "./CommandPalette";
 import { ViewCode } from "./ViewCode";
 import { Kanban } from "./Kanban";
 import { readLocal, writeLocal } from "./storage";
@@ -10,6 +11,7 @@ import { GuideContent, type GuideName } from "./Guide";
 import { examples, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";
 import {
+  Linking,
   Keyboard,
   AccessibilityInfo,
   View,
@@ -143,8 +145,30 @@ function Gallery({
 }) {
   const theme = useTheme();
   const [inspecting, inspect] = useState(false);
+  const backAction = React.useRef<(() => void) | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const page = history.at(-1) ?? "";
+  React.useEffect(() => {
+    let alive = true;
+    const route = (url: string | null | undefined) => {
+      if (!alive || !url) return;
+      const next =
+        url === "luma://patterns/command-palette"
+          ? "Command Palette"
+          : entries.find(([, , path]) => url === "luma://" + path)?.[0];
+      if (next) {
+        inspect(false);
+        setHistory([next]);
+      }
+    };
+    void Linking.getInitialURL().then(route);
+    const sub = Linking.addEventListener("url", ({ url }) => route(url));
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+
   function open(name: string) {
     waitForKeyboard(false);
     inspect(false);
@@ -233,7 +257,12 @@ function Gallery({
         ))}
       </ScrollView>
       {page ? (
-        <Modal visible onRequestClose={() => open("")}>
+        <Modal
+          visible
+          onRequestClose={() =>
+            backAction.current ? backAction.current() : open("")
+          }
+        >
           <SafeAreaProvider>
             <SafeAreaView
               style={{
@@ -241,7 +270,9 @@ function Gallery({
                 backgroundColor: page === "Elevation" ? c.desk : c.paper,
               }}
             >
-              {page === "Project tracker" ? (
+              {page === "Command Palette" ? (
+                <CommandPalette open={open} backAction={backAction} />
+              ) : page === "Project tracker" ? (
                 <Kanban back={() => open("")} />
               ) : page in patterns ? (
                 <PatternScreen name={page} back={() => open("")} />

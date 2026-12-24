@@ -103,6 +103,10 @@ vi.mock("react-native", () => {
       fontScale: 1,
       scale: 3,
     })),
+    Linking: {
+      getInitialURL: async () => null,
+      addEventListener: () => ({ remove() {} }),
+    },
     Clipboard: { setString: vi.fn() },
     FlatList: ({
       data,
@@ -459,6 +463,20 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       expect(current().getByText("Visits in the last 90 days")).toBeTruthy();
     },
   );
+  it("searches command actions and opens a destination in " + theme, () => {
+    mount();
+    tap("Command Palette");
+    fireEvent.change(current().getByLabelText("Search commands"), {
+      target: { value: "prjtr" },
+    });
+    tap("Actions");
+    tap("Copy link");
+    expect(Clipboard.setString).toHaveBeenCalledWith(
+      "luma://applications/project-tracker",
+    );
+    tap("Open");
+    expect(current().getByText("Workspace 2.0")).toBeTruthy();
+  });
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();
     tap("Project tracker");

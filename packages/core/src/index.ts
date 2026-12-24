@@ -461,3 +461,5 @@ export function series(data: Point[], width: number, height: number) {
   });
   return { points, path };
 }
+
+export { commandScore } from "./commandScore.js";

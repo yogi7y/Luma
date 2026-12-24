@@ -341,6 +341,19 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       }
     },
   );
+  it("navigates the pattern palette and copies its destination link", async () => {
+    const user = mount("patterns/command-palette");
+    expect(document.activeElement).toBe(screen.getByLabelText("Search"));
+    await user.keyboard("prjtr{Control>}k{/Control}copy{Enter}");
+    await waitFor(() => expect(screen.getByText("Copied link")).toBeTruthy());
+    expect(await navigator.clipboard.readText()).toBe(
+      new URL("#applications/project-tracker", location.href).href,
+    );
+    await user.keyboard("{Control>}k{/Control}{Escape}");
+    expect(location.hash).toBe("#patterns/command-palette");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(location.hash).toBe("#patterns"));
+  });
   it("moves reference tickets by drag and inline editing without mutating legacy data", async () => {
     localStorage.setItem("luma.project-tracker.v1", "legacy");
     const user = mount("applications/project-tracker");
