@@ -2,3 +2,4 @@ node_modules
 dist
 .expo
 .DS_Store
+/apps/playground-web/.baseline/
