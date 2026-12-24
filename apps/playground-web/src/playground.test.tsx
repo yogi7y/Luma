@@ -64,7 +64,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect((themeSelect as HTMLSelectElement).value).toBe("Catppuccin Mocha");
     await user.selectOptions(themeSelect, theme);
     await user.click(screen.getByText("Patterns"));
-    expect(document.querySelector("main")).toBeNull();
+    expect(screen.getByRole("link", { name: /Show the shape/ })).toBeTruthy();
     await user.click(screen.getByText("Applications"));
     expect(document.querySelector("main")).toBeNull();
   });
@@ -97,13 +97,13 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(
       within(pane).getByText("Save changes").classList.contains("destructive"),
     ).toBe(true);
-    await user.selectOptions(
-      screen.getByLabelText("Theme"),
-      theme === "Rose Dark" ? "Sage Light" : "Rose Dark",
-    );
+    expect(screen.queryByLabelText("Canvas theme")).toBeNull();
     expect(
-      within(pane).getByText("Save changes").classList.contains("destructive"),
-    ).toBe(true);
+      within(pane).queryByRole("button", {
+        name: /Close canvas|Expand canvas/,
+      }),
+    ).toBeNull();
+    expect(within(pane).getByLabelText("Copy code")).toBeTruthy();
     await user.keyboard("{Escape}");
     expect(document.activeElement).toBe(trigger);
     expect(fav.getAttribute("aria-pressed")).toBe("true");
@@ -126,8 +126,14 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     );
     await user.keyboard("{End}");
     expect(grip.getAttribute("aria-valuenow")).toBe(String(innerWidth - 20));
-    await user.click(screen.getByLabelText("Restore canvas"));
-    await user.click(screen.getByRole("button", { name: "Close canvas" }));
+    await user.keyboard("{End}");
+    expect(grip.getAttribute("aria-valuenow")).toBe(
+      String(innerWidth / 2 + 64),
+    );
+    await user.click(screen.getByRole("heading", { level: 1 }));
+    expect(
+      screen.queryByRole("separator", { name: "Resize canvas" }),
+    ).toBeNull();
     await user.click(screen.getByText("Flush"));
     expect(grip.getAttribute("aria-valuemax")).toBe(String(innerWidth));
     expect(grip.getAttribute("aria-valuenow")).toBe(
@@ -136,10 +142,31 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   });
   it("selects a real week after Sunday", async () => {
     const user = mount();
-    const activity = within(screen.getByText("Activity").closest("section")!);
+    const activity = within(
+      screen.getByRole("heading", { name: "Activity" }).closest("section")!,
+    );
     await user.click(activity.getByText("Sun"));
     await user.click(activity.getByText("Month"));
     expect(screen.getByText("W1 · 84 tasks")).toBeTruthy();
+  });
+  it("opens nested patterns from deep links, then moves to a component via search", async () => {
+    const user = mount("patterns/error");
+    expect(screen.getByRole("button", { name: "Error" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Patterns" }));
+    expect(location.hash).toBe("#patterns");
+    expect(screen.getByRole("link", { name: /Loading/ })).toBeTruthy();
+    await user.keyboard("{Control>}k{/Control}empty pattern{Enter}");
+    expect(location.hash).toBe("#patterns/empty");
+    expect(screen.getByRole("button", { name: "Empty" })).toBeTruthy();
+    await user.keyboard("{Control>}k{/Control}checkbox{Enter}");
+    expect(location.hash).toBe("#components");
+    expect(
+      screen.getByRole("region", { name: "Checkbox details" }),
+    ).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Checkbox" }),
+    );
   });
   it("focuses command search then returns focus on cancellation", async () => {
     const user = mount();
@@ -169,9 +196,9 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
         name === "Canvas"
           ? document.querySelector("#canvas-example")!
           : screen
-              .getByText(
-                ["Chart", "Tabs"].includes(name) ? "Activity" : "Inputs",
-              )
+              .getByRole("heading", {
+                name: ["Chart", "Tabs"].includes(name) ? "Activity" : "Inputs",
+              })
               .closest("section")!;
       const trigger = within(group as HTMLElement).getByRole("button", {
         name,

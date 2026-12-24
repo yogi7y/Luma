@@ -29,6 +29,8 @@ p {
   margin: 0;
 }
 h1 {
+  border-radius: 17px;
+  corner-shape: squircle;
   font: var(--display);
   letter-spacing: var(--track-display);
 }
@@ -127,9 +129,13 @@ header {
   font: var(--heading-sm);
   letter-spacing: normal;
 }
-.cap > span:last-child {
-  margin-left: auto;
-  text-align: right;
+.luma .cap > span:last-child {
+  display: none;
+}
+.luma:has(.lu-canvas:is([data-state="normal"], [data-state="full"]))
+  header
+  .theme-select {
+  visibility: hidden;
 }
 .frame {
   background: var(--paper);
@@ -159,10 +165,9 @@ header {
 }
 #space .dimensions i {
   display: block;
-  height: 13px;
-  border-inline: 1px solid var(--brand);
-  background: linear-gradient(var(--brand), var(--brand)) center/100% 1px
-    no-repeat;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--brand);
 }
 #radius .dimensions li {
   flex-basis: 104px;
@@ -330,25 +335,12 @@ header {
 }
 .luma main :is(h2, h3, h4) > button:focus-visible,
 .luma .inspect-title:focus-visible {
+  border-radius: 8px;
   outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 .sample-group .lu-switch {
   align-self: flex-start;
-}
-.lu-content pre {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  tab-size: 2;
-  background: var(--soft);
-  border-radius: 17px;
-  corner-shape: squircle;
-  padding: 16px;
-}
-.lu-content :is(code, pre) {
-  font: var(--code-md);
-  font-variant-numeric: tabular-nums;
 }
 .lu-content label:has(> select) {
   display: grid;
@@ -359,15 +351,6 @@ header {
 .lu-content .lu-btn {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.canvas-theme {
-  position: absolute;
-  right: 12px;
-  top: 4px;
-}
-.canvas-theme select.lu-field {
-  min-height: 34px;
-  padding-block: 4px;
 }
 .theme-select {
   position: relative;

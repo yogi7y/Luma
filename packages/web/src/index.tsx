@@ -159,84 +159,7 @@ export function Button({
     </button>
   );
 }
-export function Tabs<T extends string>({
-  options,
-  onChange,
-  value,
-}: ChoiceProps<T>) {
-  const choose = (button: HTMLButtonElement, next: T) => {
-    const from = button.parentElement
-      ?.querySelector("[aria-pressed=true]")
-      ?.getBoundingClientRect();
-    const to = button.getBoundingClientRect();
-    if (
-      from &&
-      from.width &&
-      next !== value &&
-      !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const marker = document.createElement("i");
-      Object.assign(marker.style, {
-        position: "absolute",
-        inset: "0",
-        borderRadius: "inherit",
-        background: "var(--paper)",
-        zIndex: "-1",
-        pointerEvents: "none",
-      });
-      button.style.isolation = "isolate";
-      button.append(marker);
-      const animation = marker.animate(
-        [
-          {
-            transform: "translateX(" + (from.left - to.left) + "px)",
-            width: from.width + "px",
-          },
-          { transform: "translateX(0)", width: to.width + "px" },
-        ],
-        {
-          duration: 270,
-          easing:
-            getComputedStyle(button)
-              .getPropertyValue("--spring-quick")
-              .trim() || "ease-out",
-        },
-      );
-      animation.onfinish = animation.oncancel = () => marker.remove();
-    }
-    onChange(next);
-  };
-  return (
-    <Row gap={4} className="lu-tabs">
-      {options.map((o) => (
-        <Button
-          key={o}
-          variant="quiet"
-          aria-pressed={o === value}
-          onKeyDown={(e) => {
-            if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
-              const i =
-                (options.indexOf(o) +
-                  (e.key === "ArrowRight" ? 1 : -1) +
-                  options.length) %
-                options.length;
-              choose(
-                e.currentTarget.parentElement!.children[i] as HTMLButtonElement,
-                options[i],
-              );
-              (
-                e.currentTarget.parentElement!.children[i] as HTMLElement
-              ).focus();
-            }
-          }}
-          onClick={(e) => choose(e.currentTarget, o)}
-        >
-          {o}
-        </Button>
-      ))}
-    </Row>
-  );
-}
+export { Tabs, type TabsProps, type TabsVariant } from "./Tabs.js";
 export function Select<T extends string>({
   label,
   options,
@@ -395,56 +318,7 @@ export function Dialog({
   );
 }
 export { Canvas, type CanvasProps } from "./Canvas.js";
-export function CommandMenu({
-  commands,
-  onClose,
-}: {
-  commands: Record<string, () => void>;
-  onClose: () => void;
-}) {
-  const [q, search] = useState(""),
-    [i, set] = useState(0);
-  const results = Object.keys(commands).filter((k) =>
-    k.toLowerCase().includes(q.toLowerCase()),
-  );
-  const run = (k: string) => {
-    onClose();
-    commands[k]();
-  };
-  return (
-    <Dialog title="Jump to" onClose={onClose}>
-      <Field
-        label="Search"
-        value={q}
-        onChange={(e) => {
-          search(e.target.value);
-          set(0);
-        }}
-        onKeyDown={(e) => {
-          if (!results.length) return;
-          if (e.key === "Enter") run(results[i]);
-          if (["ArrowDown", "ArrowUp"].includes(e.key)) {
-            e.preventDefault();
-            set(
-              (i + results.length + (e.key === "ArrowDown" ? 1 : -1)) %
-                results.length,
-            );
-          }
-        }}
-      />
-      {!results.length && "No matches"}
-      {results.map((k, n) => (
-        <Button
-          key={k}
-          variant={i === n ? "primary" : "quiet"}
-          onPress={() => run(k)}
-        >
-          {k}
-        </Button>
-      ))}
-    </Dialog>
-  );
-}
+export { CommandMenu } from "./CommandMenu.js";
 type ChartProps = { data: Point[]; unit: string };
 export function Chart({ data, unit }: ChartProps) {
   if (!data.length) return <Text kind="label-md">No data</Text>;
@@ -501,7 +375,14 @@ function ChartPlot({ data, unit }: ChartProps) {
         onPointerCancel={() => preview(null)}
         onClick={(e) => select(nearest(e.currentTarget, e.clientX))}
       >
-        <path d={path} stroke="currentColor" fill="none" strokeWidth={3} />
+        <path
+          d={path}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+          fill="none"
+          strokeWidth={3}
+        />
         {points.map(
           ({ x, y, value }, i) =>
             value !== null && (

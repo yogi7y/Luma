@@ -1,3 +1,4 @@
+import { CodeBlock } from "./CodeBlock";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Canvas, Stack, Text, useTheme } from "@luma/web";
 import {
@@ -208,13 +209,7 @@ export function FoundationTitle({
     </Heading>
   );
 }
-export function FoundationGuide({
-  children,
-  themeControl,
-}: {
-  children: ReactNode;
-  themeControl: ReactNode;
-}) {
+export function FoundationGuide({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const [active, set] = useState<Topic | null>(null),
     [request, bump] = useState(0),
@@ -240,7 +235,6 @@ export function FoundationGuide({
       >
         {entry && (
           <>
-            <div className="canvas-theme">{themeControl}</div>
             <Stack key={active} gap={24}>
               <Stack gap={8}>
                 <Text kind="heading-lg">{active}</Text>
@@ -257,9 +251,7 @@ export function FoundationGuide({
               <Stack gap={8}>
                 <h3>Usage</h3>
                 <p>{entry.usage}</p>
-                <pre>
-                  <code>{entry.code}</code>
-                </pre>
+                <CodeBlock code={entry.code} />
               </Stack>
             </Stack>
           </>

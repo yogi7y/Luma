@@ -1,3 +1,4 @@
+import { Patterns } from "./Patterns";
 import {
   FoundationGuide,
   FoundationTitle,
@@ -50,11 +51,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     </section>
   );
 }
-export function Cap({ title, tail }: { title: Topic; tail?: string }) {
+export function Cap({ title }: { title: Topic }) {
   return (
     <div className="cap">
       <FoundationTitle topic={title} />
-      <span>{tail}</span>
     </div>
   );
 }
@@ -62,7 +62,7 @@ export function Measures() {
   return (
     <>
       <section id="space">
-        <Cap title="Spacing" tail="4 px base · 2 px adjustment" />
+        <Cap title="Spacing" />
         <div className="frame">
           <ul className="dimensions">
             {spacing.map((n) => (
@@ -75,7 +75,7 @@ export function Measures() {
         </div>
       </section>
       <section id="radius">
-        <Cap title="Border radius" tail="Continuous corners · Squircle" />
+        <Cap title="Border radius" />
         <div className="frame">
           <ul className="dimensions">
             {radii.map((n) => (
@@ -100,19 +100,9 @@ export function Measures() {
     </>
   );
 }
-export function Foundations({
-  theme,
-  onTheme,
-}: {
-  theme: Theme;
-  onTheme: (theme: Theme) => void;
-}) {
+export function Foundations({ theme }: { theme: Theme }) {
   return (
-    <FoundationGuide
-      themeControl={
-        <ThemeSelect label="Canvas theme" theme={theme} onChange={onTheme} />
-      }
-    >
+    <FoundationGuide>
       <TypeScale />
       <ColorGuide theme={theme} />
       <Measures />
@@ -143,11 +133,7 @@ function ThemeSelect({
 }
 export function Components({
   onNavigate,
-  theme,
-  onTheme,
 }: {
-  theme: Theme;
-  onTheme: (t: Theme) => void;
   onNavigate: (href: string) => void;
 }) {
   const [amount, set] = useState("128.50"),
@@ -287,9 +273,6 @@ export function Components({
         onCollapsedChange={collapse}
         onClose={() => open("")}
       >
-        <div className="canvas-theme">
-          <ThemeSelect label="Canvas theme" theme={theme} onChange={onTheme} />
-        </div>
         {panel === "Button" ? (
           <ButtonDetails />
         ) : panel && panel !== "Floating" && panel !== "Flush" ? (
@@ -302,14 +285,69 @@ export function Components({
 function pageIndex(hash: string) {
   return Math.max(
     0,
-    pages.findIndex((p) => p.toLowerCase() === hash.slice(1)),
+    pages.findIndex((p) => p.toLowerCase() === hash.slice(1).split("/")[0]),
   );
 }
+const componentNames = [
+  "Buttons",
+  "Checkbox",
+  "RadioGroup",
+  "Switch",
+  "SegmentedControl",
+  "Chip",
+  "Slider",
+  "Field",
+  "Select",
+  "Dropdown",
+  "TextArea",
+  "Tabs",
+  "DatePicker",
+  "Breadcrumbs",
+  "SearchField",
+  "Pagination",
+  "CurrencyField",
+  "OTPField",
+  "DateRange",
+  "Chart",
+  "Canvas",
+  "Status",
+  "Callout",
+  "Toast",
+  "Tooltip",
+  "Confirmation",
+  "Command menu",
+  "Icons",
+  "Progress",
+  "Skeleton",
+  "Card",
+  "List",
+  "ListItem",
+  "Avatar",
+  "Accordion",
+  "Divider",
+  "Table",
+  "DataTable",
+  "Filters",
+];
 export function App() {
+  const destination = React.useRef<string | null>(null);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const [navigation, requestFocus] = useState(0);
   useEffect(() => {
     if (navigation) {
+      const name = destination.current;
+      destination.current = null;
+      if (name) {
+        const trigger = Array.from(
+          document.querySelectorAll<HTMLButtonElement>("main .inspect-title"),
+        ).find((button) => button.textContent?.split(" · ")[0].trim() === name);
+        if (trigger) {
+          trigger.scrollIntoView?.({ block: "center" });
+          trigger.focus({ preventScroll: true });
+          trigger.click();
+          return;
+        }
+      }
       scrollTo(0, 0);
       heading.current?.focus({ preventScroll: true });
     }
@@ -320,10 +358,12 @@ export function App() {
     ),
     [page, go] = useState(() => pageIndex(location.hash)),
     [menu, open] = useState(false);
-  function navigate(i: number) {
-    go(i);
-    history.replaceState(null, "", "#" + pages[i].toLowerCase());
-    requestFocus((n) => n + 1);
+  function navigate(i: number, path = "") {
+    const oldURL = location.href;
+    history.replaceState(null, "", "#" + pages[i].toLowerCase() + path);
+    window.dispatchEvent(
+      new HashChangeEvent("hashchange", { oldURL, newURL: location.href }),
+    );
   }
   useEffect(() => {
     localStorage.setItem("theme", theme);
@@ -343,7 +383,7 @@ export function App() {
         e.preventDefault();
         open((v) => !v);
       } else if (
-        /^[1-2]$/.test(e.key) &&
+        /^[1-3]$/.test(e.key) &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
@@ -366,7 +406,7 @@ export function App() {
               variant="quiet"
               key={p}
               aria-pressed={page === i}
-              title={i < 2 ? "⌘ / Ctrl + " + (i + 1) : undefined}
+              title={i < 3 ? "⌘ / Ctrl + " + (i + 1) : undefined}
               onPress={() => navigate(i)}
             >
               {p}
@@ -385,22 +425,19 @@ export function App() {
           <ThemeSelect label="Theme" theme={theme} onChange={setTheme} />
         </Row>
       </header>
-      {page < 2 && (
+      {page < 3 && (
         <main data-canvas-group="">
           <Stack gap={8}>
             <h1 ref={heading} tabIndex={-1}>
               {pages[page]}
             </h1>
-            <p>{descriptions[page]}</p>
+            {descriptions[page] && <p>{descriptions[page]}</p>}
           </Stack>
           {
             [
-              <Foundations theme={theme} onTheme={setTheme} />,
-              <Components
-                theme={theme}
-                onTheme={setTheme}
-                onNavigate={(href) => navigate(pageIndex(href))}
-              />,
+              <Foundations theme={theme} />,
+              <Components onNavigate={(href) => navigate(pageIndex(href))} />,
+              <Patterns />,
             ][page]
           }
         </main>
@@ -408,7 +445,18 @@ export function App() {
       {menu && (
         <CommandMenu
           commands={Object.fromEntries([
-            ...pages.slice(0, 2).map((p, i) => [p, () => navigate(i)]),
+            ...pages.slice(0, 3).map((p, i) => [p, () => navigate(i)]),
+            ...["Loading", "Empty", "Error"].map((name) => [
+              name + " pattern",
+              () => navigate(2, "/" + name.toLowerCase()),
+            ]),
+            ...componentNames.map((name) => [
+              name,
+              () => {
+                destination.current = name;
+                navigate(1);
+              },
+            ]),
             ...themeNames.map((t) => [t, () => setTheme(t)]),
           ])}
           onClose={() => open(false)}

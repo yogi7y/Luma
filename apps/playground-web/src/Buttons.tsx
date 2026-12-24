@@ -1,3 +1,4 @@
+import { CodeBlock } from "./CodeBlock";
 import { FoundationTitle } from "./FoundationGuide";
 import {
   Fragment,
@@ -93,20 +94,20 @@ export function ButtonDetails() {
           Use one primary button for the main action. Name the outcome and set
           loading while the request runs to prevent duplicate submissions.
         </p>
-        <pre>
-          <code>
-            {'<Button variant="' +
-              variant +
-              '" size="' +
-              size +
-              '"' +
-              (disabled ? " disabled" : "") +
-              (loading ? " loading" : "") +
-              " onPress={save}>{" +
-              JSON.stringify(label || "Save changes") +
-              "}</Button>"}
-          </code>
-        </pre>
+        <CodeBlock
+          code={
+            '<Button variant="' +
+            variant +
+            '" size="' +
+            size +
+            '"' +
+            (disabled ? " disabled" : "") +
+            (loading ? " loading" : "") +
+            " onPress={save}>{" +
+            JSON.stringify(label || "Save changes") +
+            "}</Button>"
+          }
+        />
       </Stack>
       <Stack>
         <h3>Props</h3>
@@ -173,9 +174,6 @@ export function Buttons({
             Buttons
           </button>
         </h2>
-        <span style={{ marginLeft: "auto" }}>
-          Four variants · five states · three sizes
-        </span>
       </div>
       <div className="frame">
         {" "}

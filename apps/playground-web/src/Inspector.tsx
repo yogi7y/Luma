@@ -1,3 +1,4 @@
+import { CodeBlock } from "./CodeBlock";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
 import {
@@ -358,9 +359,7 @@ export function Inspector({
       <Stack>
         <h3>Usage</h3>
         <p>{guidance}</p>
-        <pre>
-          <code>{usage}</code>
-        </pre>
+        <CodeBlock code={usage} />
       </Stack>
       <Stack>
         <h3>Props</h3>

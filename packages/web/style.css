@@ -2,6 +2,8 @@
 @import "./Controls.css";
 @import "./Feedback.css";
 @import "./Collections.css";
+@import "./Tabs.css";
+@import "./CommandMenu.css";
 .luma {
   font: var(--body-md);
   background: var(--desk);
@@ -136,21 +138,6 @@
     transform: rotate(360deg);
   }
 }
-.lu-tabs {
-  background: var(--soft);
-  padding: 4px;
-  border-radius: 17px;
-  width: fit-content;
-}
-.lu-tabs button {
-  min-height: 34px;
-  padding: 6px 12px;
-}
-.lu-tabs [aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 4px #0001;
-}
 .lu-card {
   border-radius: 24px;
   padding: 24px;
@@ -245,7 +232,7 @@ body:has(.lu-dialog[open]) {
 .lu-canvas[data-layout="flush"] {
   inset: 0 0 0 auto;
   border-width: 0 0 0 1px;
-  border-radius: 0;
+  border-radius: 24px;
 }
 .luma[data-dark="true"] .lu-canvas {
   box-shadow:
@@ -260,35 +247,6 @@ body:has(.lu-dialog[open]) {
 }
 .lu-canvas[data-peek] .lu-grip {
   pointer-events: auto;
-}
-.lu-tools {
-  position: absolute;
-  z-index: 1;
-  display: flex;
-  top: 4px;
-  left: 8px;
-  gap: 2px;
-}
-.lu-tools button {
-  display: grid;
-  place-items: center;
-  color: var(--mute);
-  background: transparent;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 14px;
-  corner-shape: squircle;
-}
-.lu-tools button:hover {
-  background: var(--background-hover);
-  color: var(--ink);
-}
-.lu-tools button:focus-visible {
-  background: var(--ink);
-  color: var(--text-inverse);
-  outline: none;
-  box-shadow: none;
 }
 .lu-grip {
   --shift: max(0px, 20px - var(--divider-x));
@@ -335,15 +293,12 @@ body:has(.lu-canvas:not([hidden])) #snack {
       scale 220ms var(--spring-quick),
       background-color 130ms ease;
   }
-  .lu-tools button {
-    transition:
-      background-color 0.14s ease,
-      color 0.14s ease;
-  }
 }
 .lu-content {
   height: 100%;
-  padding: 52px 24px 24px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  padding: 24px;
   overflow: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
@@ -351,11 +306,6 @@ body:has(.lu-canvas:not([hidden])) #snack {
 .lu-grip {
   z-index: 2;
 }
-.lu-tools button {
-  cursor: pointer;
-}
-.lu-tools[hidden],
-.lu-canvas[data-small] .lu-tools,
 .lu-canvas[data-small] .lu-content {
   display: none;
 }
@@ -373,7 +323,6 @@ body:has(.lu-canvas:not([hidden])) #snack {
   }
 }
 .lu-btn,
-.lu-tabs,
 .lu-field,
 .lu-dialog,
 .lu-card,
@@ -559,9 +508,6 @@ body:has(.lu-canvas:not([hidden])) #snack {
     box-shadow: none;
     border-color: transparent;
   }
-}
-.lu-tabs button {
-  border-radius: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
   .luma *::backdrop,

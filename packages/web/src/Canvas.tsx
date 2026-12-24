@@ -5,7 +5,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Maximize2, Minimize2, X } from "lucide-react";
 const activePanels = new WeakMap<Element, () => void>();
 type Mode = "normal" | "full" | "collapsed" | "closed";
 export type CanvasProps = {
@@ -32,7 +31,6 @@ export function Canvas({
   const [mode, render] = useState<Mode>("closed");
   const actions = useRef<{
     show: (open: boolean, flush: boolean) => void;
-    set: (m: Mode) => void;
   } | null>(null);
   const callbacks = useRef({ onClose, onCollapsedChange });
   callbacks.current = { onClose, onCollapsedChange };
@@ -156,7 +154,7 @@ export function Canvas({
         origin = null;
       } else finish();
     }
-    actions.current = { set, show };
+    actions.current = { show };
     handle.addEventListener(
       "pointerdown",
       (e) => {
@@ -222,8 +220,9 @@ export function Canvas({
         e.preventDefault();
         detach();
         if (e.key === "Home") set("collapsed");
-        else if (e.key === "End") set("full");
-        else if (e.key === "Enter" || e.key === " ") {
+        else if (e.key === "End") {
+          if (!e.repeat) set(state === "full" ? "normal" : "full");
+        } else if (e.key === "Enter" || e.key === " ") {
           if (!e.repeat) set(state === "collapsed" ? "normal" : "collapsed");
         } else {
           const n =
@@ -240,6 +239,22 @@ export function Canvas({
         }
       },
       options,
+    );
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (
+          state === "closed" ||
+          drag ||
+          event.button !== 0 ||
+          event.composedPath().includes(el) ||
+          document.querySelector("dialog[open]")
+        )
+          return;
+        origin = null;
+        callbacks.current.onClose();
+      },
+      { ...options, capture: true },
     );
     document.addEventListener(
       "keydown",
@@ -304,9 +319,7 @@ export function Canvas({
   useLayoutEffect(() => {
     actions.current!.show(open, flush);
   }, [open, flush, title, requestKey]);
-  const collapsed = mode === "collapsed",
-    full = mode === "full",
-    expand = full ? "Restore canvas" : "Expand canvas";
+  const collapsed = mode === "collapsed";
   return (
     <aside
       ref={root}
@@ -322,29 +335,16 @@ export function Canvas({
         className="lu-grip"
         role="separator"
         aria-label={collapsed ? "Reopen canvas" : "Resize canvas"}
-        title={collapsed ? "Reopen canvas" : "Drag to resize"}
+        title={
+          collapsed
+            ? "Reopen canvas"
+            : "Drag to resize · End to expand or restore · Esc to close"
+        }
+        aria-keyshortcuts="ArrowLeft ArrowRight Home End Enter Escape"
         aria-orientation="vertical"
         aria-controls={id}
         aria-valuemin={0}
       />
-      <div className="lu-tools" hidden={collapsed}>
-        <button
-          type="button"
-          title={expand}
-          aria-label={expand}
-          onClick={() => actions.current!.set(full ? "normal" : "full")}
-        >
-          {full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-        </button>
-        <button
-          type="button"
-          title="Close canvas (Esc)"
-          aria-label="Close canvas"
-          onClick={onClose}
-        >
-          <X size={17} />
-        </button>
-      </div>
       <div className="lu-content" hidden={collapsed}>
         {children}
       </div>
