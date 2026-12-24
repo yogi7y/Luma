@@ -79,6 +79,32 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s charts", (theme) => {
       ),
     ).toEqual(chartTitles);
   });
+  it.each([390, 1280])(
+    "keeps titles at the card inset and centers only plots at %i px",
+    (width) => {
+      vi.stubGlobal("innerWidth", width);
+      try {
+        setup();
+        for (const title of [
+          "Completed tasks",
+          "Work by team",
+          "Tasks by day and team",
+          "Task share by team",
+        ]) {
+          const label = screen.getByText(title);
+          const card = label.closest<HTMLElement>(".lu-card")!;
+          expect(card.firstElementChild).toBe(label);
+          expect(card.style.padding).toBe("24px");
+          expect(card.style.justifyContent).not.toBe("center");
+          expect(
+            (label.nextElementSibling as HTMLElement).style.justifyContent,
+          ).toBe("center");
+        }
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
   it("matches the weekly and team totals and navigates a stack in two dimensions", async () => {
     const user = setup();
     const plot = within(

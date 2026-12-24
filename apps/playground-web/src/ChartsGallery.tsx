@@ -278,7 +278,7 @@ export function ChartsGallery() {
             {name}
           </button>
         </h3>
-        <Card style={{ flex: 1, justifyContent: "center" }}>
+        <Card style={{ flex: 1, padding: 24 }}>
           {name !== "Line chart" && (
             <Text kind="label-md">
               {
@@ -291,7 +291,9 @@ export function ChartsGallery() {
               }
             </Text>
           )}
-          <Example name={name} />
+          <Stack style={{ flex: 1, justifyContent: "center", minWidth: 0 }}>
+            <Example name={name} />
+          </Stack>
         </Card>
       </section>
     );
