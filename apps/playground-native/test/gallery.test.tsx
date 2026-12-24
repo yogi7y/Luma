@@ -111,6 +111,7 @@ vi.mock("react-native", () => {
   };
   return {
     View,
+    Image: () => null,
     useWindowDimensions: vi.fn(() => ({
       width: 402,
       height: 874,
@@ -212,6 +213,7 @@ afterEach(() => {
   writeLocal("pipeline", null);
   writeLocal("finance", null);
   writeLocal("family", null);
+  writeLocal("posts", null);
   vi.useRealTimers();
 });
 function current() {
@@ -634,6 +636,31 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       tap("Entities");
       tap("Mehta Foundation");
       expect(current().getByText("Total wealth")).toBeTruthy();
+    },
+  );
+  it(
+    "previews, publishes and cancels changes to a published post in " + theme,
+    () => {
+      mount();
+      tap("Blog editor");
+      tap("A room that keeps time");
+      tap("Change cover");
+      tap("Forest cabin");
+      tap("Preview");
+      tap("Publish post");
+      tap("A room that keeps time");
+      fireEvent.change(current().getByLabelText("Post title"), {
+        target: { value: "Unsaved copy" },
+      });
+      tap("Cancel");
+      expect(current().queryByText("Unsaved copy")).toBeNull();
+      tap("A room that keeps time");
+      tap("Manage");
+      tap("Unpublish");
+      tap("A room that keeps time");
+      tap("Delete post");
+      tap("Delete permanently");
+      expect(current().queryByText("A room that keeps time")).toBeNull();
     },
   );
   it("inspects store analytics in " + theme, () => {

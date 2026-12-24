@@ -557,6 +557,22 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(screen.getByText("Review next quarter")).toBeTruthy();
     expect(document.querySelectorAll("#office tr.child")).toHaveLength(1);
   });
+  it("edits a blog cover, previews, publishes and returns to drafts", async () => {
+    const user = mount("applications/blog-editor");
+    await user.click(screen.getByText("Change image"));
+    await user.click(screen.getByAltText("Forest cabin"));
+    await user.type(screen.getByLabelText("Add tag"), "Daily{Enter}");
+    await user.keyboard("{Control>}p{/Control}");
+    await user.click(screen.getByText("Mobile"));
+    expect(screen.getByText(/Design · Interiors · Daily/)).toBeTruthy();
+    expect(screen.getByAltText("Forest cabin")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByText("Publish"));
+    await user.click(screen.getByText("Publish now"));
+    await user.click(screen.getByText("Revert to draft"));
+    await user.click(screen.getByText("Duplicate post"));
+    expect(screen.getByText("A room that keeps time (copy)")).toBeTruthy();
+  });
   it("settles a finance request and saves a transaction memo", async () => {
     const user = mount("applications/finance-tracker");
     expect(document.querySelectorAll("#bank .lu-dates span")).toHaveLength(4);

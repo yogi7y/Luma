@@ -1,3 +1,5 @@
+import { Editor } from "./Editor";
+import { Feather as AppFeather } from "lucide-react-native";
 import { Family } from "./Family";
 import { Landmark as AppLandmark } from "lucide-react-native";
 import { Finance } from "./Finance";
@@ -43,6 +45,7 @@ export const applications = [
     icon: AppLandmark,
     Demo: Family,
   },
+  { name: "Blog editor", slug: "blog-editor", icon: AppFeather, Demo: Editor },
   {
     name: "Studio calendar",
     slug: "studio-calendar",

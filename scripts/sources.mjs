@@ -131,6 +131,18 @@ for (const platform of ["web", "native"]) {
         ]
       : ["Family.tsx", "holdings.ts", "Workspace.tsx", "storage.ts"],
   );
+  register(
+    "Blog editor",
+    web
+      ? [
+          "Editor.tsx",
+          "Editor.css",
+          "apps/playground-native/posts.ts",
+          "apps/playground-native/photos.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Editor.tsx", "posts.ts", "photos.ts", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

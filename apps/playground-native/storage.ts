@@ -7,7 +7,8 @@ export function readLocal(
     | "calendar"
     | "pipeline"
     | "finance"
-    | "family",
+    | "family"
+    | "posts",
 ) {
   try {
     const file = new File(Paths.document, "luma-" + name + ".json");
@@ -24,7 +25,8 @@ export function writeLocal(
     | "calendar"
     | "pipeline"
     | "finance"
-    | "family",
+    | "family"
+    | "posts",
   value: unknown,
 ) {
   try {

@@ -1,3 +1,5 @@
+import { Editor } from "./Editor";
+import { Feather as AppFeather } from "lucide-react";
 import { Family } from "./Family";
 import { Landmark as AppLandmark } from "lucide-react";
 import { Finance } from "./Finance";
@@ -122,6 +124,13 @@ export const applications = [
     icon: AppLandmark,
     Demo: Family,
     description: "Review portfolio allocation and holding returns.",
+  },
+  {
+    name: "Blog editor",
+    slug: "blog-editor",
+    icon: AppFeather,
+    Demo: Editor,
+    description: "Write, preview and publish on this device.",
   },
   {
     name: "Studio calendar",
