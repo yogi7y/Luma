@@ -530,6 +530,30 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Undo"));
     expect(screen.getAllByText("Studio visit").length).toBeGreaterThan(0);
   });
+  it("filters store analytics and restores a saved audience", async () => {
+    const user = mount("applications/store-analytics");
+    expect(document.querySelectorAll("#stats .metric")).toHaveLength(6);
+    await user.click(screen.getByText("Total visits"));
+    await user.click(screen.getByLabelText("Bar chart"));
+    expect(document.querySelectorAll("#stats .lu-plot rect")).toHaveLength(60);
+    await user.keyboard("x");
+    expect(document.querySelectorAll("#stats .lu-plot rect")).toHaveLength(30);
+    await user.click(screen.getByText("Web search"));
+    await user.click(screen.getByText("Save segment"));
+    await user.type(screen.getByLabelText("Segment name"), "Search traffic");
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Save segment",
+      }),
+    );
+    await user.click(screen.getByText("Clear all"));
+    await user.click(screen.getByText("Filter"));
+    await user.click(screen.getByText("Search traffic"));
+    expect(screen.getByLabelText("Remove Source filter")).toBeTruthy();
+    await user.click(screen.getByText("Last 30 days"));
+    await user.click(screen.getByText("Yesterday"));
+    expect(document.querySelectorAll("#stats .lu-plot rect")).toHaveLength(24);
+  });
   it("updates selected deals, searches locally and adds a note", async () => {
     const user = mount("applications/client-pipeline");
     await user.click(screen.getByLabelText("Select Copperleaf"));

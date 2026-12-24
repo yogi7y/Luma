@@ -103,6 +103,12 @@ for (const platform of ["web", "native"]) {
         ]
       : ["Pipeline.tsx", "deals.ts", "Workspace.tsx"],
   );
+  register(
+    "Store analytics",
+    web
+      ? ["Analytics.tsx", "Analytics.css", "traffic.ts", "useWorkspace.ts"]
+      : ["Analytics.tsx", "Workspace.tsx"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

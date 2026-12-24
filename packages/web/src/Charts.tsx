@@ -154,27 +154,78 @@ function smoothLine(points: { x: number; y: number }[]) {
     .join(" ");
 }
 
-export function TrendChart(props: PlotProps) {
+export function TrendChart(
+  props: PlotProps & {
+    comparison?: readonly ChartDatum[];
+    mode?: "line" | "bars";
+  },
+) {
   const { data, unit, label } = props;
   const { active, pinned, select, preview } = usePoint(props);
   if (!data.length || data.some((d) => !Number.isFinite(d.value)))
     return <span>No data</span>;
-  const values = data.map((d) => d.value);
-  const min = Math.min(...values),
-    max = Math.max(...values);
+  const overlay = props.comparison;
+  if (
+    overlay &&
+    (overlay.length !== data.length ||
+      overlay.some((d) => !Number.isFinite(d.value)))
+  )
+    return <span>Provide one finite comparison per point.</span>;
+  const bars = props.mode === "bars";
+  const values = [...data, ...(overlay ?? [])].map((d) => d.value);
+  const min = Math.min(...values, bars ? 0 : Infinity),
+    max = Math.max(...values, bars ? 0 : -Infinity);
   const raw = (max - min || Math.abs(min) || 1) / 4;
   const base = 10 ** Math.floor(Math.log10(raw));
   const step = ([1, 2, 5, 10].find((n) => n * base >= raw) ?? 10) * base;
   const low = Math.floor(min / step) * step,
     high = Math.max(low + step, Math.ceil(max / step) * step);
   const last = data.length - 1;
-  const points = data.map(({ value }, i) => ({
-    x: last ? 2 + (96 * i) / last : 50,
-    y: 92 - (84 * (value - low)) / (high - low),
-  }));
+  const axisY = (v: number) => 92 - (84 * (v - low)) / (high - low);
+  const project = ({ value }: ChartDatum, i: number) => ({
+    x: bars
+      ? 2 + (96 * (i + 0.5)) / data.length
+      : last
+        ? 2 + (96 * i) / last
+        : 50,
+    y: axisY(value),
+  });
+  const points = data.map(project);
+  function series(coords: typeof points, prior = false) {
+    const color = prior ? "var(--chart-comparison)" : swatch(0);
+    if (!bars)
+      return (
+        <path
+          d={smoothLine(coords)}
+          fill="none"
+          stroke={color}
+          strokeDasharray={prior ? "4 5" : undefined}
+          strokeWidth={prior ? 2 : 2.5}
+        />
+      );
+    const width = (overlay ? 36 : 72) / data.length;
+    return coords.map(({ x, y }, i) => (
+      <rect
+        key={i}
+        x={x - (overlay ? (prior ? width : 0) : width / 2)}
+        y={Math.min(y, axisY(0))}
+        width={width}
+        height={Math.abs(axisY(0) - y)}
+        rx={Math.min(0.6, width / 3)}
+        fill={color}
+      />
+    ));
+  }
   const { x, y } = points[active];
   const describe = (i: number) =>
-    data[i].label + " · " + format(data[i].value) + " " + unit;
+    data[i].label +
+    " · " +
+    format(data[i].value) +
+    " " +
+    unit +
+    (overlay
+      ? " · " + overlay[i].label + " · " + format(overlay[i].value) + " " + unit
+      : "");
   function nearest(plot: HTMLElement, clientX: number) {
     const { left, width } = plot.getBoundingClientRect();
     return width
@@ -182,7 +233,12 @@ export function TrendChart(props: PlotProps) {
           0,
           Math.min(
             last,
-            Math.round((((clientX - left) / width - 0.02) * last) / 0.96),
+            Math.round(
+              (((clientX - left) / width - 0.02) *
+                (bars ? data.length : last)) /
+                0.96 -
+                (bars ? 0.5 : 0),
+            ),
           ),
         )
       : pinned;
@@ -241,12 +297,8 @@ export function TrendChart(props: PlotProps) {
                 stroke="var(--edge)"
               />
             ))}
-            <path
-              d={smoothLine(points)}
-              fill="none"
-              stroke={swatch(0)}
-              strokeWidth="2.5"
-            />
+            {overlay && series(overlay.map(project), true)}
+            {series(points)}
             <line
               x1={x}
               x2={x}

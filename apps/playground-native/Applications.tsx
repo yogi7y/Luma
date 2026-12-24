@@ -1,3 +1,5 @@
+import { Analytics } from "./Analytics";
+import { ChartLine as AppChartLine } from "lucide-react-native";
 import { Pipeline } from "./Pipeline";
 import { Handshake as AppHandshake } from "lucide-react-native";
 import { Calendar } from "./Calendar";
@@ -12,6 +14,12 @@ export const applications = [
     slug: "client-pipeline",
     icon: AppHandshake,
     Demo: Pipeline,
+  },
+  {
+    name: "Store analytics",
+    slug: "store-analytics",
+    icon: AppChartLine,
+    Demo: Analytics,
   },
   {
     name: "Project tracker",

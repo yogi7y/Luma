@@ -1,3 +1,5 @@
+import { Analytics } from "./Analytics";
+import { ChartLine as AppChartLine } from "lucide-react";
 import { Pipeline } from "./Pipeline";
 import { Handshake as AppHandshake } from "lucide-react";
 import { Calendar } from "./Calendar";
@@ -88,6 +90,13 @@ export const applications = [
     icon: AppHandshake,
     Demo: Pipeline,
     description: "Manage deals, contacts and activity.",
+  },
+  {
+    name: "Store analytics",
+    slug: "store-analytics",
+    icon: AppChartLine,
+    Demo: Analytics,
+    description: "Inspect traffic and visitor behavior.",
   },
   {
     slug: "project-tracker",

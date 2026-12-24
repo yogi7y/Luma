@@ -541,6 +541,20 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Back");
     expect(current().queryByText("Copperleaf")).toBeNull();
   });
+  it("inspects store analytics in " + theme, () => {
+    mount();
+    tap("Store analytics");
+    tap("Website");
+    tap("notes.monsoon.studio");
+    expect(current().getByText("8 online")).toBeTruthy();
+    tap("Date range");
+    tap("Last 7 days");
+    tap("Pageviews");
+    tap("Countries");
+    tap("India");
+    expect(current().getByText("Web search")).toBeTruthy();
+    expect(current().getByText("Jun 24 – Jun 30")).toBeTruthy();
+  });
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();
     tap("Project tracker");
