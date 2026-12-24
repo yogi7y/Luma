@@ -60,6 +60,7 @@ import {
   useColors,
   useTheme,
   corners,
+  spacingCorners,
 } from "@luma/native";
 const foundations = {
   Typography: Type,
@@ -98,7 +99,9 @@ export default function App() {
       <LumaProvider theme={theme}>
         <Gallery
           toggle={() =>
-            setTheme(theme === "Sage Light" ? "Rose Dark" : "Sage Light")
+            setTheme((current) =>
+              current === "Sage Light" ? "Rose Dark" : "Sage Light",
+            )
           }
         />
       </LumaProvider>
@@ -256,7 +259,7 @@ function Detail({ name }: { name: string }) {
         <Text style={{ width: 64 }}>{n} pt</Text>
         <View
           style={{
-            ...corners(12),
+            ...spacingCorners(n),
             width: n,
             height: 24,
             backgroundColor: c.brand,
@@ -280,11 +283,11 @@ function Detail({ name }: { name: string }) {
         style={{
           ...corners(),
           padding: 24,
-          backgroundColor: c.paper,
-          shadowColor: c.ink,
+          backgroundColor: [c.paper, c.raised, c.floating, c.overlay][i],
+          shadowColor: c.shadow,
           shadowRadius: i * 4,
           shadowOffset: { width: 0, height: i * 2 },
-          shadowOpacity: i * 0.06,
+          shadowOpacity: i * (c.dark ? 0.12 : 0.06),
           elevation: i * 3,
         }}
       >

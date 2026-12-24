@@ -7,7 +7,8 @@ import {
   ViewProps,
   Pressable,
 } from "react-native";
-import { palette, Theme, Role, typography } from "@luma/core";
+import { nativePalette, transitionFrame } from "./theme";
+import { Theme, Role, typography } from "@luma/core";
 import {
   Figtree_400Regular,
   Figtree_600SemiBold,
@@ -37,10 +38,37 @@ import {
 } from "@luma/core";
 import { corners } from "./corners";
 import { useState, useRef, useEffect } from "react";
-export { corners } from "./corners";
+export { corners, spacingCorners } from "./corners";
 const ThemeContext = createContext<Theme>("Sage Light");
 export const useTheme = () => useContext(ThemeContext);
-export const useColors = () => palette(useTheme());
+const ColorsContext = createContext(nativePalette("Sage Light"));
+export const useColors = () => useContext(ColorsContext);
+function useThemeTransition(theme: Theme) {
+  const reduced = useReducedMotion();
+  const target = React.useMemo(() => nativePalette(theme), [theme]);
+  const [colors, paint] = useState(target);
+  const current = useRef(colors);
+  React.useLayoutEffect(() => {
+    const from = current.current;
+    if (from === target) return;
+    const start = performance.now();
+    let frame: number;
+    function tick() {
+      const next = transitionFrame(
+        from,
+        target,
+        performance.now() - start,
+        reduced,
+      );
+      current.current = next;
+      paint(next);
+      if (next !== target) frame = requestAnimationFrame(tick);
+    }
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [target, reduced]);
+  return colors;
+}
 export function LumaProvider({
   theme,
   children,
@@ -50,9 +78,12 @@ export function LumaProvider({
     Figtree_600SemiBold,
     Figtree_700Bold,
   });
+  const colors = useThemeTransition(theme);
   if (error) throw error;
   return loaded ? (
-    <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+    <ThemeContext.Provider value={theme}>
+      <ColorsContext.Provider value={colors}>{children}</ColorsContext.Provider>
+    </ThemeContext.Provider>
   ) : null;
 }
 export function textStyle(role: Role) {
