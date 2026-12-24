@@ -28,6 +28,7 @@ export function installSprings(root: HTMLElement) {
   let frame = 0,
     hover: HTMLElement | null = null,
     down: HTMLElement | null = null,
+    owner: number | string | null = null,
     x = 0,
     y = 0;
   function clear(el: HTMLElement) {
@@ -72,7 +73,9 @@ export function installSprings(root: HTMLElement) {
       restore: el.style.scale,
     };
     advance(s, time);
-    Object.assign(s, { goal, omega, damping, v: s.v + kick });
+    // A quick release can happen before the next frame, even during an outward hover.
+    const v = goal < 0 ? Math.min(s.v, goal * 19) : s.v + kick;
+    Object.assign(s, { goal, omega, damping, v });
     states.set(el, s);
     if (!frame) frame = requestAnimationFrame(draw);
   }
@@ -92,19 +95,21 @@ export function installSprings(root: HTMLElement) {
       down.classList.remove("lu-row-pressed");
       aim(down, down === hover ? 0.018 : 0, 34, 0.69);
       down = null;
+      owner = null;
     }
   }
-  function press(e: Event) {
+  function press(e: KeyboardEvent | PointerEvent) {
     release();
     const el = control(e);
     if (!el || media.matches) return;
     down = el;
+    owner = "key" in e ? e.key : e.pointerId;
     if (el.offsetWidth > 440 || el.offsetHeight > 68) {
       el.classList.add("lu-row-pressed");
       return;
     }
     const depth = Math.min(0.058, 3.2 / Math.max(30, el.offsetWidth));
-    aim(el, -depth, 52, 0.88, states.has(el) ? 0 : -19 * depth);
+    aim(el, -depth, 52, 0.88);
   }
   root.addEventListener(
     "pointerover",
@@ -129,14 +134,22 @@ export function installSprings(root: HTMLElement) {
         if (hover !== down) aim(hover, 0, 34, 0.69);
         hover = null;
       }
-      if (down && !down.contains(e.relatedTarget as Node | null)) release();
+      if (
+        down &&
+        owner === e.pointerId &&
+        !down.contains(e.relatedTarget as Node | null)
+      )
+        release();
     },
     opts,
   );
   root.addEventListener(
     "pointerdown",
     (e) => {
-      if (e.button === 0) {
+      if (
+        e.button === 0 &&
+        (typeof owner !== "number" || owner === e.pointerId)
+      ) {
         x = e.clientX;
         y = e.clientY;
         press(e);
@@ -147,18 +160,42 @@ export function installSprings(root: HTMLElement) {
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (down && Math.hypot(e.clientX - x, e.clientY - y) > 10) release();
+      if (
+        down &&
+        owner === e.pointerId &&
+        Math.hypot(e.clientX - x, e.clientY - y) > 10
+      )
+        release();
     },
     opts,
   );
   for (const event of [
     "pointerup",
     "pointercancel",
-    "dragstart",
+    "lostpointercapture",
+  ] as const)
+    window.addEventListener(
+      event,
+      (e) => {
+        if (owner === e.pointerId) release();
+      },
+      opts,
+    );
+  window.addEventListener("dragstart", release, opts);
+  window.addEventListener(
     "keyup",
+    (e) => {
+      if (owner === e.key) release();
+    },
+    opts,
+  );
+  window.addEventListener(
     "focusout",
-  ])
-    window.addEventListener(event, release, opts);
+    (e) => {
+      if (typeof owner === "string" && e.target === down) release();
+    },
+    opts,
+  );
   root.addEventListener(
     "keydown",
     (e) => {
@@ -188,7 +225,8 @@ export function installSprings(root: HTMLElement) {
     frame = 0;
     states.forEach((_, el) => clear(el));
   }
-  window.addEventListener("blur", stop, opts);
+  // Capturing descendant blur would cancel the new press during focus transfer.
+  window.addEventListener("blur", stop, { signal: ctrl.signal });
   media.addEventListener("change", stop, opts);
   return () => {
     ctrl.abort();

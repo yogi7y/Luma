@@ -445,23 +445,69 @@ export function CommandMenu({
     </Dialog>
   );
 }
-export function Chart({ data, unit }: { data: Point[]; unit: string }) {
+type ChartProps = { data: Point[]; unit: string };
+export function Chart({ data, unit }: ChartProps) {
+  if (!data.length) return <Text kind="label-md">No data</Text>;
+  return (
+    <ChartPlot
+      key={JSON.stringify([unit, ...data.map((p) => p.label)])}
+      data={data}
+      unit={unit}
+    />
+  );
+}
+function ChartPlot({ data, unit }: ChartProps) {
   const { path, points } = series(data, 480, 125);
-  const [selected, set] = useState(0);
-  const active = selected < data.length ? selected : 0;
+  const [pinned, pin] = useState(() =>
+    Math.max(
+      0,
+      data.findIndex((p) => p.value !== null),
+    ),
+  );
+  const [hover, preview] = useState<number | null>(null);
+  const active = hover ?? pinned;
+  const { label, value } = data[active];
+  function select(i: number) {
+    preview(null);
+    pin(i);
+  }
+  function nearest(plot: SVGSVGElement, clientX: number) {
+    const { left, width } = plot.getBoundingClientRect();
+    if (!width || data.length === 1) return 0;
+    const x = ((clientX - left) / width) * 500 - 10;
+    return Math.max(
+      0,
+      Math.min(data.length - 1, Math.round((x / 480) * (data.length - 1))),
+    );
+  }
   return (
     <Stack>
-      <Text kind="label-md">
-        {data[active]?.label} · {data[active]?.value ?? "No data"} {unit}
+      <Text kind="label-md" aria-live="polite">
+        {label} · {value === null ? "No data" : value + " " + unit}
       </Text>
-      <svg viewBox="-10 -10 500 145" style={{ color: "var(--chart-primary)" }}>
+      <svg
+        viewBox="-10 -10 500 145"
+        preserveAspectRatio="none"
+        style={{
+          color: "var(--chart-primary)",
+          width: "100%",
+          aspectRatio: "500/145",
+          cursor: "crosshair",
+          touchAction: "pan-y",
+        }}
+        aria-hidden="true"
+        onPointerMove={(e) => preview(nearest(e.currentTarget, e.clientX))}
+        onPointerLeave={() => preview(null)}
+        onPointerCancel={() => preview(null)}
+        onClick={(e) => select(nearest(e.currentTarget, e.clientX))}
+      >
         <path d={path} stroke="currentColor" fill="none" strokeWidth={3} />
         {points.map(
           ({ x, y, value }, i) =>
-            value != null && (
+            value !== null && (
               <circle
                 key={i}
-                cx={x}
+                cx={data.length === 1 ? 240 : x}
                 cy={y}
                 r={active === i ? 7 : 4}
                 fill="currentColor"
@@ -474,10 +520,31 @@ export function Chart({ data, unit }: { data: Point[]; unit: string }) {
           <Button
             key={i}
             style={{ padding: 6 }}
-            aria-label={label + " " + (value ?? "No data") + " " + unit}
+            aria-label={
+              label + " " + (value === null ? "No data" : value + " " + unit)
+            }
+            aria-pressed={pinned === i}
             variant={active === i ? "secondary" : "quiet"}
-            onFocus={() => set(i)}
-            onPress={() => set(i)}
+            onFocus={() => select(i)}
+            onPress={() => select(i)}
+            onKeyDown={(e) => {
+              const next = (
+                {
+                  ArrowRight: (i + 1) % points.length,
+                  ArrowLeft: (i + points.length - 1) % points.length,
+                  Home: 0,
+                  End: points.length - 1,
+                } as Record<string, number>
+              )[e.key];
+              if (next !== undefined) {
+                e.preventDefault();
+                (
+                  e.currentTarget.parentElement!.children[
+                    next
+                  ] as HTMLButtonElement
+                ).focus();
+              }
+            }}
           >
             {label}
           </Button>
