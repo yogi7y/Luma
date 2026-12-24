@@ -1,3 +1,4 @@
+import { tabExamples } from "../../playground-native/gallery-data";
 import { Approval, approvalDescription } from "./Approval";
 import { Editor } from "./Inspector";
 import { CodeBlock } from "./CodeBlock";
@@ -44,35 +45,6 @@ export function ReportingPeriod() {
 };
 const variants = ["segmented", "underline", "pill"] as const;
 type Variant = (typeof variants)[number];
-const tabExamples = {
-  segmented: {
-    title: "Segmented",
-    label: "Booking status",
-    views: {
-      Upcoming: "Studio visit · Friday, 10:00 am",
-      Past: "Design review · Monday, 2:30 pm",
-      Cancelled: "No cancelled bookings",
-    },
-  },
-  underline: {
-    title: "Underline",
-    label: "Project details",
-    views: {
-      Overview: "Website refresh · 12 of 18 tasks complete",
-      Updates: "Maya updated the launch checklist.",
-      Files: "Launch checklist · Brand assets",
-    },
-  },
-  pill: {
-    title: "Pill",
-    label: "Inbox",
-    views: {
-      All: "8 conversations",
-      Unread: "3 unread conversations",
-      Flagged: "2 flagged conversations",
-    },
-  },
-};
 function TabExample({ variant }: { variant: Variant }) {
   const panelId = useId();
   const { label, views } = tabExamples[variant];

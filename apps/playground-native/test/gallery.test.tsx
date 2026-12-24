@@ -363,8 +363,15 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     });
     tap("Tabs");
     tap("pill");
-    tap("Day");
-    expect(current().getByText("Day overview")).toBeTruthy();
+    tap("Unread");
+    expect(current().getByText("3 unread conversations")).toBeTruthy();
+    tap("underline");
+    tap("Updates");
+    expect(
+      current().getByText("Maya updated the launch checklist."),
+    ).toBeTruthy();
+    tap("pill");
+    expect(current().getByText("3 unread conversations")).toBeTruthy();
   });
   it("runs immersive pattern flows in " + theme, () => {
     vi.useFakeTimers();
@@ -445,6 +452,20 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     expect(current().getByText("No matching issues")).toBeTruthy();
     tap("Clear all");
     expect(current().getByText("All issues · 13")).toBeTruthy();
+  });
+  it("checks field validation and expandable cards in " + theme, () => {
+    mount();
+    tap("Field");
+    expect(current().getByText("Enter a complete email address.")).toBeTruthy();
+    fireEvent.change(current().getByLabelText("Email address"), {
+      target: { value: "alex@example.com" },
+    });
+    expect(current().queryByText("Enter a complete email address.")).toBeNull();
+    tap("Back");
+    tap("Card");
+    tap("Show more");
+    expect(current().getByText("Each corner is a right angle.")).toBeTruthy();
+    tap("Show less");
   });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();

@@ -3,7 +3,7 @@ import { readLocal, writeLocal } from "./storage";
 import { patterns, PatternScreen } from "./Patterns";
 import { more, MoreExamples } from "./MoreExamples";
 import { charts, ChartExample } from "./ChartExamples";
-import { activity, documents } from "./gallery-data";
+import { activity, documents, tabExamples } from "./gallery-data";
 import { IconGallery } from "./IconGallery";
 import { GuideContent, type GuideName } from "./Guide";
 import { examples, ControlDemo, Motion } from "./Examples";
@@ -456,7 +456,11 @@ function Example({ name }: { name: string }) {
     [loading, setLoading] = useState(false),
     [value, setValue] = useState(""),
     [visible, show] = useState(false);
-  const [choice, choose] = useState("Week");
+  const [choice, choose] = useState<Record<string, string>>({});
+  const [auto, autosave] = useState(true),
+    [email, write] = useState("alex@"),
+    [project, rename] = useState("Studio library"),
+    [caption, label] = useState("");
   const [variant, changeVariant] = useState<"segmented" | "pill" | "underline">(
     "segmented",
   );
@@ -475,6 +479,9 @@ function Example({ name }: { name: string }) {
   const toggle = (
     <Switch label="Enabled" value={enabled} onChange={setEnabled} />
   );
+  const tab = tabExamples[variant];
+  const tabOptions = Object.keys(tab.views);
+  const selected = choice[variant] ?? tabOptions[0];
   const items = ["Morning walk", "Team lunch", "Book a train"];
   switch (name) {
     case "Text":
@@ -535,11 +542,18 @@ function Example({ name }: { name: string }) {
                 disabled={!enabled}
                 onPress={() => setValue(variant)}
               >
-                {["Save changes", "Save draft", "Cancel", "Delete draft"][i]}
+                {(i === 0 && caption.trim()) ||
+                  ["Save changes", "Save draft", "Cancel", "Delete draft"][i]}
               </Button>
             ),
           )}
           {value && <Text>{value} pressed</Text>}
+          <Field
+            label="Primary label"
+            value={caption}
+            onChange={label}
+            placeholder="Save changes"
+          />
           {options}
           <Switch label="Loading" value={loading} onChange={setLoading} />
           {toggle}
@@ -548,22 +562,58 @@ function Example({ name }: { name: string }) {
     case "Switch":
       return (
         <>
-          {toggle}
           <Switch
-            label="Daily reminder"
+            label="Auto-save"
+            value={auto}
+            onChange={autosave}
+            disabled={!enabled}
+          />
+          <Switch
+            label="Offline access"
             disabled={!enabled}
             value={loading}
             onChange={setLoading}
           />
+          {toggle}
         </>
       );
     case "Field":
-    case "Currency field": {
-      const Input = name === "Field" ? Field : CurrencyField;
       return (
         <>
-          <Input
-            label={name === "Field" ? "Trip name" : "Amount (USD)"}
+          <Field
+            label="Project name"
+            value={project}
+            onChange={rename}
+            editable={enabled}
+          />
+          <Field
+            label="Email address"
+            autoCapitalize="none"
+            keyboardType="email-address"
+            value={email}
+            onChange={write}
+            editable={enabled}
+            error={
+              /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+                ? undefined
+                : "Enter a complete email address."
+            }
+          />
+          <Field
+            label="Workspace ID"
+            value="WS-1024"
+            editable={false}
+            onChange={() => {}}
+          />
+          <Button onPress={() => Keyboard.dismiss()}>Done</Button>
+          {toggle}
+        </>
+      );
+    case "Currency field": {
+      return (
+        <>
+          <CurrencyField
+            label="Amount (USD)"
             value={value}
             onChange={setValue}
             error={enabled ? undefined : "Check your entry and try again."}
@@ -583,13 +633,16 @@ function Example({ name }: { name: string }) {
     case "Tabs":
       return (
         <>
+          <Text kind="label-md">{tab.label}</Text>
           <Tabs
             variant={variant}
-            options={["Day", "Week", "Month"]}
-            value={choice}
-            onChange={choose}
+            options={tabOptions}
+            value={selected}
+            onChange={(v) => choose({ ...choice, [variant]: v })}
           />
-          <Text kind="heading-md">{choice} overview</Text>
+          <Text kind="body-sm">
+            {(tab.views as Record<string, string>)[selected]}
+          </Text>
           <SegmentedControl
             label="Variant"
             options={["segmented", "underline", "pill"] as const}

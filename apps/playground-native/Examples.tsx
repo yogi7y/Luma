@@ -100,17 +100,25 @@ const cities = [
 export function ControlDemo({ name }: { name: string }) {
   const [checked, check] = useState(false),
     [disabled, disable] = useState(false),
-    [mixed, mix] = useState(false);
-  const [level, setLevel] = useState(40),
+    [mixed, mix] = useState(true);
+  const [updates, subscribe] = useState(true),
+    [digest, weekly] = useState(false),
+    [topics, changeTopics] = useState(["Design"]),
+    [owner, assign] = useState<string | null>("Maya Chen"),
+    [expanded, expand] = useState(false);
+  const [level, setLevel] = useState(65),
     [city, setCity] = useState<string | null>(null),
-    [choice, choose] = useState("Daily"),
+    [choice, choose] = useState(name === "Radio group" ? "Can edit" : "Day"),
     [date, pick] = useState<Date | null>(new Date()),
     [mode, setMode] = useState("Single"),
     [multiple, setMultiple] = useState<Date[]>([]),
     [range, setRange] = useState<DatePickerRange>([]);
   const group = {
-    label: "Summary",
-    options: ["Daily", "Weekly", "Monthly"],
+    label: name === "Radio group" ? "Access" : "Period",
+    options:
+      name === "Radio group"
+        ? ["Can edit", "Can view"]
+        : ["Day", "Week", "Month"],
     value: choice,
     onChange: choose,
     disabled,
@@ -123,7 +131,20 @@ export function ControlDemo({ name }: { name: string }) {
       return (
         <>
           <Checkbox
-            label="Select all reminders"
+            label="Email updates"
+            checked={updates}
+            onChange={subscribe}
+            disabled={disabled}
+          />
+          <Checkbox
+            label="Weekly digest"
+            checked={digest}
+            onChange={weekly}
+            disabled={disabled}
+          />
+          <Checkbox label="Required" checked disabled onChange={() => {}} />
+          <Checkbox
+            label="Select all files"
             checked={checked}
             disabled={disabled}
             indeterminate={mixed}
@@ -163,6 +184,15 @@ export function ControlDemo({ name }: { name: string }) {
             clearable={!checked}
             disabled={disabled}
           />
+          <Dropdown
+            label="Project owner"
+            options={["Maya Chen", "Alex Kim", "Sam Rivera", "Priya Rao"]}
+            value={owner}
+            onChange={assign}
+            disabledOptions={["Alex Kim"]}
+            disabled={disabled}
+            clearable={!checked}
+          />
           <Switch
             label="Allow clearing"
             value={!checked}
@@ -174,12 +204,23 @@ export function ControlDemo({ name }: { name: string }) {
     case "Chip":
       return (
         <>
-          <Chip
-            checked={checked}
-            label="Unread"
-            onChange={check}
-            disabled={disabled}
-          />
+          <Stack gap={8} style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {["Design", "Research", "Engineering"].map((topic) => (
+              <Chip
+                key={topic}
+                label={topic}
+                checked={topics.includes(topic)}
+                onChange={(on) =>
+                  changeTopics(
+                    on
+                      ? [...topics, topic]
+                      : topics.filter((item) => item !== topic),
+                  )
+                }
+                disabled={disabled}
+              />
+            ))}
+          </Stack>
           {settings}
         </>
       );
@@ -187,10 +228,9 @@ export function ControlDemo({ name }: { name: string }) {
       return (
         <>
           <Slider
-            label="Volume"
+            label="Progress"
             value={level}
             onChange={setLevel}
-            step={5}
             disabled={disabled}
             format={(n) => n + "%"}
           />
@@ -263,8 +303,20 @@ export function ControlDemo({ name }: { name: string }) {
       return (
         <>
           <Card style={{ padding: checked ? 12 : 20 }}>
-            <Text kind="heading-sm">Meeting notes</Text>
-            <Text>Review open questions before Friday.</Text>
+            <Text kind="heading-sm">Circle</Text>
+            <Text>A circle has no corners.</Text>
+          </Card>
+          <Card style={{ padding: checked ? 12 : 20 }}>
+            <Text kind="heading-sm">Square</Text>
+            <Text>A square has four equal sides.</Text>
+            {expanded && <Text>Each corner is a right angle.</Text>}
+            <Button
+              size="small"
+              variant="secondary"
+              onPress={() => expand(!expanded)}
+            >
+              {expanded ? "Show less" : "Show more"}
+            </Button>
           </Card>
           <Switch label="Compact" value={checked} onChange={check} />
         </>
