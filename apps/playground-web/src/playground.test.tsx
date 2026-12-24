@@ -312,6 +312,28 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       }
     },
   );
+  it("reveals the entire focused project view when tabbing across the strip", async () => {
+    const user = mount("applications/project-tracker");
+    const strip = within(
+      screen.getByRole("complementary", { name: "Workspace" }),
+    );
+    const mobile = strip.getByRole("button", { name: /Mobile/ });
+    const platform = strip.getByRole("button", { name: /Platform/ });
+    mobile.focus();
+    platform.scrollIntoView = vi.fn();
+    await user.tab();
+    expect(document.activeElement).toBe(platform);
+    expect(platform.scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+      inline: "nearest",
+    });
+    mobile.scrollIntoView = vi.fn();
+    await user.tab({ shift: true });
+    expect(mobile.scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+      inline: "nearest",
+    });
+  });
   it("creates, filters, edits and restores local issues with keyboard navigation", async () => {
     const user = mount("applications");
     const link = () => screen.getByRole("link", { name: /Project tracker/ });

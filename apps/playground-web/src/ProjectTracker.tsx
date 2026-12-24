@@ -222,6 +222,12 @@ export function ProjectTracker() {
               <Button
                 variant="quiet"
                 aria-pressed={view === name}
+                onFocus={({ currentTarget }) => {
+                  currentTarget.scrollIntoView?.({
+                    block: "nearest",
+                    inline: "nearest",
+                  });
+                }}
                 onPress={() => changeView(name)}
               >
                 <Icon size={16} />
