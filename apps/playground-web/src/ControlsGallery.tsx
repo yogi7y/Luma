@@ -220,6 +220,10 @@ const props = {
     label: ["string", "Breadcrumb"],
     items: ["readonly { label: string, href: string }[]", "Required"],
     current: label,
+    onNavigate: [
+      "(href: string) => void",
+      "Optional · browser navigation by default",
+    ],
   },
   Pagination: {
     label: ["string", "Pagination"],
@@ -233,7 +237,11 @@ const props = {
   >;
 };
 type Name = keyof typeof details;
-export function ControlsGallery() {
+export function ControlsGallery({
+  onNavigate,
+}: {
+  onNavigate?: (href: string) => void;
+}) {
   const [detail, inspect] = useState<Name | null>(null),
     [request, show] = useState(0);
   const [emailUpdates, subscribe] = useState(true),
@@ -376,6 +384,14 @@ export function ControlsGallery() {
     DatePicker: <DatePicker value={date} onChange={pick} />,
     Breadcrumbs: (
       <Breadcrumbs
+        onNavigate={
+          onNavigate
+            ? (href) => {
+                inspect(null);
+                onNavigate(href);
+              }
+            : undefined
+        }
         items={[
           { label: "Library", href: "#foundations" },
           { label: "Components", href: "#components" },
@@ -540,7 +556,9 @@ export function ControlsGallery() {
                   <small>
                     {["Required", "Optional"].includes(status)
                       ? status
-                      : "Default · " + status}
+                      : status.startsWith("Optional")
+                        ? status
+                        : "Optional · Default " + status}
                   </small>
                 </Row>
                 <code style={{ font: "var(--code-sm)" }}>{type}</code>

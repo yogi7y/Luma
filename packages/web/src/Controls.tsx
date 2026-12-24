@@ -212,16 +212,36 @@ export function Breadcrumbs({
   items,
   current,
   label = "Breadcrumb",
+  onNavigate,
 }: {
   items: readonly { label: string; href: string }[];
   current: string;
   label?: string;
+  onNavigate?: (href: string) => void;
 }) {
   return (
     <nav className="lu-crumbs" aria-label={label}>
       {items.map((item) => (
         <span key={item.href}>
-          <a href={item.href}>{item.label}</a>
+          <a
+            href={item.href}
+            onClick={(event) => {
+              if (
+                !onNavigate ||
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return;
+              event.preventDefault();
+              onNavigate(item.href);
+            }}
+          >
+            {item.label}
+          </a>
           <ChevronRight size={16} aria-hidden />
         </span>
       ))}

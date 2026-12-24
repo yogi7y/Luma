@@ -142,11 +142,13 @@ function ThemeSelect({
   );
 }
 export function Components({
+  onNavigate,
   theme,
   onTheme,
 }: {
   theme: Theme;
   onTheme: (t: Theme) => void;
+  onNavigate: (href: string) => void;
 }) {
   const [amount, set] = useState("128.50"),
     [code, enter] = useState(""),
@@ -180,7 +182,7 @@ export function Components({
         expanded={panel === "Button" && !collapsed}
         inspect={() => reveal("Button")}
       />
-      <ControlsGallery />
+      <ControlsGallery onNavigate={onNavigate} />
       <div className="grid">
         <Section title="Inputs">
           <Card gap={24} className="sample-group">
@@ -297,34 +299,40 @@ export function Components({
     </>
   );
 }
+function pageIndex(hash: string) {
+  return Math.max(
+    0,
+    pages.findIndex((p) => p.toLowerCase() === hash.slice(1)),
+  );
+}
 export function App() {
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const [navigation, requestFocus] = useState(0);
+  useEffect(() => {
+    if (navigation) {
+      scrollTo(0, 0);
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [navigation]);
   const [theme, setTheme] = useState<Theme>(
       themeNames.find((n) => n === localStorage.getItem("theme")) ||
         "Sage Light",
     ),
-    [page, go] = useState(
-      Math.max(
-        0,
-        pages.findIndex((p) => p.toLowerCase() === location.hash.slice(1)),
-      ),
-    ),
+    [page, go] = useState(() => pageIndex(location.hash)),
     [menu, open] = useState(false);
   function navigate(i: number) {
     go(i);
     history.replaceState(null, "", "#" + pages[i].toLowerCase());
-    scrollTo(0, 0);
+    requestFocus((n) => n + 1);
   }
   useEffect(() => {
     localStorage.setItem("theme", theme);
   }, [theme]);
   useEffect(() => {
-    const sync = () =>
-      go(
-        Math.max(
-          0,
-          pages.findIndex((p) => p.toLowerCase() === location.hash.slice(1)),
-        ),
-      );
+    const sync = () => {
+      go(pageIndex(location.hash));
+      requestFocus((n) => n + 1);
+    };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -380,13 +388,19 @@ export function App() {
       {page < 2 && (
         <main data-canvas-group="">
           <Stack gap={8}>
-            <h1>{pages[page]}</h1>
+            <h1 ref={heading} tabIndex={-1}>
+              {pages[page]}
+            </h1>
             <p>{descriptions[page]}</p>
           </Stack>
           {
             [
               <Foundations theme={theme} onTheme={setTheme} />,
-              <Components theme={theme} onTheme={setTheme} />,
+              <Components
+                theme={theme}
+                onTheme={setTheme}
+                onNavigate={(href) => navigate(pageIndex(href))}
+              />,
             ][page]
           }
         </main>

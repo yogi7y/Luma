@@ -255,4 +255,22 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       0,
     );
   });
+  it("routes breadcrumbs to the visible destination heading, including the current page", async () => {
+    const user = mount();
+    const nav = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
+    for (const [link, title] of [
+      ["Components", "Components"],
+      ["Library", "Foundations"],
+    ]) {
+      vi.mocked(window.scrollTo).mockClear();
+      const trigger = nav.getByRole("link", { name: link });
+      trigger.focus();
+      await user.keyboard("{Enter}");
+      expect(location.hash).toBe("#" + title.toLowerCase());
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { level: 1, name: title }),
+      );
+    }
+  });
 });

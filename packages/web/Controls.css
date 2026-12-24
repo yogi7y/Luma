@@ -129,17 +129,12 @@ textarea.lu-field {
 }
 .lu-choice .lu-checkbox {
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border: 1px solid var(--line);
   background: var(--paper);
-  border-radius: 6px;
-}
-@supports (corner-shape: squircle) {
-  .lu-choice .lu-checkbox {
-    border-radius: 10px;
-    corner-shape: squircle;
-  }
+  border-radius: 8px;
+  corner-shape: squircle;
 }
 .lu-mark {
   position: absolute;
@@ -148,8 +143,8 @@ textarea.lu-field {
   inset-inline-start: 0;
   top: 50%;
   translate: 0 -50%;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   pointer-events: none;
   color: var(--on);
 }
