@@ -1,0 +1,109 @@
+.lu-callout,
+.lu-toast,
+.lu-shortcut {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.lu-callout {
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 17px;
+  corner-shape: squircle;
+}
+.lu-callout svg {
+  flex: none;
+}
+.lu-toast,
+.lu-tooltip [role="tooltip"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 14px;
+  corner-shape: squircle;
+  font: var(--label-md);
+}
+.lu-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 6px 6px 6px 16px;
+}
+.lu-toast .lu-btn.quiet {
+  color: inherit;
+}
+.lu-tooltip {
+  display: inline-flex;
+  position: relative;
+}
+.lu-tooltip [role="tooltip"] {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 1;
+  padding: 8px 12px;
+  width: max-content;
+  max-width: min(250px, 100%);
+  overflow-wrap: anywhere;
+  font: var(--caption);
+}
+.lu-shortcut {
+  display: inline-flex;
+  font: var(--label-sm);
+}
+.lu-shortcut kbd {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 4px 8px;
+  font: var(--code-sm);
+  border-radius: 12px;
+}
+.lu-progress,
+.lu-skeleton {
+  background: var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  height: 14px;
+}
+.lu-progress {
+  height: 8px;
+}
+.lu-progress > div {
+  background: var(--brand);
+  height: 100%;
+  border-radius: inherit;
+}
+.lu-content-state {
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.lu-content-state > [aria-hidden] {
+  width: 75%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lu-progress > div {
+    transition: width 320ms var(--spring-soft);
+  }
+  .lu-skeleton {
+    animation: luPulse 1s ease-in-out infinite alternate;
+  }
+  .lu-tooltip [role="tooltip"] {
+    animation: kitNote 180ms var(--spring-quick);
+  }
+}
+@keyframes luPulse {
+  to {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-toast {
+    animation: none;
+  }
+}
