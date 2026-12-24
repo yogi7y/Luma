@@ -603,6 +603,9 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     () => {
       mount();
       tap("Family office");
+      tap("Portfolio return");
+      expect(current().getByText("Change in wealth")).toBeTruthy();
+      tap("Overview");
       tap("Real assets");
       tap("Gold ETF");
       fireEvent.change(current().getByLabelText("Investment note"), {

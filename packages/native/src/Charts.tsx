@@ -1,3 +1,11 @@
+import {
+  allocationAt,
+  ringSize,
+  ringRadius,
+  ringStroke,
+  ringGap,
+} from "./allocation";
+import { allocationSegments, type AllocationProps } from "@luma/core";
 import React, { useState } from "react";
 import { Pressable, View, type GestureResponderEvent } from "react-native";
 import Svg, { Polyline, Line, Circle, Rect, Path } from "react-native-svg";
@@ -512,7 +520,6 @@ export function ProgressRing({
     </View>
   );
 }
-import { allocationSegments, type AllocationProps } from "@luma/core";
 export function AllocationRing({
   label,
   data,
@@ -520,46 +527,59 @@ export function AllocationRing({
   children,
 }: AllocationProps & { children?: React.ReactNode }) {
   const segments = allocationSegments(data),
-    circumference = 238 * Math.PI;
+    circumference = 2 * ringRadius * Math.PI;
+  const [width, measure] = useState(ringSize);
   return (
     <View
       style={{
         alignSelf: "center",
         width: "100%",
-        maxWidth: 266,
+        maxWidth: ringSize,
         aspectRatio: 1,
         justifyContent: "center",
         alignItems: "center",
       }}
     >
-      <Svg
-        width="100%"
-        height="100%"
-        style={{ position: "absolute" }}
-        viewBox="0 0 266 266"
+      <Pressable
+        accessible={false}
         accessibilityLabel={label}
+        style={{ position: "absolute", inset: 0 }}
+        onLayout={(e) => measure(e.nativeEvent.layout.width)}
+        onPress={({ nativeEvent: { locationX, locationY } }) => {
+          const index = allocationAt(segments, locationX, locationY, width);
+          if (index !== undefined) onSelect?.(index);
+        }}
       >
-        {segments.map((s) => (
-          <Circle
-            key={s.index}
-            cx={133}
-            cy={133}
-            r={119}
-            stroke={s.color}
-            strokeWidth={21}
-            fill="none"
-            strokeDasharray={[
-              Math.max(0.001, s.share - 0.007) * circumference,
-              circumference,
-            ]}
-            strokeDashoffset={-(s.start + 0.0035) * circumference}
-            transform="rotate(-90 133 133)"
-            accessibilityLabel={s.label}
-            onPress={onSelect ? () => onSelect(s.index) : undefined}
-          />
-        ))}
-      </Svg>
-      <View style={{ alignItems: "center", maxWidth: "78%" }}>{children}</View>
+        <View pointerEvents="none" style={{ flex: 1 }}>
+          <Svg width="100%" height="100%" viewBox="0 0 266 266">
+            {segments.map((s) => (
+              <Circle
+                key={s.index}
+                cx={133}
+                cy={133}
+                r={ringRadius}
+                stroke={s.color}
+                strokeWidth={ringStroke}
+                fill="none"
+                strokeDasharray={[
+                  (s.share - ringGap(s.share)) * circumference,
+                  circumference,
+                ]}
+                strokeDashoffset={
+                  -(s.start + ringGap(s.share) / 2) * circumference
+                }
+                transform="rotate(-90 133 133)"
+              />
+            ))}
+          </Svg>
+        </View>
+      </Pressable>
+      <View
+        pointerEvents="box-none"
+        style={{ alignItems: "center", maxWidth: "78%" }}
+      >
+        {children}
+      </View>
     </View>
   );
 }
