@@ -424,6 +424,75 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(location.hash).toBe("#patterns"));
   });
+  it("edits tasks in a flush canvas and restores list focus and position", async () => {
+    const user = mount("applications/my-tasks");
+    const board = document.querySelector(".tdBoard")!;
+    board.scrollTop = 114;
+    const row = screen.getByText("Pick up the film scans").closest("button")!;
+    await user.click(row);
+    const canvas = screen.getByRole("region", { name: "Edit task" });
+    expect(canvas.dataset.layout).toBe("flush");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.type(screen.getByLabelText("Task name"), " today");
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(row);
+    expect(board.scrollTop).toBe(114);
+    await user.click(screen.getByLabelText("Edit Pick up the film scans"));
+    expect(screen.getByDisplayValue("Pick up the film scans")).toBeTruthy();
+    await user.click(screen.getByText("Cancel"));
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "Edit Pick up the film scans",
+    );
+    await user.click(row);
+    await user.type(screen.getByLabelText("Task name"), " today");
+    await user.click(screen.getByText("Save changes"));
+    expect(screen.getByText("Pick up the film scans today")).toBeTruthy();
+    expect(document.activeElement).toBe(row);
+    expect(board.scrollTop).toBe(114);
+  });
+  it("preserves task drafts across collapse, row switches and completion", async () => {
+    const user = mount("applications/my-tasks");
+    await user.click(screen.getByText("Pick up the film scans"));
+    await user.type(screen.getByLabelText("Task name"), " today");
+    const grip = screen.getByLabelText("Resize canvas");
+    grip.focus();
+    await user.keyboard("{Home}");
+    expect(screen.getByLabelText("Reopen canvas")).toBeTruthy();
+    await user.click(screen.getByText("Send the revised estimate to Leena"));
+    expect(
+      screen.getByDisplayValue("Send the revised estimate to Leena"),
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Resize canvas")).toBeTruthy();
+    await user.click(screen.getByText("Pick up the film scans"));
+    await user.click(
+      screen.getByLabelText(/^Complete Send the revised estimate/),
+    );
+    expect(
+      screen.getByDisplayValue("Pick up the film scans today"),
+    ).toBeTruthy();
+    await user.click(screen.getByLabelText(/^Complete Pick up the film scans/));
+    await user.click(screen.getByText("Save changes"));
+    expect(screen.queryByText("Pick up the film scans today")).toBeNull();
+    await user.click(screen.getByText("Completed"));
+    expect(screen.getByText("Pick up the film scans today")).toBeTruthy();
+  });
+  it("keeps task search when a resized editor saves a nonmatching title", async () => {
+    const user = mount("applications/my-tasks");
+    await user.keyboard("f");
+    await user.type(screen.getByLabelText("Search tasks"), "film scans");
+    await user.click(screen.getByText("Pick up the film scans"));
+    const workspace = document.getElementById("td")!;
+    const width = () =>
+      parseFloat(workspace.style.getPropertyValue("--editor-width"));
+    const initialWidth = width();
+    await user.keyboard("{ArrowLeft}");
+    expect(width()).toBe(initialWidth + 24);
+    await user.clear(screen.getByLabelText("Task name"));
+    await user.type(screen.getByLabelText("Task name"), "Collect negatives");
+    await user.click(screen.getByText("Save changes"));
+    expect(screen.getByDisplayValue("film scans")).toBeTruthy();
+    expect(document.activeElement).toBe(workspace.querySelector("h1"));
+  });
   it.each(["my-tasks", "project-tracker"])(
     "switches theme inside %s without losing work",
     async (slug) => {

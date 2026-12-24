@@ -15,9 +15,11 @@ export type CanvasProps = {
   open?: boolean;
   requestKey?: number;
   flush?: boolean;
+  dismissOnOutsidePress?: boolean;
   startExpanded?: boolean;
   children?: ReactNode;
   onClose: () => void;
+  onWidthChange?: (pixels: number) => void;
   onCollapsedChange?: (collapsed: boolean) => void;
 };
 export function Canvas({
@@ -25,9 +27,11 @@ export function Canvas({
   open = true,
   requestKey,
   flush = false,
+  dismissOnOutsidePress = true,
   startExpanded = false,
   children,
   onClose,
+  onWidthChange,
   onCollapsedChange,
 }: CanvasProps) {
   const id = useId(),
@@ -37,8 +41,18 @@ export function Canvas({
   const actions = useRef<{
     show: (open: boolean, flush: boolean, full: boolean) => void;
   } | null>(null);
-  const callbacks = useRef({ onClose, onCollapsedChange });
-  callbacks.current = { onClose, onCollapsedChange };
+  const callbacks = useRef({
+    onClose,
+    onWidthChange,
+    onCollapsedChange,
+    dismissOnOutsidePress,
+  });
+  callbacks.current = {
+    onClose,
+    onWidthChange,
+    onCollapsedChange,
+    dismissOnOutsidePress,
+  };
   useLayoutEffect(() => {
     const el = root.current!,
       handle = grip.current!,
@@ -92,6 +106,7 @@ export function Canvas({
     function set(next: Mode, instant = false) {
       state = next;
       render(next);
+      callbacks.current.onWidthChange?.(Math.max(0, target()));
       callbacks.current.onCollapsedChange?.(next === "collapsed");
       el.hidden = false;
       el.inert = next === "closed";
@@ -257,6 +272,7 @@ export function Canvas({
         if (
           state === "closed" ||
           drag ||
+          !callbacks.current.dismissOnOutsidePress ||
           event.button !== 0 ||
           event.composedPath().includes(el) ||
           document.querySelector("dialog[open]:not([data-inline])")
@@ -306,7 +322,7 @@ export function Canvas({
       () => {
         if (state !== "closed") {
           detach();
-          finish();
+          set(state, true);
         }
       },
       options,

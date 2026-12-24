@@ -1,9 +1,10 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import {
   Button,
   Field,
   Stack,
   Dialog,
+  Canvas,
   Dropdown,
   Row,
   TextArea,
@@ -141,12 +142,21 @@ export function Tasks() {
     [order, sort] = useState(orders[0]),
     [priority, filter] = useState<string | null>(null),
     [draft, edit] = useState<Task>(),
+    [request, reopen] = useState(0),
     [panel, show] = useState(""),
     [scheduled, schedule] = useState<Task[]>([]),
     [project, rename] = useState("");
-  const prefix = useRef(0),
+  const pending = useRef(new Map<number, Task>()),
+    workspace = useRef<HTMLDivElement>(null),
+    restore = useRef(false),
+    prefix = useRef(0),
     board = useRef<HTMLDivElement>(null),
     today = day();
+  useLayoutEffect(() => {
+    if (!draft && restore.current && document.activeElement === document.body)
+      board.current?.querySelector("h1")?.focus({ preventScroll: true });
+    restore.current = false;
+  }, [draft]);
   function reset() {
     sort(orders[0]);
     filter(null);
@@ -160,12 +170,25 @@ export function Tasks() {
     if (window.innerWidth <= 760) rail(false);
     if (board.current) board.current.scrollTop = 0;
   }
-  function change(next: Task[]) {
+  function keepDraft() {
+    if (draft?.id && draft !== tasks.find((t) => t.id === draft.id))
+      pending.current.set(draft.id, draft);
+  }
+  function inspect(task: Task) {
+    keepDraft();
+    edit(pending.current.get(task.id) ?? task);
+    reopen((n) => n + 1);
+  }
+  function closeEditor() {
+    restore.current = !!draft?.id;
+    if (draft) pending.current.delete(draft.id);
+    edit(undefined);
+  }
+  function change(next: Task[], saved = false) {
     remember(tasks);
     set({ ...model, tasks: next });
-    edit(undefined);
+    if (saved || (draft && !next.some((t) => t.id === draft.id))) closeEditor();
     show("");
-    fold([]);
   }
   function toggle(k: string) {
     fold(hidden.includes(k) ? hidden.filter((s) => s !== k) : [...hidden, k]);
@@ -173,6 +196,7 @@ export function Tasks() {
   function create(
     date = ["Today", "Upcoming", "Reminders"].includes(view) ? today : "",
   ) {
+    keepDraft();
     edit({
       name: "",
       date,
@@ -322,7 +346,7 @@ export function Tasks() {
         >
           <Check size={14} />
         </Button>
-        <Button className="taskOpen" onPress={() => edit(t)}>
+        <Button className="taskOpen" onPress={() => inspect(t)}>
           <span className="tdName">{t.name}</span>
           {t.note && <span className="sub">{t.note}</span>}
           <span className="tdMeta">
@@ -348,7 +372,7 @@ export function Tasks() {
               aria-label={["Edit ", "Reschedule ", "Delete "][i] + t.name}
               onPress={() =>
                 i === 0
-                  ? edit(t)
+                  ? inspect(t)
                   : i === 1
                     ? reschedule([t])
                     : change(tasks.filter((x) => x !== t))
@@ -421,9 +445,100 @@ export function Tasks() {
               ...rows.map((t) => t.date).filter((d) => d >= today),
             ]),
           ).sort();
+  const form = draft && (
+    <form
+      key={draft.id}
+      onKeyDown={(e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          e.currentTarget.requestSubmit();
+        }
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!draft.name.trim()) return;
+        const t = {
+          ...draft,
+          id: draft.id || Date.now(),
+          name: draft.name.trim(),
+        };
+        change(
+          draft.id
+            ? tasks.map((x) => (x.id === t.id ? { ...t, done: x.done } : x))
+            : [...tasks, t],
+          true,
+        );
+        if (!draft.id && !matches(t, view)) go(projects[t.project]);
+      }}
+    >
+      <Stack>
+        <Field
+          label="Task name"
+          required
+          maxLength={150}
+          value={draft.name}
+          onChange={(e) => edit({ ...draft, name: e.target.value })}
+        />
+        <TextArea
+          label="Description"
+          maxLength={500}
+          value={draft.note}
+          onChange={(note) => edit({ ...draft, note })}
+        />
+        <Row>
+          <Field
+            label="Date"
+            type="date"
+            value={draft.date}
+            onChange={(e) => edit({ ...draft, date: e.target.value })}
+          />
+          <Field
+            label="Time"
+            type="time"
+            value={draft.time}
+            onChange={(e) => edit({ ...draft, time: e.target.value })}
+          />
+        </Row>
+        {[projects, priorities, labels].map((options, i) => (
+          <Dropdown
+            key={i}
+            label={["Project", "Priority", "Label"][i]}
+            options={options}
+            clearable={false}
+            value={options[[draft.project, draft.priority - 1, draft.label][i]]}
+            onChange={(v) => {
+              if (v)
+                edit({
+                  ...draft,
+                  [["project", "priority", "label"][i]]:
+                    options.indexOf(v) + (i === 1 ? 1 : 0),
+                });
+            }}
+          />
+        ))}
+        <Row>
+          {!!draft.id && (
+            <Button
+              variant="destructive"
+              type="button"
+              onPress={() => change(tasks.filter((t) => t.id !== draft.id))}
+            >
+              Delete
+            </Button>
+          )}
+          <Button variant="quiet" onPress={closeEditor}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={!draft.name.trim()}>
+            {draft.id ? "Save changes" : "Add task"}
+          </Button>
+        </Row>
+      </Stack>
+    </form>
+  );
   return (
     <>
-      <div id="td">
+      <div id="td" ref={workspace}>
         {side && (
           <aside>
             <div className="user">
@@ -667,102 +782,27 @@ export function Tasks() {
           </Stack>
         </Dialog>
       )}
-      {draft && (
-        <Dialog
-          title={draft.id ? "Edit task" : "Quick add"}
-          onClose={() => edit(undefined)}
-        >
-          <form
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                e.preventDefault();
-                e.currentTarget.requestSubmit();
-              }
-            }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!draft.name.trim()) return;
-              const t = {
-                ...draft,
-                id: draft.id || Date.now(),
-                name: draft.name.trim(),
-              };
-              change(
-                draft.id
-                  ? tasks.map((x) => (x.id === t.id ? t : x))
-                  : [...tasks, t],
-              );
-              if (!matches(t, view)) go(projects[t.project]);
-            }}
-          >
-            <Stack>
-              <Field
-                label="Task name"
-                required
-                maxLength={150}
-                value={draft.name}
-                onChange={(e) => edit({ ...draft, name: e.target.value })}
-              />
-              <TextArea
-                label="Description"
-                maxLength={500}
-                value={draft.note}
-                onChange={(note) => edit({ ...draft, note })}
-              />
-              <Row>
-                <Field
-                  label="Date"
-                  type="date"
-                  value={draft.date}
-                  onChange={(e) => edit({ ...draft, date: e.target.value })}
-                />
-                <Field
-                  label="Time"
-                  type="time"
-                  value={draft.time}
-                  onChange={(e) => edit({ ...draft, time: e.target.value })}
-                />
-              </Row>
-              {[projects, priorities, labels].map((options, i) => (
-                <Dropdown
-                  key={i}
-                  label={["Project", "Priority", "Label"][i]}
-                  options={options}
-                  clearable={false}
-                  value={
-                    options[[draft.project, draft.priority - 1, draft.label][i]]
-                  }
-                  onChange={(v) => {
-                    if (v)
-                      edit({
-                        ...draft,
-                        [["project", "priority", "label"][i]]:
-                          options.indexOf(v) + (i === 1 ? 1 : 0),
-                      });
-                  }}
-                />
-              ))}
-              <Row>
-                {!!draft.id && (
-                  <Button
-                    variant="destructive"
-                    type="button"
-                    onPress={() =>
-                      change(tasks.filter((t) => t.id !== draft.id))
-                    }
-                  >
-                    Delete
-                  </Button>
-                )}
-                <Button variant="quiet" onPress={() => edit(undefined)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={!draft.name.trim()}>
-                  {draft.id ? "Save changes" : "Add task"}
-                </Button>
-              </Row>
-            </Stack>
-          </form>
+      <Canvas
+        title="Edit task"
+        open={!!draft?.id}
+        flush
+        requestKey={request}
+        dismissOnOutsidePress={false}
+        onWidthChange={(width) =>
+          workspace.current?.style.setProperty("--editor-width", width + "px")
+        }
+        onClose={closeEditor}
+      >
+        {!!draft?.id && (
+          <Stack className="tdEditor" gap={24}>
+            <h2>Edit task</h2>
+            {form}
+          </Stack>
+        )}
+      </Canvas>
+      {draft?.id === 0 && (
+        <Dialog title="Quick add" onClose={closeEditor}>
+          {form}
         </Dialog>
       )}
     </>

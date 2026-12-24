@@ -447,3 +447,27 @@
     min-width: 0;
   }
 }
+.tdEditor {
+  max-width: 640px;
+  margin: auto;
+}
+.tdEditor h2 {
+  margin: 0;
+  font: var(--heading-lg);
+  letter-spacing: var(--track-heading-lg);
+}
+.tdEditor label {
+  min-width: 0;
+}
+@media (min-width: 761px) {
+  #td:has(~ .lu-canvas[data-state="normal"]) {
+    width: max(320px, calc(100% - var(--editor-width, 50vw)));
+    container-type: inline-size;
+    --gap: 24px;
+  }
+}
+@container (max-width: 575px) {
+  #td:has(~ .lu-canvas[data-state="normal"]) aside {
+    display: none;
+  }
+}
