@@ -17,6 +17,7 @@ import {
   Switch,
   Select,
   Status,
+  Toast,
 } from "@luma/web";
 import { Heart, RefreshCw, Info } from "lucide-react";
 const variants = ["primary", "secondary", "quiet", "destructive"] as const;
@@ -142,145 +143,142 @@ export function Buttons({
 }) {
   const [loading, load] = useState(false),
     [saved, save] = useState(false),
-    [notice, notify] = useState(""),
+    [notice, notify] = useState<{ message: string } | null>(null),
     [dialog, show] = useState("");
-  const timer = useRef<number>(undefined),
-    sync = useRef<number>(undefined);
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-      clearTimeout(sync.current);
-    },
-    [],
-  );
-  function toast(text: string) {
-    notify(text);
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => notify(""), 2200);
+  const sync = useRef<number>(undefined);
+  useEffect(() => () => clearTimeout(sync.current), []);
+  function toast(message: string) {
+    notify({ message });
   }
   return (
-    <section id="buttons">
-      <div className="cap">
-        <h2>
-          <button
-            className="inspect-title"
-            type="button"
-            onClick={(event) => {
-              event.currentTarget.focus({ preventScroll: true });
-              inspect();
-            }}
-            aria-expanded={expanded}
-          >
-            Buttons
-          </button>
-        </h2>
-      </div>
-      <div className="frame">
-        {" "}
-        <div className="matrix">
-          <span />
-          {variants.map((v) => (
-            <span className="col" key={v}>
-              {v[0].toUpperCase() + v.slice(1)}
-            </span>
-          ))}
-          {["Default", "Hover", "Pressed", "Focus", "Disabled"].map((state) => (
-            <Fragment key={state}>
-              <span>{state}</span>
-              {variants.map((variant, i) => (
-                <Button
-                  key={variant}
-                  variant={variant}
-                  disabled={state === "Disabled"}
-                  className={state.toLowerCase()}
-                  onPress={() =>
-                    i < 2
-                      ? toast(i ? "Cancelled" : "Changes saved")
-                      : show(i === 2 ? "Quiet buttons" : "Delete draft?")
-                  }
-                >
-                  {actions[i]}
-                </Button>
-              ))}
-            </Fragment>
-          ))}
-        </div>
-        <Row gap={16} className="controls">
-          <small>Sizes</small>
-          {sizes.map((size) => (
-            <Button
-              key={size}
-              variant="secondary"
-              size={size}
-              onPress={() => toast("Draft saved")}
+    <>
+      <section id="buttons">
+        <div className="cap">
+          <h2>
+            <button
+              className="inspect-title"
+              type="button"
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                inspect();
+              }}
+              aria-expanded={expanded}
             >
-              Save draft
-            </Button>
-          ))}
-          <Button
-            className="sync"
-            aria-busy={loading}
-            aria-disabled={loading}
-            onPress={() => {
-              if (loading) return;
-              load(true);
-              sync.current = window.setTimeout(() => {
-                load(false);
-                toast("Files synced");
-              }, 1100);
-            }}
-          >
-            <RefreshCw size={18} />
-            {loading ? "Syncing…" : "Sync files"}
-          </Button>
-          <Button
-            variant="quiet"
-            className="favorite"
-            title="Favorite"
-            aria-label="Favorite"
-            aria-pressed={saved}
-            onPress={() => save(!saved)}
-          >
-            <Heart size={18} fill={saved ? "currentColor" : "none"} />
-          </Button>
-        </Row>
-      </div>
-      {notice && (
-        <div className="copy-note lu-toast" role="status">
-          {notice}
+              Buttons
+            </button>
+          </h2>
         </div>
-      )}
-      {dialog && (
-        <Dialog title={dialog} onClose={() => show("")}>
-          {dialog === "Quiet buttons" ? (
-            <p>
-              Use a quiet button for an action that should stay available
-              without competing with the main task.
-            </p>
-          ) : (
-            <>
+        <div className="frame">
+          {" "}
+          <div className="matrix">
+            <span />
+            {variants.map((v) => (
+              <span className="col" key={v}>
+                {v[0].toUpperCase() + v.slice(1)}
+              </span>
+            ))}
+            {["Default", "Hover", "Pressed", "Focus", "Disabled"].map(
+              (state) => (
+                <Fragment key={state}>
+                  <span>{state}</span>
+                  {variants.map((variant, i) => (
+                    <Button
+                      key={variant}
+                      variant={variant}
+                      disabled={state === "Disabled"}
+                      className={state.toLowerCase()}
+                      onPress={() =>
+                        i < 2
+                          ? toast(i ? "Cancelled" : "Changes saved")
+                          : show(i === 2 ? "Quiet buttons" : "Delete draft?")
+                      }
+                    >
+                      {actions[i]}
+                    </Button>
+                  ))}
+                </Fragment>
+              ),
+            )}
+          </div>
+          <Row gap={16} className="controls">
+            <small>Sizes</small>
+            {sizes.map((size) => (
+              <Button
+                key={size}
+                variant="secondary"
+                size={size}
+                onPress={() => toast("Draft saved")}
+              >
+                Save draft
+              </Button>
+            ))}
+            <Button
+              className="sync"
+              aria-busy={loading}
+              aria-disabled={loading}
+              onPress={() => {
+                if (loading) return;
+                load(true);
+                sync.current = window.setTimeout(() => {
+                  load(false);
+                  toast("Files synced");
+                }, 1100);
+              }}
+            >
+              <RefreshCw size={18} />
+              {loading ? "Syncing…" : "Sync files"}
+            </Button>
+            <Button
+              variant="quiet"
+              className="favorite"
+              title="Favorite"
+              aria-label="Favorite"
+              aria-pressed={saved}
+              onPress={() => save(!saved)}
+            >
+              <Heart size={18} fill={saved ? "currentColor" : "none"} />
+            </Button>
+          </Row>
+        </div>
+        {dialog && (
+          <Dialog title={dialog} onClose={() => show("")}>
+            {dialog === "Quiet buttons" ? (
               <p>
-                This example shows the confirmation step. Your work is safe.
+                Use a quiet button for an action that should stay available
+                without competing with the main task.
               </p>
-              <Row>
-                <Button variant="secondary" onPress={() => show("")}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="destructive"
-                  onPress={() => {
-                    show("");
-                    toast("Draft deleted · Demo");
-                  }}
-                >
-                  Delete draft
-                </Button>
-              </Row>
-            </>
-          )}
-        </Dialog>
+            ) : (
+              <>
+                <p>
+                  This example shows the confirmation step. Your work is safe.
+                </p>
+                <Row>
+                  <Button variant="secondary" onPress={() => show("")}>
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onPress={() => {
+                      show("");
+                      toast("Draft deleted · Demo");
+                    }}
+                  >
+                    Delete draft
+                  </Button>
+                </Row>
+              </>
+            )}
+          </Dialog>
+        )}
+      </section>
+      {notice && (
+        <Toast
+          message={notice.message}
+          duration={2200}
+          onDismiss={() => notify(null)}
+        />
       )}
-    </section>
+    </>
   );
 }
 export function Motion() {

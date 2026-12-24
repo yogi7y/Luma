@@ -130,7 +130,14 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     );
     expect(screen.getAllByText("Save draft")).toHaveLength(3);
     await user.click(screen.getAllByText("Save changes")[0]);
-    expect(screen.getByText("Changes saved")).toBeTruthy();
+    const notice = screen.getByText("Changes saved").closest(".lu-toast");
+    expect(notice).toBeTruthy();
+    expect(notice?.closest("#buttons")).toBeNull();
+    await user.click(screen.getAllByText("Save draft")[0]);
+    expect(document.querySelectorAll(".lu-toast")).toHaveLength(1);
+    expect(screen.getByText("Draft saved")).toBeTruthy();
+    await user.click(screen.getByLabelText("Dismiss notification"));
+    expect(document.querySelector(".lu-toast")).toBeNull();
     expect(
       screen.queryByRole("separator", { name: "Resize canvas" }),
     ).toBeNull();
