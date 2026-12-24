@@ -11,6 +11,7 @@ import { GuideContent, type GuideName } from "./Guide";
 import { examples, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";
 import {
+  Clipboard,
   Linking,
   Keyboard,
   AccessibilityInfo,
@@ -445,7 +446,7 @@ function Detail({
       </View>
     ));
   if (name === "Elevation")
-    return ["Surface", "Raised", "Floating", "Overlay"].map((title, i) => (
+    return ["Surface", "Control", "Menu", "Dialog"].map((title, i) => (
       <View
         key={title}
         style={{
@@ -474,25 +475,40 @@ function Swatch({
   description?: string;
 }) {
   const c = useColors();
+  const [copy, say] = useState("");
+  React.useEffect(() => say(""), [color]);
   return (
-    <Stack style={{ flexDirection: "row", alignItems: "center" }}>
-      <View
-        style={{
-          ...corners(12),
-          width: 44,
-          height: 44,
-          backgroundColor: color,
-          borderWidth: 0.5,
-          borderColor: c.edge,
-        }}
-      />
-      <Stack gap={2} style={{ flex: 1 }}>
-        <Text kind="label-md">{title}</Text>
-        <Text kind="caption" style={{ color: c.mute }}>
-          {color} {description}
-        </Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={"Copy " + title + " " + color}
+      onPress={() => {
+        try {
+          Clipboard.setString(color);
+          say("Copied");
+        } catch {
+          say("Copy unavailable");
+        }
+      }}
+    >
+      <Stack style={{ flexDirection: "row", alignItems: "center" }}>
+        <View
+          style={{
+            ...corners(12),
+            width: 44,
+            height: 44,
+            backgroundColor: color,
+            borderWidth: 0.5,
+            borderColor: c.edge,
+          }}
+        />
+        <Stack gap={2} style={{ flex: 1 }}>
+          <Text kind="label-md">{title}</Text>
+          <Text kind="caption" style={{ color: c.mute }}>
+            {color} {description} {copy}
+          </Text>
+        </Stack>
       </Stack>
-    </Stack>
+    </Pressable>
   );
 }
 

@@ -1,5 +1,6 @@
+import { iconSvg } from "./iconSvg";
 import React, { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View, Clipboard } from "react-native";
 import {
   House,
   Hotel,
@@ -109,6 +110,10 @@ export function IconGallery() {
   const [size, resize] = useState("20");
   const [name, select] = useState<keyof typeof icons>("home");
   const Selected = icons[name];
+  const [copied, notify] = useState("");
+  React.useEffect(() => {
+    notify("");
+  }, [name, size]);
   return (
     <>
       <Stack
@@ -125,6 +130,20 @@ export function IconGallery() {
           {name}
         </Text>
       </Stack>
+      <Button
+        variant="quiet"
+        onPress={() => {
+          try {
+            Clipboard.setString(iconSvg(name, size));
+            notify("Copied " + name + " SVG");
+          } catch {
+            notify("Couldn’t copy SVG. Check clipboard access.");
+          }
+        }}
+      >
+        Copy SVG
+      </Button>
+      {!!copied && <Text accessibilityLiveRegion="polite">{copied}</Text>}
       <SegmentedControl
         label="Icon size (pt)"
         options={["16", "20", "24", "32"]}

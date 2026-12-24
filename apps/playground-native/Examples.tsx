@@ -9,6 +9,7 @@ import {
   ListFilter,
   Columns2,
   Info,
+  Heart,
   Bell,
   Square,
 } from "lucide-react-native";
@@ -25,6 +26,7 @@ import {
   SegmentedControl,
   DatePicker,
   type DatePickerRange,
+  Dialog,
   Callout,
   Toast,
   useColors,
@@ -324,8 +326,44 @@ export function ControlDemo({ name }: { name: string }) {
   }
 }
 export function Motion() {
+  const c = useColors(),
+    [saved, save] = useState(false),
+    [alerts, toggle] = useState(false),
+    [delivery, open] = useState(false),
+    spring = useSpring(1, "snappy");
   return (
     <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={saved ? "Saved" : "Save"}
+        accessibilityState={{ selected: saved }}
+        onPress={() => {
+          save(!saved);
+          if (!spring.reduced) spring.value.setValue(0.76);
+          spring.move(1, 3);
+        }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          alignSelf: "flex-start",
+          gap: 8,
+          padding: 14,
+          backgroundColor: c.soft,
+          ...corners(16),
+        }}
+      >
+        <Animated.View style={{ transform: [{ scale: spring.value }] }}>
+          <Heart color={c.brand} fill={saved ? c.brand : "none"} size={20} />
+        </Animated.View>
+        <Text kind="label-md">{saved ? "Saved" : "Save"}</Text>
+      </Pressable>
+      <Switch label="Alerts" value={alerts} onChange={toggle} />
+      <Button variant="secondary" onPress={() => open(true)}>
+        Delivery
+      </Button>
+      <Dialog title="Delivery" visible={delivery} onClose={() => open(false)}>
+        <Text>Free delivery in 2–4 days.</Text>
+      </Dialog>
       {(Object.keys(springs) as (keyof typeof springs)[]).map((p) => (
         <Track preset={p} key={p} />
       ))}

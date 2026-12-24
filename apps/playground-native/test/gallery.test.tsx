@@ -238,6 +238,20 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it("plays motion examples and copies a color in " + theme, () => {
+    mount();
+    tap("Motion");
+    tap("Save");
+    tap("Saved");
+    tap("Alerts");
+    tap("Delivery");
+    expect(current().getByText("Free delivery in 2–4 days.")).toBeTruthy();
+    tap("Close");
+    tap("Back");
+    tap("Colors");
+    fireEvent.click(current().getAllByRole("button", { name: /^Copy / })[0]);
+    expect(current().getByText(/Copied/)).toBeTruthy();
+  });
   it("retries the project wizard with its original details in " + theme, () => {
     vi.useFakeTimers();
     mount();
@@ -415,6 +429,10 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       tap("Show all icons");
       tap("heart");
       tap("32");
+      tap("Copy SVG");
+      expect(Clipboard.setString).toHaveBeenCalledWith(
+        expect.stringContaining('width="32" height="32"'),
+      );
       expect(
         current()
           .getByRole("button", { name: "heart" })

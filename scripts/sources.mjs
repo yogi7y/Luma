@@ -53,7 +53,7 @@ for (const platform of ["web", "native"]) {
     "Icons",
     web
       ? ["FeedbackGallery.tsx", pkg + "src/Feedback.tsx"]
-      : ["IconGallery.tsx"],
+      : ["IconGallery.tsx", "iconSvg.ts"],
   );
   component(
     "Line chart|Horizontal bar chart|Stacked bar chart|Bar chart|Pie chart",

@@ -39,6 +39,7 @@ export const groups: [string, number[]][] = [
   ["Popular homes for a long weekend", [0, 1, 4, 5, 11, 12, 13, 15]],
   ["Cabins and country retreats", [2, 6, 8, 9, 10, 7]],
   ["Along the coast", [3, 4, 12, 13, 0, 1]],
+  ["Three stays to compare", [0, 2, 1]],
 ];
 export const tabs = ["Homes", "Hotels", "Saved"],
   sorts = ["Recommended", "Lowest price", "Highest rating"];
