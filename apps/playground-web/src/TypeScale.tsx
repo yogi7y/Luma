@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Type } from "lucide-react";
 import { roleNames, typography, type Role } from "@luma/core";
 import "./TypeScale.css";
 
@@ -22,19 +20,8 @@ const samples: Record<Role, string> = {
   "code-md": "GET /projects/4821",
   "code-sm": "INV-2026-0042",
 };
-const compact: Role[] = [
-  "display",
-  "heading-lg",
-  "body-md",
-  "label-md",
-  "caption",
-  "metric-md",
-  "code-md",
-];
 
 export function TypeScale() {
-  const [expanded, setExpanded] = useState(false);
-  const [custom, setCustom] = useState("");
   return (
     <section id="type">
       <div className="cap">
@@ -43,29 +30,6 @@ export function TypeScale() {
         <span className="tail">Figtree · Size / line height in px</span>
       </div>
       <div className="frame">
-        <div className="typeTools">
-          <button
-            type="button"
-            id="allStyles"
-            aria-expanded={expanded}
-            aria-controls="scale"
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? "Show fewer styles" : "Show all styles"}
-          </button>
-          <label className="field">
-            <Type size={18} aria-hidden="true" />
-            <input
-              type="search"
-              id="specimen"
-              placeholder="Try your own text"
-              aria-label="Preview custom text"
-              maxLength={100}
-              value={custom}
-              onChange={(event) => setCustom(event.target.value)}
-            />
-          </label>
-        </div>
         <div id="scale">
           <div className="specRow specHead">
             <span>Style</span>
@@ -74,7 +38,7 @@ export function TypeScale() {
             <span>Weight</span>
             <span>Tracking</span>
           </div>
-          {(expanded ? roleNames : compact).map((role) => {
+          {roleNames.map((role) => {
             const [family, level] = role.split("-");
             const name =
               family[0].toUpperCase() +
@@ -90,7 +54,7 @@ export function TypeScale() {
                   className="specText"
                   style={{ ...style, lineHeight: lineHeight + "px" }}
                 >
-                  {custom || samples[role]}
+                  {samples[role]}
                 </span>
                 <span data-key="Desktop">
                   {fontSize} / {lineHeight}

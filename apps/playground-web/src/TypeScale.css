@@ -13,58 +13,6 @@
 #type .frame {
   container-type: inline-size;
 }
-#type .typeTools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-bottom: 24px;
-}
-#type .field {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: 1 1 190px;
-  min-width: 0;
-  max-width: 320px;
-  height: 38px;
-  margin-left: auto;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  corner-shape: squircle;
-  background: var(--paper);
-  color: var(--mute);
-}
-#type .field:focus-within {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 1px var(--focus);
-}
-#type .field input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--ink);
-  font: var(--body-md);
-  text-decoration: none;
-}
-#type .field input::placeholder {
-  color: var(--mute);
-}
-#type #allStyles {
-  font: var(--label-md);
-  color: var(--brand);
-  min-height: 38px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
 #scale span {
   overflow-wrap: anywhere;
   min-width: 0;
@@ -118,13 +66,5 @@
   #scale [data-key]::before {
     content: attr(data-key) " ";
     font-weight: 400;
-  }
-  #type .typeTools .field {
-    max-width: none;
-    flex-basis: 100%;
-  }
-  #type .typeTools {
-    gap: 6px 16px;
-    margin-bottom: 12px;
   }
 }
