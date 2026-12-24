@@ -1,3 +1,5 @@
+import { Calendar } from "./Calendar";
+import { CalendarDays } from "lucide-react";
 import { Tasks } from "./Tasks";
 import { Approval, approvalDescription } from "./Approval";
 import { activity } from "../../playground-native/gallery-data";
@@ -84,6 +86,13 @@ export const applications = [
     name: "Project tracker",
     icon: PanelsTopLeft,
     description: "Plan projects, assign issues and track progress.",
+  },
+  {
+    name: "Studio calendar",
+    slug: "studio-calendar",
+    icon: CalendarDays,
+    Demo: Calendar,
+    description: "Plan your week and manage shared calendars.",
   },
 ];
 export function Patterns() {

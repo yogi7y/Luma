@@ -428,6 +428,26 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       "tbs",
     );
   });
+  it("creates a calendar event across a year boundary, deletes it and undoes", async () => {
+    const user = mount("applications/studio-calendar");
+    expect(screen.getByText("GMT+5:30")).toBeTruthy();
+    await user.keyboard("m");
+    expect(document.querySelectorAll("#cal .cell")).toHaveLength(42);
+    await user.keyboard("dc");
+    await user.type(screen.getByLabelText("Event title"), "Studio visit");
+    fireEvent.change(screen.getByLabelText("Date"), {
+      target: { value: "2027-01-01" },
+    });
+    await user.click(screen.getByText("Save"));
+    expect(
+      screen.getByText("January 2027", { selector: ".heading" }),
+    ).toBeTruthy();
+    await user.click(screen.getAllByText("Studio visit").at(-1)!);
+    await user.click(screen.getByText("Delete"));
+    expect(screen.queryByText("Studio visit")).toBeNull();
+    await user.click(screen.getByText("Undo"));
+    expect(screen.getAllByText("Studio visit").length).toBeGreaterThan(0);
+  });
   it("moves reference tickets by drag and inline editing without mutating legacy data", async () => {
     localStorage.setItem("luma.project-tracker.v1", "legacy");
     const user = mount("applications/project-tracker");

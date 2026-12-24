@@ -193,6 +193,7 @@ afterEach(() => {
   writeLocal("theme", "Sage Light");
   writeLocal("kanban", null);
   writeLocal("tasks", null);
+  writeLocal("calendar", null);
   vi.useRealTimers();
 });
 function current() {
@@ -494,6 +495,23 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Complete Send invite");
     tap("Undo");
     expect(current().getByText("Send invite")).toBeTruthy();
+  });
+  it("switches calendar views and confirms deletion in " + theme, () => {
+    mount();
+    tap("Studio calendar");
+    tap("Month");
+    tap("Week");
+    tap("Next");
+    tap("Today");
+    tap("Add event");
+    fireEvent.change(current().getByLabelText("Event title"), {
+      target: { value: "Studio visit" },
+    });
+    tap("Save");
+    tap("Studio visit");
+    tap("Delete event");
+    tap("Confirm deletion");
+    expect(current().queryByText("Studio visit")).toBeNull();
   });
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();

@@ -86,6 +86,12 @@ for (const platform of ["web", "native"]) {
       ? ["Tasks.tsx", "Tasks.css", "useWorkspace.ts"]
       : ["Tasks.tsx", "Workspace.tsx", "storage.ts"],
   );
+  register(
+    "Studio calendar",
+    web
+      ? ["Calendar.tsx", "Calendar.css", "useWorkspace.ts"]
+      : ["Calendar.tsx", "Workspace.tsx", "storage.ts"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");
