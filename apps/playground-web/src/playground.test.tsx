@@ -42,6 +42,24 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     ).toBe(String(theme === "Rose Dark"));
     return userEvent.setup();
   }
+  it.each(["components", "foundations"])(
+    "matches every %s example to a unique floating source action",
+    (page) => {
+      mount(page);
+      const headings = Array.from(
+        document.querySelectorAll(
+          page === "foundations" ? "h2 .inspect-title" : ".inspect-title",
+        ),
+        (el) => el.textContent!.trim(),
+      );
+      const actions = Array.from(
+        document.querySelectorAll(".code-float"),
+        (el) => el.getAttribute("aria-label")!.replace("View code for ", ""),
+      );
+      expect(actions.sort()).toEqual([...new Set(headings)].sort());
+      expect(actions).toHaveLength(page === "components" ? 30 : 7);
+    },
+  );
   it("copies full component files and restores focus", async () => {
     const user = mount();
     const trigger = screen.getByRole("button", {

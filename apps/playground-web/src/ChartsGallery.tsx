@@ -223,7 +223,6 @@ function Guide({ name }: { name: Title }) {
     <Stack gap={24}>
       <Text kind="heading-lg">{component}</Text>
       <p>{description}</p>
-      <ViewCode name={name} />
       <h3>Live preview</h3>
       <Example name={name} />
       <Stack gap={8}>
@@ -268,6 +267,7 @@ export function ChartsGallery() {
           gridColumn: name === "Line chart" ? "1/-1" : undefined,
         }}
       >
+        <ViewCode name={name} />
         <h3>
           <button
             className="inspect-title"
