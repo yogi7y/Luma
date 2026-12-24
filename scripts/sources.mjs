@@ -197,6 +197,24 @@ for (const platform of ["web", "native"]) {
           "stays.ts",
         ],
   );
+  register(
+    "Reader",
+    web
+      ? [
+          "Reader.tsx",
+          "Reader.css",
+          "apps/playground-native/stories.ts",
+          "apps/playground-native/photos.ts",
+          "useWorkspace.ts",
+        ]
+      : [
+          "Reader.tsx",
+          "stories.ts",
+          "photos.ts",
+          "Workspace.tsx",
+          "storage.ts",
+        ],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

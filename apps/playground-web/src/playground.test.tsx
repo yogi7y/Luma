@@ -609,6 +609,17 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Open kitchen")).toBeTruthy();
   });
+  it("creates a reader highlight and returns from focus", async () => {
+    const user = mount("applications/reader");
+    await user.keyboard("{ArrowDown}h");
+    expect(screen.getByText("Highlights · 3")).toBeTruthy();
+    await user.keyboard("f");
+    expect(screen.queryByText("Notebook")).toBeNull();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByText("Library"));
+    await user.click(screen.getByText("Saved"));
+    expect(screen.getByText("The useful side of an empty room")).toBeTruthy();
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));

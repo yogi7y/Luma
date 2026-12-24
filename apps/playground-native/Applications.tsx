@@ -1,3 +1,5 @@
+import { Reader } from "./Reader";
+import { BookOpen as AppBookOpen } from "lucide-react-native";
 import { Spending } from "./Spending";
 import { Receipt as AppReceipt } from "lucide-react-native";
 import { Inbox } from "./Inbox";
@@ -74,4 +76,5 @@ export const applications = [
     icon: CalendarDays,
     Demo: Calendar,
   },
+  { name: "Reader", slug: "reader", icon: AppBookOpen, Demo: Reader },
 ];

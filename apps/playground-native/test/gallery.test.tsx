@@ -238,6 +238,23 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it(
+    "saves a reader highlight and resumes from the library in " + theme,
+    () => {
+      mount();
+      tap("Reader");
+      tap("Save");
+      tap("Highlight");
+      tap("Paragraph 1");
+      tap("Done");
+      tap("Library");
+      tap("Highlights");
+      tap("Learning to hear a forest");
+      tap("Focus");
+      tap("Leave focus");
+      tap("Unsave");
+    },
+  );
   it("changes spending limits and reviews expenses in " + theme, () => {
     mount();
     tap("Spending");

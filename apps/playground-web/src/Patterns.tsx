@@ -1,3 +1,5 @@
+import { Reader } from "./Reader";
+import { BookOpen as AppBookOpen } from "lucide-react";
 import { Spending } from "./Spending";
 import { Receipt as AppReceipt } from "lucide-react";
 import { Inbox } from "./Inbox";
@@ -174,6 +176,14 @@ export const applications = [
     icon: CalendarDays,
     Demo: Calendar,
     description: "Plan your week and manage shared calendars.",
+  },
+  {
+    name: "Reader",
+    slug: "reader",
+    icon: AppBookOpen,
+    Demo: Reader,
+    description:
+      "Save articles, highlight passages and return to your reading.",
   },
 ];
 export function Patterns() {
