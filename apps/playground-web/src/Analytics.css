@@ -389,7 +389,7 @@
   padding: 8px 0;
 }
 #stats .lu-plot {
-  height: clamp(146px, 22vh, 260px);
+  height: clamp(158px, 28.75vh, 320px);
 }
 #stats .report h3 {
   margin: 0;
@@ -465,4 +465,62 @@
 }
 #stats .legend {
   padding-top: 10px;
+}
+
+#stats .wrap {
+  padding-top: 0;
+}
+#stats .tools {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--desk);
+  padding: 14px max(0px, calc(124px - 3.5vw)) 14px 0;
+  margin-bottom: 8px;
+}
+#stats .metric {
+  padding-block: 14px;
+}
+#stats .graph {
+  padding: 0;
+  margin-bottom: 8px;
+}
+#stats .legend {
+  padding-block: 8px 4px;
+}
+.full-pattern:has(> #stats) .lu-btn.code-fixed {
+  top: calc(env(safe-area-inset-top) + 15px);
+  bottom: auto;
+}
+.full-pattern:has(> #stats) .application-theme .theme-select {
+  top: calc(env(safe-area-inset-top) + 68px);
+  bottom: auto;
+}
+.full-pattern:has(> #stats) .application-theme .theme-select .lu-options {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+@media (max-width: 740px) {
+  #stats .tools {
+    position: static;
+    padding-right: 0;
+  }
+  #stats {
+    height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  }
+  .full-pattern:has(> #stats) {
+    background: var(--desk);
+  }
+  .full-pattern:has(> #stats) .lu-btn.code-fixed {
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    top: auto;
+  }
+  .full-pattern:has(> #stats) .application-theme .theme-select {
+    bottom: calc(env(safe-area-inset-bottom) + 72px);
+    top: auto;
+  }
+  .full-pattern:has(> #stats) .application-theme .theme-select .lu-options {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
 }
