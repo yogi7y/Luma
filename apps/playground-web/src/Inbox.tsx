@@ -529,6 +529,7 @@ export function Inbox() {
                   {x.tags.map((t) => (
                     <Button
                       key={t}
+                      aria-label={`Remove tag ${t}`}
                       variant="secondary"
                       size="small"
                       onPress={() =>

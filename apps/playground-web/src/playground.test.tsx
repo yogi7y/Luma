@@ -575,6 +575,13 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     });
     expect(screen.getByRole("alert")).toBeTruthy();
   });
+  it("names the removal action for each support tag", async () => {
+    const user = mount("applications/support-inbox");
+    const invoice = screen.getByRole("button", { name: "Remove tag Invoice" });
+    await user.click(invoice);
+    expect(invoice.isConnected).toBe(false);
+    expect(screen.getByRole("button", { name: "Remove tag GST" })).toBeTruthy();
+  });
   it("keeps support reply and internal note separate", async () => {
     const user = mount("applications/support-inbox");
     await user.type(screen.getByLabelText("Message"), "Reply draft");
