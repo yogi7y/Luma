@@ -153,11 +153,12 @@ export function useBudget(
   const dividing = split && draft?.c !== 7,
     ok =
       valid(amount) &&
-      (limit >= 0 ||
-        (!!draft?.name.trim() &&
+      (limit >= 0
+        ? +amount >= 1
+        : !!draft?.name.trim() &&
           draft.date >= "2026-10-01" &&
           draft.date <= "2026-12-31" &&
-          (!dividing || (valid(other) && +other < +amount))));
+          (!dividing || (valid(other) && +other < +amount)));
   function save() {
     if (!ok) return;
     if (limit >= 0)

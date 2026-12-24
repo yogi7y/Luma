@@ -119,7 +119,11 @@ export function Spending() {
                       <Button variant="quiet" onPress={() => drill(i)}>
                         {cats[i]}
                       </Button>
-                      <Button variant="quiet" onPress={() => b.changeLimit(i)}>
+                      <Button
+                        variant="quiet"
+                        aria-label={"Edit monthly limit for " + cats[i]}
+                        onPress={() => b.changeLimit(i)}
+                      >
                         {money(v)} of {money(b.limits[i])}
                         <Pencil size={15} />
                       </Button>
@@ -284,7 +288,7 @@ export function Spending() {
               />
             )}
             <Field
-              label={d ? "Amount (₹)" : "Monthly limit (₹)"}
+              label={d ? "Amount (₹)" : cats[b.limit] + " monthly limit (₹)"}
               inputMode="decimal"
               value={b.amount}
               onChange={(e) => b.price(e.target.value)}

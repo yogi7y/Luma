@@ -370,7 +370,7 @@ export function Spending({ back }: { back: () => void }) {
                 />
               )}
               <Field
-                label={d ? "Amount (₹)" : "Monthly limit (₹)"}
+                label={d ? "Amount (₹)" : cats[b.limit] + " monthly limit (₹)"}
                 value={b.amount}
                 onChange={b.price}
                 keyboardType="decimal-pad"

@@ -260,7 +260,15 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Spending");
     tap("Budget");
     tap("Housing");
-    fireEvent.change(current().getByLabelText("Monthly limit (₹)"), {
+    fireEvent.change(current().getByLabelText("Housing monthly limit (₹)"), {
+      target: { value: "0.50" },
+    });
+    expect(
+      current()
+        .getByRole("button", { name: "Save changes" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    fireEvent.change(current().getByLabelText("Housing monthly limit (₹)"), {
       target: { value: "40000" },
     });
     tap("Save changes");

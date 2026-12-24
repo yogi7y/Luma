@@ -620,6 +620,24 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Saved"));
     expect(screen.getByText("The useful side of an empty room")).toBeTruthy();
   });
+  it("requires a rupee for spending limits but allows paise for transactions", async () => {
+    const user = mount("applications/spending");
+    await user.click(screen.getByText("Budget"));
+    await user.click(screen.getByLabelText("Edit monthly limit for Housing"));
+    fireEvent.change(screen.getByLabelText("Housing monthly limit (₹)"), {
+      target: { value: "0.50" },
+    });
+    expect(screen.getByText("Save changes").hasAttribute("disabled")).toBe(
+      true,
+    );
+    await user.click(screen.getByLabelText("Close"));
+    await user.click(screen.getByText("Add transaction"));
+    await user.type(screen.getByLabelText("Merchant"), "Cafe");
+    await user.type(screen.getByLabelText("Amount (₹)"), "0.50");
+    expect(screen.getByText("Save changes").hasAttribute("disabled")).toBe(
+      false,
+    );
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));
