@@ -30,7 +30,19 @@ const calendarExamples = {
   Single:
     "<DatePicker value={date} onChange={setDate} onClear={() => setDate(null)} />",
   Multiple: '<DatePicker mode="multiple" value={dates} onChange={setDates} />',
-  Range: '<DatePicker mode="range" value={range} onChange={setRange} />',
+  Range: `import { useState } from "react";
+import { DatePicker, type DatePickerRange } from "@luma/web";
+
+export function ReportingPeriod() {
+  const [range, setRange] = useState<DatePickerRange>([]);
+  return (
+    <DatePicker
+      mode="range"
+      value={range}
+      onChange={setRange}
+    />
+  );
+}`,
 };
 const files = [
   "Release checklist",
@@ -660,6 +672,13 @@ export function ControlsGallery({
             <Stack gap={8}>
               <h3>Usage</h3>
               <p>{details[detail].usage}</p>
+              {detail === "DatePicker" && mode === "Range" && (
+                <p>
+                  Choose either endpoint first. Hover or move focus to preview
+                  the interval, then select the second day to confirm. Both
+                  dates count. Clear range resets the value to an empty array.
+                </p>
+              )}
               <CodeBlock
                 code={
                   detail === "Tabs"

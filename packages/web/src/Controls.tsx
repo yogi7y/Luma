@@ -376,20 +376,49 @@ function localDay(date: Date) {
   day.setHours(0, 0, 0, 0);
   return day;
 }
+const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "full" });
 const formatDay = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
 });
-function selectionSummary(mode: DatePickerProps["mode"], dates: Date[]) {
-  if (!dates.length)
-    return mode === "range" ? "Choose a start date" : "No dates selected";
-  if (mode === "range") {
-    const [start, end] = dates;
-    return end
-      ? formatDay.formatRange(start, end)
-      : formatDay.format(start) + " · Choose an end date";
+function RangeSummary({
+  start,
+  end,
+  preview,
+}: {
+  start?: Date;
+  end?: Date;
+  preview?: Date;
+}) {
+  function endpoint(label: string, day?: Date) {
+    const tentative = day === preview && !!day;
+    return (
+      <div className="lu-range-endpoint" data-tentative={tentative}>
+        <dt>{label}</dt>
+        <dd>{day ? formatDay.format(day) : "Choose date"}</dd>
+      </div>
+    );
   }
+  return (
+    <dl className="lu-range-summary" role="group" aria-label="Date range">
+      {endpoint("Start date", start)}
+      {endpoint("End date", end)}
+    </dl>
+  );
+}
+function rangeStatus(start?: Date, end?: Date, preview?: Date) {
+  if (!start) return "Choose a start date";
+  if (!end) return "Choose an end date";
+  // Calendar days stay consecutive across daylight saving changes.
+  const utc = (date: Date) =>
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const count = 1 + (utc(end) - utc(start)) / 86400000;
+  const span = count === 1 ? "1 day" : count + " days";
+  return preview ? "Preview · " + span : span + " selected";
+}
+function selectionSummary(mode: DatePickerProps["mode"], dates: Date[]) {
+  if (!dates.length) return "No dates selected";
   if (mode === "multiple")
     return (
       dates.length +
@@ -426,12 +455,26 @@ export function DatePicker(props: DatePickerProps) {
     .sort((a, b) => a.getTime() - b.getTime());
   const selected = new Set(dates.map((date) => date.getTime()));
   const [start, end] = dates;
+  const pending = mode === "range" && !!start && !end;
+  const [hovered, setHovered] = useState<Date>();
+  const [focused, setFocused] = useState<Date>();
+  const candidate = hovered ?? focused;
+  function resetPreview() {
+    setHovered(undefined);
+    setFocused(undefined);
+  }
+  const preview =
+    pending && candidate?.getTime() !== start.getTime() ? candidate : undefined;
+  const [from, to] =
+    preview && preview < start ? [preview, start] : [start, preview ?? end];
+
   const [cursor, move] = useState(() => start ?? localDay(new Date()));
   const single =
     mode !== "multiple" && mode !== "range" ? start?.getTime() : undefined;
   const [previous, remember] = useState({ mode, single });
   if (previous.mode !== mode || previous.single !== single) {
     remember({ mode, single });
+    resetPreview();
     if (start) move(start);
   }
   const clear =
@@ -475,13 +518,17 @@ export function DatePicker(props: DatePickerProps) {
     if (!direction && !Object.hasOwn(offsets, e.key)) return;
     e.preventDefault();
     focusDay.current = true;
-    move(
-      direction
-        ? shiftMonth(cursor, direction * (e.shiftKey ? 12 : 1))
-        : dateAt(day + offsets[e.key]),
-    );
+    const next = direction
+      ? shiftMonth(cursor, direction * (e.shiftKey ? 12 : 1))
+      : dateAt(day + offsets[e.key]);
+    if (pending) {
+      setHovered(undefined);
+      setFocused(next);
+    }
+    move(next);
   }
   function choose(date: Date) {
+    resetPreview();
     move(date);
     if (props.mode === "multiple") {
       const next = selected.has(date.getTime())
@@ -496,12 +543,18 @@ export function DatePicker(props: DatePickerProps) {
   const today = new Date();
   return (
     <Stack role="group" aria-label={label} className="lu-calendar">
+      {mode === "range" && (
+        <RangeSummary start={from} end={to} preview={preview} />
+      )}
       <Row style={{ justifyContent: "space-between" }}>
         <Button
           variant="quiet"
           size="small"
           aria-label="Previous month"
-          onPress={() => move(shiftMonth(cursor, -1))}
+          onPress={() => {
+            resetPreview();
+            move(shiftMonth(cursor, -1));
+          }}
         >
           <ChevronLeft size={18} />
         </Button>
@@ -515,7 +568,10 @@ export function DatePicker(props: DatePickerProps) {
           variant="quiet"
           size="small"
           aria-label="Next month"
-          onPress={() => move(shiftMonth(cursor, 1))}
+          onPress={() => {
+            resetPreview();
+            move(shiftMonth(cursor, 1));
+          }}
         >
           <ChevronRight size={18} />
         </Button>
@@ -542,7 +598,7 @@ export function DatePicker(props: DatePickerProps) {
                   : undefined
               }
               tabIndex={current ? 0 : -1}
-              aria-label={d.toLocaleDateString("en-US", { dateStyle: "full" })}
+              aria-label={fullDate.format(d)}
               aria-current={
                 d.toDateString() === today.toDateString() ? "date" : undefined
               }
@@ -557,6 +613,20 @@ export function DatePicker(props: DatePickerProps) {
                       : undefined
               }
               data-range={range}
+              data-preview={
+                preview && !range ? rangePosition(d, from, to) : undefined
+              }
+              onMouseEnter={pending ? () => setHovered(d) : undefined}
+              onMouseLeave={pending ? () => setHovered(undefined) : undefined}
+              onFocus={
+                pending
+                  ? () => {
+                      setHovered(undefined);
+                      setFocused(d);
+                    }
+                  : undefined
+              }
+              onBlur={pending ? () => setFocused(undefined) : undefined}
               onKeyDown={navigate}
               onPress={() => choose(d)}
             >
@@ -567,7 +637,9 @@ export function DatePicker(props: DatePickerProps) {
       </div>
       <Row style={{ justifyContent: "space-between" }}>
         <small role="status" aria-atomic="true" className="lu-date-summary">
-          {selectionSummary(mode, dates)}
+          {mode === "range"
+            ? rangeStatus(from, to, preview)
+            : selectionSummary(mode, dates)}
         </small>
         <Row gap={4}>
           {clear && (
@@ -577,10 +649,11 @@ export function DatePicker(props: DatePickerProps) {
               disabled={!dates.length}
               onPress={() => {
                 focusCursor();
+                resetPreview();
                 clear();
               }}
             >
-              Clear
+              {mode === "range" ? "Clear range" : "Clear"}
             </Button>
           )}
           <Button

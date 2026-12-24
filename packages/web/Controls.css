@@ -373,3 +373,49 @@ textarea.lu-field {
     border-style: dashed;
   }
 }
+.lu-range-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.lu-range-endpoint {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 16px;
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 17px;
+  corner-shape: squircle;
+}
+.lu-range-endpoint dt {
+  font: var(--caption);
+  color: var(--mute);
+}
+.lu-range-endpoint dd {
+  margin: 0;
+  font: var(--label-md);
+  color: var(--ink);
+}
+.lu-range-endpoint[data-tentative="true"] {
+  background: var(--background-selected);
+  border: 1px dashed var(--brand);
+}
+.lu-days .lu-btn[data-preview] {
+  background: var(--background-selected);
+  color: var(--ink);
+}
+.lu-days .lu-btn[data-preview="inside"] {
+  border-radius: 8px;
+}
+.lu-days .lu-btn:is([data-preview="start"], [data-preview="end"]) {
+  border: 1px dashed var(--brand);
+  color: var(--brand);
+  font: var(--label-md);
+}
+@media (forced-colors: active) {
+  .lu-days .lu-btn[data-preview] {
+    border: 1px dotted Highlight;
+  }
+}

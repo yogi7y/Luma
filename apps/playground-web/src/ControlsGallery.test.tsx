@@ -345,7 +345,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     await user.click(dates.getByText("2"));
     expect(dates.getByText("1").dataset.range).toBe("inside");
     expect(dates.getByText("2").dataset.range).toBe("end");
-    await user.click(dates.getByText("Clear"));
+    await user.click(dates.getByText("Clear range"));
     expect(dates.queryByRole("button", { pressed: true })).toBeNull();
     await user.click(section.getByText("Multiple"));
     expect(dates.getByRole("button", { pressed: true }).textContent).toBe("9");
@@ -390,4 +390,69 @@ it("selects reverse ranges across leap day with the keyboard", async () => {
     new Date(2024, 2, 1),
   ]);
   expect(document.activeElement?.textContent).toBe("28");
+});
+
+it.each(["Sage Light", "Rose Dark"] as const)(
+  "previews range endpoints without committing across months in %s",
+  async (theme) => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const calendar = (value: [] | [Date] | [Date, Date]) => (
+      <LumaProvider theme={theme}>
+        <DatePicker mode="range" value={value} onChange={change} />
+      </LumaProvider>
+    );
+    const start = new Date(2024, 2, 1);
+    const { rerender } = render(calendar([start]));
+    const summary = screen.getByRole("group", { name: "Date range" });
+    expect(summary.textContent).toContain("Start dateMar 1, 2024");
+    expect(summary.textContent).toContain("End date");
+    const third = screen.getByText("3");
+    await user.hover(third);
+    expect(summary.textContent).toContain("End dateMar 3, 2024");
+    expect(screen.getByText("2").dataset.preview).toBe("inside");
+    expect(screen.getByRole("status").textContent).toContain("3 days");
+    expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+    await user.unhover(third);
+    expect(summary.textContent).not.toContain("Mar 3");
+    screen.getByRole("button", { pressed: true }).focus();
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(summary.textContent).toContain("Start dateFeb 28, 2024");
+    expect(summary.textContent).toContain("End dateMar 1, 2024");
+    expect(screen.getByText("29").dataset.preview).toBe("inside");
+    await user.hover(screen.getByText("23"));
+    expect(summary.textContent).toContain("Feb 23, 2024");
+    await user.unhover(screen.getByText("23"));
+    expect(summary.textContent).toContain("Feb 28, 2024");
+    expect(change).not.toHaveBeenCalled();
+    await user.keyboard(" ");
+    const ordered: [Date, Date] = [new Date(2024, 1, 28), start];
+    expect(change).toHaveBeenCalledWith(ordered);
+    rerender(calendar(ordered));
+    expect(screen.getByText("29").dataset.range).toBe("inside");
+    expect(screen.getByRole("status").textContent).toBe("3 days selected");
+    await user.click(screen.getByRole("button", { name: "Clear range" }));
+    expect(change).toHaveBeenLastCalledWith([]);
+    rerender(calendar([]));
+    expect(summary.textContent).not.toContain("2024");
+    expect(screen.getByRole("status").textContent).toContain(
+      "Choose a start date",
+    );
+  },
+);
+
+it("counts inclusive local dates across clock changes and a single-day range", () => {
+  const change = vi.fn();
+  const view = (start: Date, end: Date) => (
+    <LumaProvider>
+      <DatePicker mode="range" value={[start, end]} onChange={change} />
+    </LumaProvider>
+  );
+  const { rerender } = render(
+    view(new Date(2024, 2, 9), new Date(2024, 2, 11)),
+  );
+  expect(screen.getByRole("status").textContent).toBe("3 days selected");
+  rerender(view(new Date(2024, 2, 10), new Date(2024, 2, 10)));
+  expect(screen.getByRole("status").textContent).toBe("1 day selected");
+  expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
 });
