@@ -133,7 +133,7 @@ export function Calendar({ back }: { back: () => void }) {
               Save
             </Button>
           }
-        />{" "}
+        />
         <Field
           autoFocus
           label="Event title"

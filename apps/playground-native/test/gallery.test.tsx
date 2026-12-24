@@ -74,6 +74,17 @@ vi.mock(
     ),
 );
 vi.mock("react-native", () => {
+  function checkNativeText(children: React.ReactNode) {
+    React.Children.forEach(children, (child) => {
+      if (
+        (typeof child === "string" && child.length > 0) ||
+        typeof child === "number"
+      )
+        throw new Error(
+          "Native View cannot render bare text: " + JSON.stringify(child),
+        );
+    });
+  }
   const View = ({
     children,
     style,
@@ -81,20 +92,23 @@ vi.mock("react-native", () => {
   }: PropsWithChildren<{
     style?: { width?: number; alignSelf?: string; flexDirection?: string };
     accessibilityRole?: string;
-  }>) => (
-    <div
-      data-direction={
-        Array.isArray(style)
-          ? Object.assign({}, ...style).flexDirection
-          : style?.flexDirection
-      }
-      data-width={style?.width}
-      data-align={style?.alignSelf}
-      data-role={accessibilityRole}
-    >
-      {children}
-    </div>
-  );
+  }>) => {
+    checkNativeText(children);
+    return (
+      <div
+        data-direction={
+          Array.isArray(style)
+            ? Object.assign({}, ...style).flexDirection
+            : style?.flexDirection
+        }
+        data-width={style?.width}
+        data-align={style?.alignSelf}
+        data-role={accessibilityRole}
+      >
+        {children}
+      </div>
+    );
+  };
   return {
     View,
     useWindowDimensions: vi.fn(() => ({
@@ -121,9 +135,10 @@ vi.mock("react-native", () => {
         ))}
       </div>
     ),
-    ScrollView: ({ children }: PropsWithChildren) => (
-      <div data-scroll="">{children}</div>
-    ),
+    ScrollView: ({ children }: PropsWithChildren) => {
+      checkNativeText(children);
+      return <div data-scroll="">{children}</div>;
+    },
     KeyboardAvoidingView: View,
     Text: ({ children }: PropsWithChildren) => <span>{children}</span>,
     StatusBar: () => null,

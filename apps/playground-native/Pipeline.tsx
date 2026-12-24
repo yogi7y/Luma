@@ -163,7 +163,7 @@ export function Pipeline({ back }: { back: () => void }) {
               onPress={() => edit(undefined)}
             />
           }
-        />{" "}
+        />
         {(Object.keys(textFields) as (keyof typeof textFields)[]).map((k) => (
           <Field
             label={textFields[k]}
@@ -230,7 +230,7 @@ export function Pipeline({ back }: { back: () => void }) {
               </Button>
             </View>
           }
-        />{" "}
+        />
         <View style={row}>
           {mark(record)}
           <Stack>
@@ -301,7 +301,7 @@ export function Pipeline({ back }: { back: () => void }) {
             />
           </View>
         }
-      />{" "}
+      />
       <SearchField
         label="Search companies, deals or contacts"
         value={query}

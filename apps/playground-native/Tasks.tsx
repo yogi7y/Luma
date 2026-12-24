@@ -135,7 +135,6 @@ export function Tasks({ back }: { back: () => void }) {
     <Stack style={{ flex: 1, paddingTop: 8 }}>
       <View style={{ ...row, paddingHorizontal: 12 }}>
         <View style={{ ...row, width: 108, gap: 2 }}>
-          {" "}
           <Tool icon={ChevronLeft} label="Back" onPress={back} />
           {tab !== "Completed" && (
             <View style={{ ...row, gap: 4 }}>
@@ -149,7 +148,7 @@ export function Tasks({ back }: { back: () => void }) {
               </Text>
             </View>
           )}
-        </View>{" "}
+        </View>
         <Stack gap={2} style={{ flex: 1 }}>
           <Text kind="caption" style={{ color: c.mute, textAlign: "center" }}>
             {tab === "Today" ? long(day) : "My tasks"}
@@ -167,7 +166,6 @@ export function Tasks({ back }: { back: () => void }) {
           </Text>
         </Stack>
         <View style={{ ...row, width: 108, justifyContent: "flex-end" }}>
-          {" "}
           <Tool
             selected={filter.p !== -1 || filter.project !== -1}
             label="Filter tasks"
@@ -190,7 +188,7 @@ export function Tasks({ back }: { back: () => void }) {
               })
             }
           />
-        </View>{" "}
+        </View>
       </View>
       {tab === "Today" && (
         <View style={{ ...row, gap: 4, paddingHorizontal: 16 }}>
