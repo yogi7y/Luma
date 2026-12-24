@@ -1,3 +1,4 @@
+import { IconGallery } from "./IconGallery";
 import { examples, usage, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";
 import {
@@ -21,13 +22,12 @@ import {
   Layers,
   TextAlignStart,
   Rows3,
-  List as ListIcon,
+  Shapes,
   ListMinus,
   MousePointerClick,
   ToggleRight,
   TextCursorInput,
   Banknote,
-  KeyRound,
   PanelsTopLeft,
   CircleCheck,
   MessageSquare,
@@ -37,6 +37,7 @@ import {
   Theme,
   spacing,
   radii,
+  defaultRadius,
   roleNames,
   typography,
   colorGuide,
@@ -46,7 +47,6 @@ import {
   Button,
   Switch,
   Field,
-  OTPField,
   CurrencyField,
   Status,
   Tabs,
@@ -65,6 +65,7 @@ import {
 const foundations = {
   Typography: Type,
   Colors: Palette,
+  Icons: Shapes,
   Spacing: Space,
   "Border radius": SquareRoundCorner,
   Elevation: Layers,
@@ -73,14 +74,12 @@ const foundations = {
 const components = {
   Text: TextAlignStart,
   Stack: Rows3,
-  List: ListIcon,
   "List item": ListMinus,
   Button: MousePointerClick,
   Switch: ToggleRight,
   ...examples,
   Field: TextCursorInput,
   "Currency field": Banknote,
-  "OTP field": KeyRound,
   Tabs: PanelsTopLeft,
   Status: CircleCheck,
   Dialog: MessageSquare,
@@ -110,7 +109,14 @@ export default function App() {
 }
 function Gallery({ toggle }: { toggle: () => void }) {
   const [inspecting, inspect] = useState(false);
-  const [page, open] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const page = history.at(-1) ?? "";
+  function open(name: string) {
+    inspect(false);
+    setHistory((previous) =>
+      name ? [...previous, name] : previous.slice(0, -1),
+    );
+  }
   const note = usage[page as keyof typeof usage];
   const c = useColors(),
     Icon = c.dark ? Sun : Moon;
@@ -186,10 +192,10 @@ function Gallery({ toggle }: { toggle: () => void }) {
               <ScrollView
                 automaticallyAdjustKeyboardInsets
                 keyboardShouldPersistTaps="handled"
+                key={page}
                 contentContainerStyle={{ padding: 24, gap: 24 }}
               >
-                {note && <Text style={{ color: c.mute }}>{note}</Text>}
-                <Detail name={page} />
+                <Detail key={page} name={page} open={open} />
               </ScrollView>
               {note && (
                 <Canvas
@@ -213,9 +219,31 @@ function Gallery({ toggle }: { toggle: () => void }) {
     </SafeAreaView>
   );
 }
-function Detail({ name }: { name: string }) {
+function Detail({
+  name,
+  open,
+}: {
+  name: string;
+  open: (name: string) => void;
+}) {
   const c = useColors(),
     guide = colorGuide(useTheme());
+  if (name === "Icons") return <IconGallery />;
+  if (name === "List item")
+    return (
+      <List separatorInset={48} style={{ backgroundColor: c.soft }}>
+        {(["Button", "Checkbox", "Tabs", "Date picker", "Card"] as const).map(
+          (title) => {
+            const Glyph = components[title];
+            return (
+              <ListItem key={title} title={title} onPress={() => open(title)}>
+                <Glyph size={20} color={c.brand} />
+              </ListItem>
+            );
+          },
+        )}
+      </List>
+    );
   if (name === "Motion") return <Motion />;
   if (name in examples) return <ControlDemo name={name} />;
   if (name === "Typography")
@@ -276,9 +304,24 @@ function Detail({ name }: { name: string }) {
     return radii.map((n) => (
       <View
         key={n}
-        style={{ ...corners(n), padding: 24, backgroundColor: c.soft }}
+        style={{
+          ...corners(n),
+          padding: 24,
+          backgroundColor:
+            n === defaultRadius ? c["background-selected"] : c.soft,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+        }}
       >
         <Text>{n} pt</Text>
+        {n === defaultRadius && (
+          <Text kind="label-md" style={{ color: c.brand }}>
+            Default
+          </Text>
+        )}
       </View>
     ));
   if (name === "Elevation")
@@ -395,21 +438,6 @@ function Example({ name }: { name: string }) {
           </Stack>
         </>
       );
-    case "List":
-    case "List item":
-      return (
-        <>
-          <Switch label="Show icons" value={enabled} onChange={setEnabled} />
-          <List>
-            {items.slice(0, name === "List" ? 3 : 1).map((item) => (
-              <ListItem key={item} title={item} onPress={() => setValue(item)}>
-                {enabled && <Sun size={20} color={c.brand} />}
-              </ListItem>
-            ))}
-          </List>
-          {value && <Status tone="success">Selected {value}</Status>}
-        </>
-      );
     case "Button":
       return (
         <>
@@ -444,14 +472,8 @@ function Example({ name }: { name: string }) {
         </>
       );
     case "Field":
-    case "Currency field":
-    case "OTP field": {
-      const Input =
-        name === "Field"
-          ? Field
-          : name === "Currency field"
-            ? CurrencyField
-            : OTPField;
+    case "Currency field": {
+      const Input = name === "Field" ? Field : CurrencyField;
       return (
         <>
           <Switch
@@ -460,13 +482,7 @@ function Example({ name }: { name: string }) {
             onChange={(v) => setEnabled(!v)}
           />
           <Input
-            label={
-              name === "Field"
-                ? "Trip name"
-                : name === "Currency field"
-                  ? "Amount (USD)"
-                  : "Verification code"
-            }
+            label={name === "Field" ? "Trip name" : "Amount (USD)"}
             value={value}
             onChange={setValue}
             error={enabled ? undefined : "Check your entry and try again."}

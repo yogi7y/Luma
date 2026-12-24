@@ -5,9 +5,7 @@ import {
   Tag,
   CircleDot,
   SlidersHorizontal,
-  Search,
   CalendarDays,
-  ChevronDown,
   ListFilter,
   Columns2,
   Info,
@@ -26,8 +24,6 @@ import {
   RadioGroup,
   Slider,
   Dropdown,
-  SearchField,
-  Select,
   Chip,
   SegmentedControl,
   DatePicker,
@@ -48,10 +44,8 @@ export const examples = {
   "Radio group": CircleDot,
   Slider: SlidersHorizontal,
   Dropdown: ListFilter,
-  Select: ChevronDown,
   Chip: Tag,
   "Segmented control": Columns2,
-  Search,
   "Date picker": CalendarDays,
   Callout: Info,
   Toast: Bell,
@@ -61,10 +55,11 @@ export const examples = {
   Card: Square,
 };
 export const usage = {
+  Icons:
+    "Use Lucide for every interface icon. Import the named icon from lucide-react-native. Give an icon-only button an accessibility label that describes its action.",
   Text: "Choose a role for the meaning of each line. Use metric roles for aligned numbers.",
   Stack:
     "Group related items vertically and adjust the gap to show how closely they belong together.",
-  List: "Group related destinations under one heading. Place dividers only between rows.",
   "List item":
     "Give the whole row one action. Use the leading icon to help readers scan.",
   Button:
@@ -75,8 +70,6 @@ export const usage = {
     "Label the value above the input. Keep the entry visible when validation fails.",
   "Currency field":
     "Include the currency in the label. Keep the editable amount separate from its formatted display.",
-  "OTP field":
-    "Use one field for a six-digit code so people can paste it or use autofill.",
   Tabs: "Switch between related views while keeping the current screen open.",
   Status: "Describe the result in words so color is never the only signal.",
   Dialog:
@@ -91,13 +84,9 @@ export const usage = {
     "Drag or tap the track for an approximate value. Assistive controls adjust one step at a time.",
   Dropdown:
     "Filter a long list by typing. Clear the search to see all options or clear the selection to start over.",
-  Select:
-    "Use a short list when one choice is required and search would add extra work.",
   Chip: "Toggle a single filter without leaving the current view.",
   "Segmented control":
     "Switch between a few short, related options in the same space.",
-  Search:
-    "Filter as people type and leave the query intact when no results match.",
   "Date picker":
     "Choose one date, toggle several dates or select both ends of a range. Use the arrows to move between months.",
   Callout: "Keep important context next to the action it affects.",
@@ -128,7 +117,6 @@ export function ControlDemo({ name }: { name: string }) {
     [mixed, mix] = useState(false);
   const [level, setLevel] = useState(40),
     [city, setCity] = useState<string | null>(null),
-    [query, search] = useState(""),
     [choice, choose] = useState("Daily"),
     [date, pick] = useState<Date | null>(new Date()),
     [mode, setMode] = useState("Single"),
@@ -150,9 +138,6 @@ export function ControlDemo({ name }: { name: string }) {
   };
   const settings = (
     <Switch label="Disabled" value={disabled} onChange={disable} />
-  );
-  const matches = cities.filter((v) =>
-    v.toLowerCase().includes(query.trim().toLowerCase()),
   );
   switch (name) {
     case "Checkbox":
@@ -186,13 +171,6 @@ export function ControlDemo({ name }: { name: string }) {
           {settings}
         </>
       );
-    case "Select":
-      return (
-        <>
-          <Select {...group} />
-          {settings}
-        </>
-      );
     case "Dropdown":
       return (
         <>
@@ -201,11 +179,13 @@ export function ControlDemo({ name }: { name: string }) {
             options={cities}
             value={city}
             onChange={setCity}
-            searchable={!checked}
+            placeholder="Choose a city"
+            disabledOptions={["Madrid"]}
+            clearable={!checked}
             disabled={disabled}
           />
           <Switch
-            label="Searchable"
+            label="Allow clearing"
             value={!checked}
             onChange={(v) => check(!v)}
           />
@@ -236,22 +216,6 @@ export function ControlDemo({ name }: { name: string }) {
             format={(n) => n + "%"}
           />
           {settings}
-        </>
-      );
-    case "Search":
-      return (
-        <>
-          <SearchField label="Search cities" value={query} onChange={search} />
-          {matches.length ? (
-            matches.map((v) => <Text key={v}>{v}</Text>)
-          ) : (
-            <ContentState
-              state="empty"
-              title="No matching cities"
-              description="Try a shorter name."
-              action={<Button onPress={() => search("")}>Clear search</Button>}
-            />
-          )}
         </>
       );
     case "Date picker":

@@ -359,7 +359,7 @@ export function SearchField({
     </Stack>
   );
 }
-type DropdownProps<T extends string> = {
+export type DropdownProps<T extends string> = {
   label: string;
   options: readonly T[];
   value: T | null;
@@ -367,6 +367,8 @@ type DropdownProps<T extends string> = {
   searchable?: boolean;
   disabled?: boolean;
   clearable?: boolean;
+  disabledOptions?: readonly T[];
+  placeholder?: string;
 };
 export function Dropdown<T extends string>({
   label,
@@ -376,11 +378,13 @@ export function Dropdown<T extends string>({
   searchable = true,
   disabled,
   clearable = true,
+  disabledOptions = [],
+  placeholder = "Choose an option",
 }: DropdownProps<T>) {
   const c = useColors(),
     [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
-  const matches = filterOptions(options, query);
+  const matches = filterOptions(options, searchable ? query : "");
   function close() {
     Keyboard.dismiss();
     setOpen(false);
@@ -403,7 +407,7 @@ export function Dropdown<T extends string>({
         <Pressable
           accessibilityRole="combobox"
           accessibilityLabel={label}
-          accessibilityValue={{ text: value ?? "Choose an option" }}
+          accessibilityValue={{ text: value ?? placeholder }}
           accessibilityState={{ expanded: open, disabled }}
           disabled={disabled}
           onPress={() => setOpen(true)}
@@ -416,7 +420,7 @@ export function Dropdown<T extends string>({
           }}
         >
           <Text style={{ flex: 1, color: value ? c.ink : c.mute }}>
-            {value ?? "Choose an option"}
+            {value ?? placeholder}
           </Text>
           <ChevronDown color={c.brand} size={20} />
         </Pressable>
@@ -444,26 +448,40 @@ export function Dropdown<T extends string>({
           {!matches.length && (
             <Text accessibilityLiveRegion="polite">No matches found</Text>
           )}
-          {matches.map((v) => (
-            <Pressable
-              key={v}
-              accessibilityRole="button"
-              accessibilityState={{ selected: v === value }}
-              onPress={() => {
-                onChange(v);
-                close();
-              }}
-              style={{
-                minHeight: 48,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <Text style={{ flex: 1 }}>{v}</Text>
-              {v === value && <Check color={c.brand} size={20} />}
-            </Pressable>
-          ))}
+          {matches.map((v) => {
+            const blocked = disabledOptions.includes(v);
+            return (
+              <Pressable
+                key={v}
+                accessibilityRole="button"
+                disabled={blocked}
+                accessibilityState={{
+                  selected: v === value,
+                  disabled: blocked,
+                }}
+                onPress={() => {
+                  onChange(v);
+                  close();
+                }}
+                style={{
+                  minHeight: 48,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <Text style={{ flex: 1, color: blocked ? c.mute : c.ink }}>
+                  {v}
+                </Text>
+                {blocked && (
+                  <Text kind="caption" style={{ color: c.mute }}>
+                    Unavailable
+                  </Text>
+                )}
+                {v === value && <Check color={c.brand} size={20} />}
+              </Pressable>
+            );
+          })}
         </Stack>
       </Dialog>
     </Stack>

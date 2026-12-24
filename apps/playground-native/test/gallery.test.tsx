@@ -1,0 +1,187 @@
+// @vitest-environment jsdom
+import React, { type PropsWithChildren } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  render,
+  screen,
+  within,
+  cleanup,
+  fireEvent,
+} from "@testing-library/react";
+import App from "../App";
+
+vi.mock("@luma/native", () => import("../../../packages/native/src/index"));
+vi.mock("react-native-safe-area-context", () => ({
+  SafeAreaView: "div",
+  SafeAreaProvider: "div",
+}));
+vi.mock("@expo-google-fonts/figtree", () => ({
+  Figtree_400Regular: 1,
+  Figtree_600SemiBold: 2,
+  Figtree_700Bold: 3,
+  useFonts: () => [true, null],
+}));
+vi.mock(
+  "lucide-react-native",
+  () =>
+    new Proxy(
+      {},
+      {
+        has: (_, key) => typeof key === "string" && /^[A-Z]/.test(key),
+        get: (_, key) =>
+          typeof key === "string" && /^[A-Z]/.test(key)
+            ? () => null
+            : undefined,
+      },
+    ),
+);
+vi.mock("react-native", () => {
+  const View = ({ children }: PropsWithChildren) => <div>{children}</div>;
+  return {
+    View,
+    ScrollView: View,
+    KeyboardAvoidingView: View,
+    Text: ({ children }: PropsWithChildren) => <span>{children}</span>,
+    StatusBar: () => null,
+    StyleSheet: { hairlineWidth: 1 },
+    Platform: { OS: "ios" },
+    PanResponder: { create: () => ({ panHandlers: {} }) },
+    Keyboard: { dismiss: vi.fn() },
+    Animated: {
+      View,
+      Value: class {
+        setValue() {}
+      },
+    },
+    AccessibilityInfo: {
+      isReduceMotionEnabled: async () => true,
+      addEventListener: () => ({ remove() {} }),
+    },
+    Modal: ({ visible, children }: PropsWithChildren<{ visible: boolean }>) =>
+      visible ? <div role="dialog">{children}</div> : null,
+    Pressable: ({
+      children,
+      onPress,
+      accessibilityLabel,
+      accessibilityState,
+      disabled,
+    }: PropsWithChildren<{
+      onPress: () => void;
+      accessibilityLabel?: string;
+      accessibilityState?: { selected?: boolean };
+      disabled?: boolean;
+    }>) => (
+      <button
+        aria-label={accessibilityLabel}
+        aria-pressed={accessibilityState?.selected}
+        disabled={disabled}
+        onClick={onPress}
+      >
+        {children}
+      </button>
+    ),
+    TextInput: ({
+      accessibilityLabel,
+      value,
+      onChangeText,
+    }: {
+      accessibilityLabel: string;
+      value: string;
+      onChangeText: (s: string) => void;
+    }) => (
+      <input
+        aria-label={accessibilityLabel}
+        value={value}
+        onChange={(e) => onChangeText(e.target.value)}
+      />
+    ),
+  };
+});
+afterEach(cleanup);
+function current() {
+  return within(screen.queryAllByRole("dialog").at(-1) ?? document.body);
+}
+function tap(name: string) {
+  fireEvent.click(current().getByRole("button", { name }));
+}
+for (const theme of ["Sage Light", "Rose Dark"]) {
+  function mount() {
+    render(<App />);
+    if (theme === "Rose Dark") tap(theme);
+    expect(
+      screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
+    ).toBeTruthy();
+  }
+  it(
+    "groups icons with foundations and identifies the default radius in " +
+      theme,
+    () => {
+      mount();
+      const foundations = screen.getByText("Foundations").parentElement!;
+      expect(within(foundations).getByText("Icons")).toBeTruthy();
+      for (const label of [
+        "List",
+        "Select",
+        "Search",
+        "SearchField",
+        "OTP field",
+        "Skeleton",
+      ])
+        expect(screen.queryByText(label)).toBeNull();
+      tap("Icons");
+      tap("Show all icons");
+      tap("heart");
+      tap("32");
+      expect(
+        current()
+          .getByRole("button", { name: "heart" })
+          .getAttribute("aria-pressed"),
+      ).toBe("true");
+      tap("Icons");
+      expect(current().getByText(/Lucide/)).toBeTruthy();
+      tap("Close");
+      tap("Back");
+      tap("Border radius");
+      expect(
+        current().getByText("Default").parentElement?.textContent,
+      ).toContain("17 pt");
+    },
+  );
+  it(
+    "filters, disables, cancels and clears the city dropdown in " + theme,
+    () => {
+      mount();
+      tap("Dropdown");
+      tap("City");
+      const search = (value: string) =>
+        fireEvent.change(current().getByLabelText("Search City"), {
+          target: { value },
+        });
+      search("zzz");
+      expect(current().getByText("No matches found")).toBeTruthy();
+      tap("Clear search");
+      expect(current().getByText("Madrid").closest("button")?.disabled).toBe(
+        true,
+      );
+      search(" lon ");
+      tap("London");
+      expect(current().getByText("London")).toBeTruthy();
+      tap("City");
+      search("par");
+      tap("Close");
+      expect(current().getByText("London")).toBeTruthy();
+      tap("Clear City");
+      expect(current().getByText("Choose a city")).toBeTruthy();
+    },
+  );
+  it("opens each destination and returns to List item in " + theme, () => {
+    mount();
+    tap("List item");
+    for (const title of ["Button", "Checkbox", "Tabs", "Date picker", "Card"]) {
+      tap(title);
+      expect(current().getByLabelText(title)).toBeTruthy();
+      tap("Back");
+      expect(current().getByLabelText("List item")).toBeTruthy();
+    }
+  });
+}
