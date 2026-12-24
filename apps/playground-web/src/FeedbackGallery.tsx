@@ -29,6 +29,7 @@ import {
 } from "@luma/web";
 
 import {
+  Trash2,
   FolderOpen,
   CloudOff,
   FileText,
@@ -383,7 +384,11 @@ const props = {
     onClose: callback,
     destructive: ["boolean", "false"],
   },
-  CommandMenu: { commands: ["Record<string, () => void>"], onClose: callback },
+  CommandMenu: {
+    commands: ["Record<string, () => void>"],
+    icons: ["Partial<Record<string, LucideIcon>>", "undefined"],
+    onClose: callback,
+  },
   Icon: {
     icon: ["LucideIcon"],
     size: ["number", "20 px"],
@@ -582,6 +587,7 @@ function Overlays({
       {modal === "menu" && (
         <CommandMenu
           commands={{ "Save changes": save, "Delete draft": confirm }}
+          icons={{ "Save changes": Check, "Delete draft": Trash2 }}
           onClose={close}
         />
       )}
@@ -682,8 +688,8 @@ const guide = {
   ],
   CommandMenu: [
     "Find and run actions from the keyboard.",
-    "Use distinct action names and close the menu when a command runs.",
-    '<CommandMenu commands={{ "Save changes": save }} onClose={closeMenu} />',
+    "Map command names to Lucide icons. Use one icon per category so related results are easy to spot.",
+    '<CommandMenu commands={{ "Save changes": save }} icons={{ "Save changes": Check }} onClose={closeMenu} />',
   ],
   Icon: [
     "Lucide is the only icon pack in Luma.",

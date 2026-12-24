@@ -118,6 +118,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     expect(screen.queryByText("No lists yet")).toBeNull();
     const defaults: Record<string, string> = {
       "Toast.duration": "4000 ms",
+      "CommandMenu.icons": "undefined",
       "Confirmation.destructive": "false",
       "Icon.size": "20 px",
       "Icon.label": "undefined",
@@ -132,7 +133,7 @@ it.each(["Sage Light", "Rose Dark"] as const)(
       Toast: 3,
       Tooltip: 2,
       Confirmation: 6,
-      CommandMenu: 2,
+      CommandMenu: 3,
       Icon: 3,
       Shortcut: 2,
       Loading: 3,

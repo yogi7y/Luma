@@ -14,7 +14,16 @@ import { TypeScale } from "./TypeScale";
 import { ColorGuide } from "./ColorGuide";
 import React, { useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { SunMedium, Search, PanelRight } from "lucide-react";
+import {
+  SunMedium,
+  Search,
+  PanelRight,
+  Layers,
+  Component,
+  LayoutTemplate,
+  AppWindow,
+  Palette,
+} from "lucide-react";
 import {
   LumaProvider,
   Text,
@@ -310,6 +319,18 @@ const componentNames = [
   "DataTable",
   "Filters",
 ];
+const patternNames = ["Loading", "Empty", "Error"];
+const commandIcons = {
+  Foundations: Layers,
+  Components: Component,
+  Patterns: LayoutTemplate,
+  Applications: AppWindow,
+  ...Object.fromEntries(
+    patternNames.map((name) => [name + " pattern", LayoutTemplate]),
+  ),
+  ...Object.fromEntries(componentNames.map((name) => [name, Component])),
+  ...Object.fromEntries(themeNames.map((name) => [name, Palette])),
+};
 function initialTheme(): Theme {
   try {
     const saved = localStorage.getItem("theme");
@@ -484,9 +505,10 @@ export function App() {
       )}
       {menu && (
         <CommandMenu
+          icons={commandIcons}
           commands={Object.fromEntries([
-            ...pages.slice(0, 3).map((p, i) => [p, () => navigate(i)]),
-            ...["Loading", "Empty", "Error"].map((name) => [
+            ...pages.map((p, i) => [p, () => navigate(i)]),
+            ...patternNames.map((name) => [
               name + " pattern",
               () => navigate(2, "/" + name.toLowerCase()),
             ]),

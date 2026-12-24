@@ -21,7 +21,11 @@ import {
 } from "lucide-react";
 
 type Item = { label: string; icon: LucideIcon; group: string; meta?: string };
-type Props = { commands: Record<string, () => void>; onClose: () => void };
+type Props = {
+  commands: Record<string, () => void>;
+  icons?: Partial<Record<string, LucideIcon>>;
+  onClose: () => void;
+};
 
 // Keep pins across menu openings without writing potentially private labels to storage.
 const sessionPins = new Set<string>();
@@ -53,7 +57,7 @@ function rank(items: Item[], value: string) {
     .map((entry) => entry.item);
 }
 
-export function CommandMenu({ commands, onClose }: Props) {
+export function CommandMenu({ commands, icons, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -73,7 +77,9 @@ export function CommandMenu({ commands, onClose }: Props) {
       const pinned = pins.has(label);
       return {
         label,
-        icon: pinned ? Pin : Command,
+        icon:
+          (icons && Object.hasOwn(icons, label) && icons[label]) ||
+          (pinned ? Pin : Command),
         group: query.trim() ? "Results" : pinned ? "Pinned" : "Commands",
         meta: pinned ? "Pinned command" : "Command",
       };

@@ -41,6 +41,26 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     ).toBe(String(theme === "Rose Dark"));
     return userEvent.setup();
   }
+  it("keeps category icons when filtering commands", async () => {
+    const user = mount("foundations");
+    await user.click(screen.getByRole("button", { name: "Search playground" }));
+    const icon = (name: string) =>
+      screen
+        .getByRole("option", { name })
+        .querySelector("svg[aria-hidden=true]")?.innerHTML;
+    const sections = [
+      "Foundations",
+      "Components",
+      "Patterns",
+      "Applications",
+    ].map(icon);
+    expect(sections.every(Boolean)).toBe(true);
+    expect(new Set(sections).size).toBe(4);
+    expect(icon("Loading pattern")).toBe(sections[2]);
+    expect(icon("Sage Light")).not.toBe(icon("Components"));
+    await user.keyboard("DatePicker");
+    expect(icon("DatePicker")).toBe(sections[1]);
+  });
   it("uses the desktop scale, the ruler and radius specimens in matching frames", async () => {
     const user = mount("foundations");
 
