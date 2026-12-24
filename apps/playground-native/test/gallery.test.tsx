@@ -74,7 +74,22 @@ vi.mock(
     ),
 );
 vi.mock("react-native", () => {
-  const View = ({ children }: PropsWithChildren) => <div>{children}</div>;
+  const View = ({
+    children,
+    style,
+    accessibilityRole,
+  }: PropsWithChildren<{
+    style?: { width?: number; alignSelf?: string };
+    accessibilityRole?: string;
+  }>) => (
+    <div
+      data-width={style?.width}
+      data-align={style?.alignSelf}
+      data-role={accessibilityRole}
+    >
+      {children}
+    </div>
+  );
   return {
     View,
     ScrollView: View,
@@ -261,6 +276,25 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     expect(current().getByLabelText("Sample")).toBe(input);
     expect((input as HTMLInputElement).value).toBe("QA");
   });
+  it(
+    "centers only the pie plot and keeps its caption and controls full width in " +
+      theme,
+    () => {
+      mount();
+      tap("Pie chart");
+      const plot = document.querySelector('[data-role="adjustable"]')!;
+      expect(plot.getAttribute("data-width")).toBe("200");
+      expect(plot.getAttribute("data-align")).toBe("center");
+      expect(plot.querySelector("svg")).toBeTruthy();
+      for (const element of [
+        current().getByText("Task share by team"),
+        current().getAllByText("Design · 35 tasks · 48%")[0],
+        current().getByRole("button", { name: "Previous" }),
+      ]) {
+        expect(element.closest('[data-width="200"]')).toBeNull();
+      }
+    },
+  );
   it("inspects every chart and changes the visits period in " + theme, () => {
     mount();
     tap("Line chart");
