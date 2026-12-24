@@ -158,7 +158,7 @@ export function TrendChart(
   props: PlotProps & {
     comparison?: readonly ChartDatum[];
     mode?: "line" | "bars";
-    area?: boolean;
+    area?: boolean | "minimum";
     tickSpacing?: number;
     dashedGrid?: boolean;
   },
@@ -188,8 +188,8 @@ export function TrendChart(
     return <span>Provide one finite comparison per point.</span>;
   const bars = props.mode === "bars";
   const values = [...data, ...(overlay ?? [])].map((d) => d.value);
-  const min = Math.min(...values, bars || area ? 0 : Infinity),
-    max = Math.max(...values, bars || area ? 0 : -Infinity);
+  const min = Math.min(...values, bars || area === true ? 0 : Infinity),
+    max = Math.max(...values, bars || area === true ? 0 : -Infinity);
   const raw = (max - min || Math.abs(min) || 1) / 4;
   const base = 10 ** Math.floor(Math.log10(raw));
   const step =
@@ -335,7 +335,12 @@ export function TrendChart(
                   </linearGradient>
                 </defs>
                 <path
-                  d={smoothLine(points) + " L98 " + axisY(0) + " H2 Z"}
+                  d={
+                    smoothLine(points) +
+                    " L98 " +
+                    (area === "minimum" ? 92 : axisY(0)) +
+                    " H2 Z"
+                  }
                   fill={"url(#" + id + ")"}
                 />
               </>

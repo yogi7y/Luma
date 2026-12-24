@@ -456,3 +456,36 @@
 #bank .log button.entry {
   border-radius: 8px;
 }
+
+#bank header {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding-right: max(0px, calc(122px - 3.2vw));
+  z-index: 4;
+}
+#bank .lu-trend {
+  gap: 2px;
+}
+#bank .lu-trend output {
+  font: var(--caption);
+  color: var(--mute);
+}
+#bank .flows {
+  margin: 6px 0;
+}
+#bank .overview section {
+  padding-block: 14px;
+}
+#bank .accountbox button:not(.btn) {
+  padding-block: 6px;
+}
+@media (max-width: 740px) {
+  #bank header {
+    padding-right: 0;
+  }
+  #bank,
+  #bank .financeMain {
+    height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  }
+}

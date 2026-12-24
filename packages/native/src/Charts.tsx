@@ -20,6 +20,7 @@ export type StackedBarChartProps = Omit<PlotProps, "data"> & {
 type FrameProps = Omit<PlotProps, "data"> & {
   axis?: string[];
   square?: boolean;
+  compact?: boolean;
   descriptions: string[];
   hitTest: (x: number, y: number) => number;
   children: (active: number) => React.ReactNode;
@@ -32,6 +33,7 @@ function Frame({
   descriptions,
   axis,
   square,
+  compact,
   selected,
   onSelect,
   hitTest,
@@ -53,8 +55,8 @@ function Frame({
     onSelect(clamp(i, count));
   }
   return (
-    <Stack>
-      <Text kind="label-lg">{label}</Text>
+    <Stack gap={compact ? 4 : 12}>
+      {!compact && <Text kind="label-lg">{label}</Text>}
       <View
         accessible
         focusable
@@ -79,7 +81,7 @@ function Frame({
         style={
           square
             ? { height: 200, width: 200, maxWidth: "100%", alignSelf: "center" }
-            : { height: 200 }
+            : { height: compact ? 126 : 200 }
         }
       >
         <View pointerEvents="none" style={{ flex: 1 }}>
@@ -105,22 +107,24 @@ function Frame({
         </View>
       )}
       <Text accessibilityLiveRegion="polite">{descriptions[active]}</Text>
-      <Stack style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        <Button
-          variant="secondary"
-          disabled={active === 0}
-          onPress={() => select(active - 1)}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={active === count - 1}
-          onPress={() => select(active + 1)}
-        >
-          Next
-        </Button>
-      </Stack>
+      {!compact && (
+        <Stack style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          <Button
+            variant="secondary"
+            disabled={active === 0}
+            onPress={() => select(active - 1)}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={active === count - 1}
+            onPress={() => select(active + 1)}
+          >
+            Next
+          </Button>
+        </Stack>
+      )}
     </Stack>
   );
 }
@@ -128,7 +132,7 @@ const valid = (data: readonly ChartDatum[]) =>
   data.every((d) => Number.isFinite(d.value));
 const describe = (p: PlotProps) =>
   p.data.map((d) => d.label + " · " + format(d.value) + " " + p.unit);
-export function TrendChart(p: PlotProps) {
+export function TrendChart(p: PlotProps & { compact?: boolean }) {
   const c = useColors(),
     { data } = p;
   if (!valid(data)) return <Text>Provide finite values.</Text>;
@@ -167,6 +171,17 @@ export function TrendChart(p: PlotProps) {
               strokeLinecap="round"
             />
           ))}
+          {p.compact && (
+            <Path
+              d={
+                "M10 184 L" +
+                points.map((pt) => pt.x + " " + pt.y).join(" L") +
+                " L310 184 Z"
+              }
+              fill={colors(c)[0]}
+              fillOpacity={0.12}
+            />
+          )}
           <Polyline
             points={points.map((pt) => pt.x + "," + pt.y).join(" ")}
             stroke={colors(c)[0]}

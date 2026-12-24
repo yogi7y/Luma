@@ -170,7 +170,9 @@ export function Finance({ back }: { back: () => void }) {
       }}
     >
       <View style={between}>
-        <Tool icon={ChevronLeft} label="Back" onPress={back} />
+        <View style={{ width: page === "Activity" ? 44 : 96 }}>
+          <Tool icon={ChevronLeft} label="Back" onPress={back} />
+        </View>
         <Text kind="heading-md" style={{ flex: 1, textAlign: "center" }}>
           {home ? "Meridian Labs" : page}
         </Text>
@@ -216,6 +218,7 @@ export function Finance({ back }: { back: () => void }) {
             </Text>
             {!mask && (
               <TrendChart
+                compact
                 label="Daily balance"
                 data={trend(s, account, range)}
                 selected={cursor}

@@ -302,6 +302,9 @@ export function Finance() {
                       ))}
                     </div>
                     <TrendChart
+                      area="minimum"
+                      dashedGrid
+                      tickSpacing={120}
                       label="Balance history"
                       data={trend(s, account, range)}
                       selected={cursor}
