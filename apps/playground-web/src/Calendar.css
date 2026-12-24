@@ -9,7 +9,7 @@
   letter-spacing: var(--track-body-sm);
   background: var(--paper);
 }
-#cal :where(button:not(.btn)),
+#cal :where(button:not(.btn, .lu-tabs button)),
 #calBox :where(button:not(.btn)) {
   padding: 0;
   border: 0;
@@ -126,7 +126,7 @@
   padding: 4px 0 0;
 }
 #cal .mday,
-.miniGrid span {
+#cal .miniGrid span {
   height: clamp(26px, 2vw, 31px);
   width: clamp(26px, 2vw, 31px);
   display: grid;
@@ -135,7 +135,7 @@
   font-weight: 500;
 }
 #cal .dim,
-.miniGrid span {
+#cal .miniGrid span {
   color: var(--mute);
   opacity: 0.69;
 }
@@ -513,4 +513,34 @@
   #cal .stage .timeline {
     overflow-x: hidden;
   }
+}
+
+#cal .bar .lu-tabs {
+  flex-shrink: 0;
+}
+#cal .bar .lu-tabs button {
+  padding: 6px 12px;
+  min-height: 36px;
+  font: var(--label-md);
+}
+#cal :is(.circle, .mday, .mdnum) {
+  corner-shape: round;
+}
+#cal .calgroup:has(.railTitle) {
+  gap: 0;
+}
+#cal .calgroup .lu-choice {
+  min-height: 36px;
+  width: 100%;
+  font: var(--body-sm);
+  padding-inline-start: 6px;
+}
+#cal .calgroup .lu-checkbox {
+  border-color: var(--c);
+}
+#cal .calgroup .lu-checkbox:checked {
+  background: var(--c);
+}
+#cal .calgroup .lu-mark {
+  inset-inline-start: 6px;
 }

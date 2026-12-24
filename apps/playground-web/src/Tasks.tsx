@@ -291,7 +291,14 @@ export function Tasks() {
               ? "Today"
               : formatted(t.date)
           : "",
-        t.time,
+        t.time &&
+          new Date("2000-01-01T" + t.time)
+            .toLocaleTimeString("en-US", {
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
+            })
+            .toLowerCase(),
       ]
         .filter(Boolean)
         .join(" · ");

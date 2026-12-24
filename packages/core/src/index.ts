@@ -463,3 +463,12 @@ export function series(data: Point[], width: number, height: number) {
 }
 
 export { commandScore } from "./commandScore.js";
+
+export const pipelineColors = [
+  "#777e90",
+  "#367de3",
+  "#9960d5",
+  "#dc8b13",
+  "#159561",
+  "#d65757",
+] as const;

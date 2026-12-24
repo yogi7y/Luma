@@ -429,6 +429,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     async (slug) => {
       const user = mount("applications/" + slug);
       if (slug === "my-tasks") {
+        expect(screen.getByText(/9:30 am/)).toBeTruthy();
         expect(
           screen
             .getByText("Pick up the film scans")
@@ -508,6 +509,14 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   it("creates a calendar event across a year boundary, deletes it and undoes", async () => {
     const user = mount("applications/studio-calendar");
     expect(screen.getByText("GMT+5:30")).toBeTruthy();
+    expect(
+      new Set(
+        Array.from(
+          document.querySelectorAll<HTMLElement>("#cal .calgroup > div"),
+          (d) => d.style.getPropertyValue("--c"),
+        ).filter(Boolean),
+      ).size,
+    ).toBe(5);
     const short =
       document.querySelector<HTMLButtonElement>("#cal .block.short")!;
     expect(short.querySelector("small")).toBeNull();
@@ -571,6 +580,9 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   it("updates selected deals, searches locally and adds a note", async () => {
     const user = mount("applications/client-pipeline");
     await user.click(screen.getByLabelText("Select Copperleaf"));
+    expect(document.querySelector(".mark .lucide-trash-2")).toBeNull();
+    expect(document.querySelectorAll("#sales .meter")).toHaveLength(18);
+    expect(screen.getByText("Workspace admin")).toBeTruthy();
     await user.click(screen.getByLabelText("Select Lantern"));
     await user.click(screen.getByText("Change stage"));
     await user.click(within(screen.getByRole("dialog")).getByText("Won"));

@@ -1,3 +1,4 @@
+import { pipelineColors } from "@luma/core";
 import React, { useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
 import {
@@ -80,7 +81,7 @@ const marks = [
 const orders = ["Recent", "Highest value", "Close date"];
 export function Pipeline({ back }: { back: () => void }) {
   const c = useColors(),
-    tones = [c.brand, c.info, c.warn, c.accent, c.good, c.danger];
+    tones = pipelineColors;
   const [model, set] = useWorkspace("pipeline", pipeline),
     { rows, stars } = model;
   const [tab, go] = useState("Deals"),

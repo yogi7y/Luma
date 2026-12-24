@@ -439,19 +439,25 @@ export function Calendar() {
                 </Button>
                 {!fold &&
                   names.map((name, i) => (
-                    <Checkbox
-                      key={i}
-                      label={name}
-                      checked={!hidden.includes(i)}
-                      onChange={(v) =>
-                        set({
-                          ...model,
-                          hidden: v
-                            ? hidden.filter((x) => x !== i)
-                            : [...hidden, i],
-                        })
+                    <div
+                      key={name}
+                      style={
+                        { "--c": "var(--" + colors[i] + ")" } as CSSProperties
                       }
-                    />
+                    >
+                      <Checkbox
+                        label={name}
+                        checked={!hidden.includes(i)}
+                        onChange={(v) =>
+                          set({
+                            ...model,
+                            hidden: v
+                              ? hidden.filter((x) => x !== i)
+                              : [...hidden, i],
+                          })
+                        }
+                      />
+                    </div>
                   ))}
               </div>
               <div className="calgroup">

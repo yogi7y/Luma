@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from "react";
+import { pipelineColors } from "@luma/core";
+import { createElement, useState, type CSSProperties } from "react";
 import {
   Table,
   Avatar,
@@ -49,6 +50,12 @@ import {
   SlidersHorizontal,
   UserRound,
   CircleCheck,
+  Type,
+  CircleDashed,
+  Banknote,
+  CalendarDays,
+  Mail,
+  Activity,
 } from "lucide-react";
 import {
   pipeline,
@@ -70,7 +77,6 @@ import { useKeys, useWorkspace } from "./useWorkspace";
 import "./Pipeline.css";
 const marks = [
   Layers,
-  Trash2,
   Triangle,
   Flower2,
   Aperture,
@@ -89,6 +95,17 @@ const marks = [
   Rocket,
   Cloud,
 ];
+const fieldIcons = {
+  co: Building2,
+  title: Type,
+  stage: CircleDashed,
+  value: Banknote,
+  owner: UserRound,
+  due: CalendarDays,
+  person: Users,
+  email: Mail,
+  age: Activity,
+};
 const columns = {
   co: "Company",
   stage: "Stage",
@@ -120,7 +137,10 @@ function logo(d: Deal) {
 }
 function phase(i: number) {
   return (
-    <span className="phase" style={tone(i)}>
+    <span
+      className="phase"
+      style={{ "--c": pipelineColors[i] } as CSSProperties}
+    >
       <i />
       {stages[i]}
     </span>
@@ -220,6 +240,16 @@ export function Pipeline() {
       >
         <Icon size={17} />
         {name}
+        {name === "Tasks" && (
+          <small className="push">
+            {
+              rows
+                .flatMap((d) => d.log)
+                .filter((l) => l.type === "Task" && !l.done).length
+            }
+          </small>
+        )}
+        {name === "Search" && <small className="push">⌘ K</small>}
       </Button>
     );
   }
@@ -260,7 +290,35 @@ export function Pipeline() {
       case "due":
         return date(d.due);
       case "age":
-        return d.age ? d.age + "d ago" : "Today";
+        return (
+          <>
+            <span className="meter" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <i
+                  key={i}
+                  style={{
+                    background:
+                      i < 4 - Math.min(3, Math.floor(d.age / 2))
+                        ? "var(--success)"
+                        : "var(--edge)",
+                  }}
+                />
+              ))}
+            </span>
+            {d.age === 0
+              ? "Today"
+              : d.age === 1
+                ? "Yesterday"
+                : d.age + " days ago"}
+          </>
+        );
+      case "person":
+        return (
+          <div className="flex">
+            <Avatar size="small" name={d.person} />
+            {d.person}
+          </div>
+        );
       default:
         return d[k];
     }
@@ -336,7 +394,10 @@ export function Pipeline() {
             })}
             <div className="bottom">
               <Avatar name={owners[0]} />
-              {owners[0]}
+              <div>
+                {owners[0]}
+                <small>Workspace admin</small>
+              </div>
             </div>
           </aside>
         )}
@@ -513,6 +574,7 @@ export function Pipeline() {
                         }
                       >
                         <Button onPress={() => reorder(k)}>
+                          {createElement(fieldIcons[k], { size: 15 })}
                           {columns[k]}
                           {order === k && (direction === 1 ? " ↑" : " ↓")}
                         </Button>
