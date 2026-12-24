@@ -385,6 +385,31 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       }
     },
   );
+  it("returns from full-width code to the same command query", async () => {
+    vi.stubGlobal("innerWidth", 390);
+    const user = mount("patterns/command-palette");
+    await user.keyboard("tbs");
+    const trigger = screen.getByRole("button", {
+      name: "View code for Command Palette",
+    });
+    await user.click(trigger);
+    expect(
+      screen.getByRole("region", { name: "Command Palette · Code" }).style
+        .width,
+    ).toBe("390px");
+    expect(
+      (
+        screen.getByRole("combobox", {
+          name: "Source file",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("CommandPalette.tsx");
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(trigger);
+    expect((screen.getByLabelText("Search") as HTMLInputElement).value).toBe(
+      "tbs",
+    );
+  });
   it("moves reference tickets by drag and inline editing without mutating legacy data", async () => {
     localStorage.setItem("luma.project-tracker.v1", "legacy");
     const user = mount("applications/project-tracker");

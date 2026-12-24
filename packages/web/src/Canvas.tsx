@@ -15,6 +15,7 @@ export type CanvasProps = {
   open?: boolean;
   requestKey?: number;
   flush?: boolean;
+  startExpanded?: boolean;
   children?: ReactNode;
   onClose: () => void;
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -24,6 +25,7 @@ export function Canvas({
   open = true,
   requestKey,
   flush = false,
+  startExpanded = false,
   children,
   onClose,
   onCollapsedChange,
@@ -33,7 +35,7 @@ export function Canvas({
     grip = useRef<HTMLDivElement>(null);
   const [mode, render] = useState<Mode>("closed");
   const actions = useRef<{
-    show: (open: boolean, flush: boolean) => void;
+    show: (open: boolean, flush: boolean, full: boolean) => void;
   } | null>(null);
   const callbacks = useRef({ onClose, onCollapsedChange });
   callbacks.current = { onClose, onCollapsedChange };
@@ -141,7 +143,7 @@ export function Canvas({
       set("closed", true);
       if (wasOpen) callbacks.current.onClose();
     }
-    function show(active: boolean, flush: boolean) {
+    function show(active: boolean, flush: boolean, full: boolean) {
       detach();
       if (active) {
         if (group) {
@@ -154,7 +156,7 @@ export function Canvas({
         inset = flush ? 0 : 10;
         if (!el.contains(document.activeElement))
           origin = document.activeElement as HTMLElement;
-        set("normal");
+        set(full ? "full" : "normal");
         handle.focus({ preventScroll: true });
       } else if (state !== "closed") {
         releaseGroup();
@@ -325,8 +327,8 @@ export function Canvas({
     };
   }, []);
   useLayoutEffect(() => {
-    actions.current!.show(open, flush);
-  }, [open, flush, title, requestKey]);
+    actions.current!.show(open, flush, startExpanded);
+  }, [open, flush, startExpanded, title, requestKey]);
   const collapsed = mode === "collapsed";
   return (
     <aside

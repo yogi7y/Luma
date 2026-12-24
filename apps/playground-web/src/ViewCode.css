@@ -63,3 +63,8 @@ section:has(> .code-float) > :is(.cap, h3) {
   .code-fixed {
   visibility: hidden;
 }
+.source-path {
+  overflow-wrap: anywhere;
+  font: var(--caption);
+  color: var(--mute);
+}

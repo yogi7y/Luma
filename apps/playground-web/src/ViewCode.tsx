@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useLayoutEffect } from "react";
 import { CodeXml } from "lucide-react";
 import { Button, Canvas, Dropdown, Stack } from "@luma/web";
 import { CodeBlock } from "./CodeBlock";
@@ -14,6 +14,22 @@ export function ViewCode({
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [open, show] = useState(false);
   const options = examples[name];
+  const names = options.map((path) => path.split("/").at(-1)!);
+  const [narrow, resize] = useState(() => window.innerWidth <= 600);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => resize(window.innerWidth <= 600);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [open]);
+  const restore = useRef(false);
+  useLayoutEffect(() => {
+    if (!open && restore.current) {
+      trigger.current?.focus({ preventScroll: true });
+      restore.current = false;
+    }
+  }, [open]);
   const [file, choose] = useState(options[0]);
   return (
     <>
@@ -34,22 +50,26 @@ export function ViewCode({
       </Button>
       {open && (
         <Canvas
+          flush={narrow}
+          startExpanded={narrow}
           title={name + " · Code"}
           onClose={() => {
+            restore.current = !!document.activeElement?.closest(".lu-canvas");
             show(false);
-            if (document.activeElement?.closest(".lu-canvas"))
-              trigger.current?.focus({ preventScroll: true });
           }}
         >
           <Stack gap={16}>
             <Dropdown
               label="Source file"
-              value={file}
-              options={options}
+              value={names[options.indexOf(file)]}
+              options={names}
               searchable={false}
               clearable={false}
-              onChange={(value) => value && choose(value)}
+              onChange={(value) =>
+                value && choose(options[names.indexOf(value)])
+              }
             />
+            <span className="source-path">{file}</span>
             <CodeBlock
               key={file}
               code={files[file]}
