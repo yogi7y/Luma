@@ -19,3 +19,38 @@ export function filterOptions<T extends string>(
   const term = query.trim().toLocaleLowerCase();
   return options.filter((v) => v.toLocaleLowerCase().includes(term));
 }
+
+export type DatePickerRange = [] | [Date] | [Date, Date];
+
+export function calendarDay(value: Date) {
+  const date = new Date(value);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+export function orderedDays(values: readonly Date[]) {
+  return values.map(calendarDay).sort((a, b) => a.getTime() - b.getTime());
+}
+export function toggleDay(values: readonly Date[], date: Date) {
+  const days = orderedDays(values);
+  const day = calendarDay(date);
+  return days.some((d) => +d === +day)
+    ? days.filter((d) => +d !== +day)
+    : orderedDays([...days, day]);
+}
+export function selectRange(
+  values: Readonly<DatePickerRange>,
+  date: Date,
+): DatePickerRange {
+  const day = calendarDay(date);
+  if (values.length !== 1) return [day];
+  const start = calendarDay(values[0]);
+  return start > day ? [day, start] : [start, day];
+}
+export function rangeSummary(start?: Date, end?: Date) {
+  if (!start) return "Choose a start date";
+  if (!end) return "Choose an end date";
+  // Count local calendar dates across daylight saving boundaries.
+  const utc = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const count = 1 + Math.abs(utc(end) - utc(start)) / 86400000;
+  return count === 1 ? "1 day selected" : count + " days selected";
+}

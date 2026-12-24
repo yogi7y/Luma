@@ -31,6 +31,7 @@ import {
   Chip,
   SegmentedControl,
   DatePicker,
+  type DatePickerRange,
   Callout,
   Toast,
   ContentState,
@@ -98,7 +99,7 @@ export const usage = {
   Search:
     "Filter as people type and leave the query intact when no results match.",
   "Date picker":
-    "Open the calendar to choose a day. Use the arrows to move between months.",
+    "Choose one date, toggle several dates or select both ends of a range. Use the arrows to move between months.",
   Callout: "Keep important context next to the action it affects.",
   Toast:
     "Confirm a completed action briefly. Keep critical information on screen instead.",
@@ -129,7 +130,10 @@ export function ControlDemo({ name }: { name: string }) {
     [city, setCity] = useState<string | null>(null),
     [query, search] = useState(""),
     [choice, choose] = useState("Daily"),
-    [date, pick] = useState(new Date());
+    [date, pick] = useState<Date | null>(new Date()),
+    [mode, setMode] = useState("Single"),
+    [multiple, setMultiple] = useState<Date[]>([]),
+    [range, setRange] = useState<DatePickerRange>([]);
   const [retry, setRetry] = useState<"error" | "loading" | "done">("error");
   useEffect(() => {
     if (retry === "loading") {
@@ -253,10 +257,38 @@ export function ControlDemo({ name }: { name: string }) {
     case "Date picker":
       return (
         <>
-          <DatePicker value={date} onChange={pick} />
-          <Button variant="quiet" onPress={() => pick(new Date())}>
-            Today
-          </Button>
+          <SegmentedControl
+            label="Selection mode"
+            options={["Single", "Multiple", "Range"]}
+            value={mode}
+            onChange={setMode}
+          />
+          {mode === "Range" ? (
+            <DatePicker
+              key={mode}
+              mode="range"
+              value={range}
+              onChange={setRange}
+            />
+          ) : mode === "Multiple" ? (
+            <DatePicker
+              key={mode}
+              mode="multiple"
+              value={multiple}
+              onChange={setMultiple}
+            />
+          ) : (
+            <>
+              <DatePicker
+                value={date}
+                onChange={pick}
+                onClear={() => pick(null)}
+              />
+              <Button variant="quiet" onPress={() => pick(new Date())}>
+                Today
+              </Button>
+            </>
+          )}
         </>
       );
     case "Callout":

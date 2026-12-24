@@ -1,4 +1,14 @@
-import { sliderValue, calendarWeeks, filterOptions } from "./controlValues";
+export type { DatePickerRange } from "./controlValues";
+import {
+  sliderValue,
+  calendarWeeks,
+  filterOptions,
+  orderedDays,
+  selectRange,
+  toggleDay,
+  rangeSummary,
+  type DatePickerRange,
+} from "./controlValues";
 import React, { useState } from "react";
 import {
   View,
@@ -471,25 +481,123 @@ export function Select<T extends string>({ onChange, ...props }: Group<T>) {
     />
   );
 }
-export function DatePicker({
-  label = "Choose date",
-  value,
-  onChange,
-}: {
-  label?: string;
-  value: Date;
-  onChange: (d: Date) => void;
-}) {
+export type DatePickerProps = { label?: string } & (
+  | {
+      mode?: "single";
+      value: Date | null;
+      onChange: (date: Date) => void;
+      onClear?: () => void;
+    }
+  | {
+      mode: "multiple";
+      value: readonly Date[];
+      onChange: (dates: Date[]) => void;
+    }
+  | {
+      mode: "range";
+      value: Readonly<DatePickerRange>;
+      onChange: (dates: DatePickerRange) => void;
+    }
+);
+export function DatePicker(props: DatePickerProps) {
   const [cursor, set] = useState<Date | null>(null),
     c = useColors();
-  const year = cursor?.getFullYear() ?? value.getFullYear(),
-    month = cursor?.getMonth() ?? value.getMonth();
+  const dates = orderedDays(
+    props.mode === "multiple" || props.mode === "range"
+      ? props.value
+      : props.value
+        ? [props.value]
+        : [],
+  );
+  const [start, end] = dates;
+  const range = props.mode === "range";
+  const current = cursor ?? start ?? new Date();
+  const year = current.getFullYear(),
+    month = current.getMonth();
+  const clear =
+    props.mode === "multiple" || props.mode === "range"
+      ? () => props.onChange([])
+      : props.onClear;
+  const summary = range
+    ? rangeSummary(start, end)
+    : props.mode === "multiple"
+      ? dates.length + " selected"
+      : start
+        ? formatDate(start)
+        : "Choose date";
+  function choose(day: Date) {
+    if (props.mode === "multiple") props.onChange(toggleDay(props.value, day));
+    else if (props.mode === "range")
+      props.onChange(selectRange(props.value, day));
+    else {
+      props.onChange(day);
+      set(null);
+    }
+  }
   return (
-    <Stack>
-      <Text kind="label-md">{label}</Text>
-      <Button variant="secondary" onPress={() => set(cursor ? null : value)}>
-        {formatDate(value)}
-      </Button>
+    <Stack gap={12}>
+      <Text kind="label-md">
+        {props.label ??
+          (range
+            ? "Date range"
+            : props.mode === "multiple"
+              ? "Choose dates"
+              : "Choose date")}
+      </Text>
+      {range && (
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {["Start date", "End date"].map((label, index) => (
+            <Stack
+              key={label}
+              gap={4}
+              style={{
+                flex: 1,
+                ...corners(14),
+                padding: 12,
+                backgroundColor: c.soft,
+              }}
+            >
+              <Text kind="caption" style={{ color: c.mute }}>
+                {label}
+              </Text>
+              <Text kind="label-md">
+                {dates[index] ? formatDate(dates[index]) : "Choose date"}
+              </Text>
+            </Stack>
+          ))}
+        </View>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: !!cursor }}
+        accessibilityHint={cursor ? "Close calendar" : "Open calendar"}
+        onPress={() => set(cursor ? null : current)}
+        style={{
+          ...corners(),
+          backgroundColor: c.soft,
+          minHeight: 48,
+          padding: 12,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <Text
+          kind="label-lg"
+          accessibilityLiveRegion="polite"
+          style={{ flex: 1 }}
+        >
+          {summary}
+        </Text>
+        <ChevronDown
+          size={20}
+          color={c.brand}
+          style={{ transform: [{ rotate: cursor ? "180deg" : "0deg" }] }}
+        />
+      </Pressable>
+      {props.mode === "multiple" && dates.length > 0 && (
+        <Text kind="body-sm">{dates.map((d) => formatDate(d)).join(", ")}</Text>
+      )}
       {cursor && (
         <Stack gap={4}>
           <Stack
@@ -533,38 +641,47 @@ export function DatePicker({
               </Text>
             ))}
           </View>
-          {calendarWeeks(year, month).map((dates, week) => (
+          {calendarWeeks(year, month).map((days, week) => (
             <View key={week} style={{ flexDirection: "row" }}>
-              {dates.map((date, i) => {
+              {days.map((date, i) => {
                 if (!date) return <View key={i} style={{ flex: 1 }} />;
                 const n = date.getDate(),
-                  selected = date.toDateString() === value.toDateString();
+                  endpoint = dates.some((d) => +d === +date),
+                  inside =
+                    range && !!start && !!end && date > start && date < end,
+                  selected = endpoint || inside;
                 return (
                   <Pressable
                     key={i}
                     accessibilityRole="button"
                     accessibilityLabel={formatDate(date)}
                     accessibilityState={{ selected }}
-                    onPress={() => {
-                      onChange(date);
-                      set(null);
-                    }}
-                    style={{
+                    onPress={() => choose(date)}
+                    style={({ pressed }) => ({
                       flex: 1,
                       minHeight: 44,
                       alignItems: "center",
                       justifyContent: "center",
                       ...corners(),
-                      backgroundColor: selected ? c.brand : c.paper,
-                    }}
+                      backgroundColor: endpoint
+                        ? c.brand
+                        : inside || pressed
+                          ? c["background-selected"]
+                          : c.paper,
+                    })}
                   >
-                    <Text style={{ color: selected ? c.on : c.ink }}>{n}</Text>
+                    <Text style={{ color: endpoint ? c.on : c.ink }}>{n}</Text>
                   </Pressable>
                 );
               })}
             </View>
           ))}
         </Stack>
+      )}
+      {clear && dates.length > 0 && (
+        <Button variant="quiet" onPress={clear}>
+          {range ? "Clear range" : "Clear"}
+        </Button>
       )}
     </Stack>
   );
