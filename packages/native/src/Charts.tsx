@@ -449,3 +449,51 @@ export function PieChart(p: PlotProps) {
     </Stack>
   );
 }
+export function ProgressRing({
+  value,
+  total,
+  label,
+  size = 24,
+}: {
+  value: number;
+  total: number;
+  label: string;
+  size?: number;
+}) {
+  const c = useColors(),
+    ratio = total > 0 ? Math.min(1, Math.max(value / total, 0)) : 0;
+  const radius = 10,
+    circumference = radius * 2 * Math.PI;
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Circle
+          cx={12}
+          cy={12}
+          r={radius}
+          stroke={c.edge}
+          strokeWidth={3}
+          fill="none"
+        />
+        {ratio > 0 && (
+          <Circle
+            cx={12}
+            cy={12}
+            r={radius}
+            fill="none"
+            stroke={c.brand}
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeDasharray={[circumference * ratio, circumference]}
+            transform="rotate(-90 12 12)"
+          />
+        )}
+      </Svg>
+    </View>
+  );
+}

@@ -482,10 +482,23 @@ export function Tabs<T extends string>({
   value,
   onChange,
   variant = "segmented",
-}: ChoiceProps<T> & { variant?: TabsVariant }) {
+  renderIcon,
+}: ChoiceProps<T> & {
+  variant?: TabsVariant;
+  renderIcon?: (option: T, color: string) => React.ReactNode;
+}) {
   const c = useColors();
   return (
-    <Stack gap={4} style={{ flexDirection: "row", flexWrap: "wrap" }}>
+    <Stack
+      gap={4}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        ...(renderIcon
+          ? { borderTopWidth: 1, borderColor: c.edge, paddingTop: 6 }
+          : {}),
+      }}
+    >
       {options.map((v) => (
         <Pressable
           key={v}
@@ -495,18 +508,31 @@ export function Tabs<T extends string>({
           style={{
             ...corners(variant === "pill" ? 24 : 14),
             minHeight: 44,
-            padding: 12,
+            padding: renderIcon ? 4 : 12,
+            ...(renderIcon
+              ? { flex: 1, alignItems: "center" as const, gap: 5 }
+              : {}),
             backgroundColor:
-              v === value && variant !== "underline"
+              !renderIcon && v === value && variant !== "underline"
                 ? variant === "pill"
                   ? c.brand
                   : c["background-selected"]
                 : "transparent",
           }}
         >
+          {renderIcon?.(v, v === value ? c.brand : c.mute)}
           <Text
-            kind="label-md"
-            style={{ color: variant === "pill" && value === v ? c.on : c.ink }}
+            kind={renderIcon ? "caption" : "label-md"}
+            style={{
+              textAlign: "center",
+              color: renderIcon
+                ? v === value
+                  ? c.brand
+                  : c.mute
+                : variant === "pill" && value === v
+                  ? c.on
+                  : c.ink,
+            }}
           >
             {v}
           </Text>

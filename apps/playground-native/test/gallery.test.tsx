@@ -482,6 +482,19 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
   it("preserves task navigation when switching themes from " + theme, () => {
     mount();
     tap("My tasks");
+    expect(current().getByText("2/9")).toBeTruthy();
+    expect(
+      document.querySelector('[data-role="progressbar"] circle[transform]'),
+    ).toBeTruthy();
+    tap("Filter tasks");
+    tap("Project");
+    tap("Personal");
+    tap("Apply");
+    expect(
+      current().getByLabelText("Filter tasks").getAttribute("aria-pressed"),
+    ).toBe("true");
+    tap("Filter tasks");
+    tap("Reset");
     tap("Upcoming");
     tap("Change theme");
     tap(theme === "Rose Dark" ? "Sage Light" : "Rose Dark");

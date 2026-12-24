@@ -1,5 +1,7 @@
 import { File, Paths } from "expo-file-system";
-export function readLocal(name: "theme" | "kanban" | "tasks" | "calendar") {
+export function readLocal(
+  name: "theme" | "kanban" | "tasks" | "calendar" | "pipeline",
+) {
   try {
     const file = new File(Paths.document, "luma-" + name + ".json");
     return file.exists ? file.textSync() : null;
@@ -8,7 +10,7 @@ export function readLocal(name: "theme" | "kanban" | "tasks" | "calendar") {
   }
 }
 export function writeLocal(
-  name: "theme" | "kanban" | "tasks" | "calendar",
+  name: "theme" | "kanban" | "tasks" | "calendar" | "pipeline",
   value: unknown,
 ) {
   try {

@@ -4,7 +4,10 @@ import { Canvas, useColors, corners } from "@luma/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { readLocal, writeLocal } from "./storage";
 import { ChevronLeft } from "lucide-react-native";
-export function useWorkspace<T>(id: "tasks" | "calendar", initial: () => T) {
+export function useWorkspace<T>(
+  id: "tasks" | "calendar" | "pipeline",
+  initial: () => T,
+) {
   const [state, set] = useState<T>(() => {
     try {
       return JSON.parse(readLocal(id) ?? "null") ?? initial();
@@ -23,23 +26,30 @@ export function Tool({
   icon: Icon,
   onPress,
   primary = false,
+  selected,
 }: {
   label: string;
   icon: typeof ChevronLeft;
   onPress: () => void;
   primary?: boolean;
+  selected?: boolean;
 }) {
   const c = useColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ selected }}
       onPress={onPress}
       style={{
         ...corners(16),
         height: 44,
         width: 44,
-        backgroundColor: primary ? c.brand : "transparent",
+        backgroundColor: primary
+          ? c.brand
+          : selected
+            ? c["background-selected"]
+            : "transparent",
         alignItems: "center",
         justifyContent: "center",
       }}

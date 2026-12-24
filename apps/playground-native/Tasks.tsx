@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
 import {
+  ProgressRing,
   Button,
   Text,
   Stack,
@@ -11,6 +12,8 @@ import {
   corners,
 } from "@luma/native";
 import {
+  CalendarDays,
+  CalendarRange,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -145,11 +148,19 @@ export function Tasks({ back }: { back: () => void }) {
           </Text>
         </Stack>
         {tab !== "Completed" && (
-          <Text kind="label-md">
-            {scope.filter((t) => t.done).length}/{scope.length}
-          </Text>
+          <View style={row}>
+            <ProgressRing
+              value={scope.filter((t) => t.done).length}
+              total={scope.length}
+              label="Completed tasks"
+            />
+            <Text kind="label-md">
+              {scope.filter((t) => t.done).length}/{scope.length}
+            </Text>
+          </View>
         )}
         <Tool
+          selected={filter.p !== -1 || filter.project !== -1}
           label="Filter tasks"
           icon={SlidersHorizontal}
           onPress={() => pick(filter)}
@@ -301,6 +312,15 @@ export function Tasks({ back }: { back: () => void }) {
           </Button>
         )}
         <Tabs
+          renderIcon={(v, color) => {
+            const Icon =
+              v === "Today"
+                ? CalendarDays
+                : v === "Upcoming"
+                  ? CalendarRange
+                  : CheckCircle;
+            return <Icon size={22} color={color} />;
+          }}
           options={["Today", "Upcoming", "Completed"]}
           value={tab}
           onChange={(v) => {
