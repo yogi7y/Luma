@@ -517,6 +517,11 @@ export function PagedShapes({
     </Stack>
   );
 }
+const avatarNames: Record<string, string> = {
+  Small: "Alex Chen",
+  Medium: "John Doe",
+  Large: "Jamie Kim",
+};
 function Preview({ name, variant }: { name: Example; variant?: string }) {
   switch (name) {
     case "Card":
@@ -528,14 +533,14 @@ function Preview({ name, variant }: { name: Example; variant?: string }) {
     case "Avatar":
       return variant ? (
         <Avatar
-          name="Alex Chen"
+          name={avatarNames[variant]}
           size={variant.toLowerCase() as "small" | "medium" | "large"}
         />
       ) : (
         <Row gap={16}>
-          <Avatar name="Alex Chen" size="small" />
-          <Avatar name="John Doe" />
-          <Avatar name="Jamie Kim" size="large" />
+          <Avatar name={avatarNames.Small} size="small" />
+          <Avatar name={avatarNames.Medium} />
+          <Avatar name={avatarNames.Large} size="large" />
         </Row>
       );
     case "Accordion":
@@ -702,11 +707,12 @@ return (
   },
   List: listExamples,
   ListItem: listExamples,
-  Avatar: {
-    Small: '<Avatar name="Alex Chen" size="small" />',
-    Medium: '<Avatar name="Alex Chen" size="medium" />',
-    Large: '<Avatar name="Alex Chen" size="large" />',
-  },
+  Avatar: Object.fromEntries(
+    Object.entries(avatarNames).map(([size, name]) => [
+      size,
+      `<Avatar name="${name}" size="${size.toLowerCase()}" />`,
+    ]),
+  ),
   Accordion: {
     Closed:
       '<Accordion title="What is a polygon?">\n  A closed shape with straight sides.\n</Accordion>',
