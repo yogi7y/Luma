@@ -194,6 +194,7 @@ afterEach(() => {
   writeLocal("kanban", null);
   writeLocal("tasks", null);
   writeLocal("calendar", null);
+  writeLocal("pipeline", null);
   vi.useRealTimers();
 });
 function current() {
@@ -525,6 +526,20 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Delete event");
     tap("Confirm deletion");
     expect(current().queryByText("Studio visit")).toBeNull();
+  });
+  it("opens a starred deal and saves a note in " + theme, () => {
+    mount();
+    tap("Client pipeline");
+    tap("Starred");
+    tap("Copperleaf");
+    tap("Unstar");
+    fireEvent.change(current().getByLabelText("Note"), {
+      target: { value: "New terms" },
+    });
+    tap("Add");
+    expect(current().getByText("New terms")).toBeTruthy();
+    tap("Back");
+    expect(current().queryByText("Copperleaf")).toBeNull();
   });
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();

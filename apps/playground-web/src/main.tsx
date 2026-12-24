@@ -465,7 +465,7 @@ export function App() {
         navigate(currentApplication() ? 3 : 2);
         return;
       }
-      if (!(e.metaKey || e.ctrlKey)) return;
+      if (e.defaultPrevented || !(e.metaKey || e.ctrlKey)) return;
       if (e.key.toLowerCase() === "k") {
         e.preventDefault();
         open((v) => !v);

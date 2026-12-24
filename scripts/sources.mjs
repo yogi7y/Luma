@@ -92,6 +92,17 @@ for (const platform of ["web", "native"]) {
       ? ["Calendar.tsx", "Calendar.css", "useWorkspace.ts"]
       : ["Calendar.tsx", "Workspace.tsx", "storage.ts"],
   );
+  register(
+    "Client pipeline",
+    web
+      ? [
+          "Pipeline.tsx",
+          "Pipeline.css",
+          "apps/playground-native/deals.ts",
+          "useWorkspace.ts",
+        ]
+      : ["Pipeline.tsx", "deals.ts", "Workspace.tsx"],
+  );
   if (web) {
     component("Buttons", "index", "Buttons");
     component("Field|Switch", "index", "ControlsGallery");

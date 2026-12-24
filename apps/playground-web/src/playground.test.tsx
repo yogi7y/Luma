@@ -448,6 +448,18 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(screen.getByText("Undo"));
     expect(screen.getAllByText("Studio visit").length).toBeGreaterThan(0);
   });
+  it("updates selected deals, searches locally and adds a note", async () => {
+    const user = mount("applications/client-pipeline");
+    await user.click(screen.getByLabelText("Select Copperleaf"));
+    await user.click(screen.getByLabelText("Select Lantern"));
+    await user.click(screen.getByText("Change stage"));
+    await user.click(within(screen.getByRole("dialog")).getByText("Won"));
+    await user.keyboard("{Control>}k{/Control}Copperleaf");
+    await user.click(screen.getByText("Copperleaf · Enterprise rollout"));
+    await user.type(screen.getByLabelText("Note"), "New terms");
+    await user.click(screen.getByText("Add note"));
+    expect(screen.getByText("New terms")).toBeTruthy();
+  });
   it("moves reference tickets by drag and inline editing without mutating legacy data", async () => {
     localStorage.setItem("luma.project-tracker.v1", "legacy");
     const user = mount("applications/project-tracker");

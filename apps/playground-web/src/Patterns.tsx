@@ -1,3 +1,5 @@
+import { Pipeline } from "./Pipeline";
+import { Handshake as AppHandshake } from "lucide-react";
 import { Calendar } from "./Calendar";
 import { CalendarDays } from "lucide-react";
 import { Tasks } from "./Tasks";
@@ -79,6 +81,13 @@ export const applications = [
     icon: ListChecks,
     Demo: Tasks,
     description: "Plan today, schedule tasks and organize projects.",
+  },
+  {
+    name: "Client pipeline",
+    slug: "client-pipeline",
+    icon: AppHandshake,
+    Demo: Pipeline,
+    description: "Manage deals, contacts and activity.",
   },
   {
     slug: "project-tracker",
