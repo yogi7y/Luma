@@ -1,3 +1,4 @@
+import { examples, usage, ControlDemo, Motion } from "./Examples";
 import React, { useState } from "react";
 import {
   Keyboard,
@@ -16,6 +17,7 @@ import {
   Palette,
   Space,
   SquareRoundCorner,
+  Activity,
   Layers,
   TextAlignStart,
   Rows3,
@@ -40,6 +42,7 @@ import {
   colorGuide,
 } from "@luma/core";
 import {
+  ScreenHeader,
   Button,
   Switch,
   Field,
@@ -64,6 +67,7 @@ const foundations = {
   Spacing: Space,
   "Border radius": SquareRoundCorner,
   Elevation: Layers,
+  Motion: Activity,
 };
 const components = {
   Text: TextAlignStart,
@@ -72,6 +76,7 @@ const components = {
   "List item": ListMinus,
   Button: MousePointerClick,
   Switch: ToggleRight,
+  ...examples,
   Field: TextCursorInput,
   "Currency field": Banknote,
   "OTP field": KeyRound,
@@ -101,7 +106,9 @@ export default function App() {
   );
 }
 function Gallery({ toggle }: { toggle: () => void }) {
+  const [inspecting, inspect] = useState(false);
   const [page, open] = useState("");
+  const note = usage[page as keyof typeof usage];
   const c = useColors(),
     Icon = c.dark ? Sun : Moon;
   const action = (
@@ -117,17 +124,7 @@ function Gallery({ toggle }: { toggle: () => void }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.desk }}>
       <StatusBar barStyle={c.dark ? "light-content" : "dark-content"} />
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingHorizontal: 20,
-        }}
-      >
-        <Text kind="display">Luma</Text>
-        {action}
-      </View>
+      <ScreenHeader title="Luma" large trailing={action} />
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: 20,
@@ -156,33 +153,51 @@ function Gallery({ toggle }: { toggle: () => void }) {
         <Modal visible onRequestClose={() => open("")}>
           <SafeAreaProvider>
             <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingHorizontal: 8,
-                }}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Back"
-                  onPress={() => open("")}
-                  style={{ padding: 12 }}
-                >
-                  <ChevronLeft color={c.brand} />
-                </Pressable>
-                <Text kind="heading-md" style={{ flex: 1 }}>
-                  {page}
-                </Text>
-                {action}
-              </View>
+              <ScreenHeader
+                onTitlePress={
+                  note
+                    ? () => {
+                        Keyboard.dismiss();
+                        inspect(true);
+                      }
+                    : undefined
+                }
+                title={page}
+                trailing={action}
+                leading={
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Back"
+                    onPress={() => open("")}
+                    style={{ padding: 12 }}
+                  >
+                    <ChevronLeft color={c.brand} />
+                  </Pressable>
+                }
+              />
               <ScrollView
                 automaticallyAdjustKeyboardInsets
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ padding: 24, gap: 24 }}
               >
+                {note && <Text style={{ color: c.mute }}>{note}</Text>}
                 <Detail name={page} />
               </ScrollView>
+              {note && (
+                <Canvas
+                  visible={inspecting}
+                  onClose={() => inspect(false)}
+                  title={page}
+                >
+                  <Stack>
+                    <Text kind="heading-sm">When to use it</Text>
+                    <Text>{note}</Text>
+                    <Text kind="caption" style={{ color: c.mute }}>
+                      @luma/native
+                    </Text>
+                  </Stack>
+                </Canvas>
+              )}
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>
@@ -193,6 +208,8 @@ function Gallery({ toggle }: { toggle: () => void }) {
 function Detail({ name }: { name: string }) {
   const c = useColors(),
     guide = colorGuide(useTheme());
+  if (name === "Motion") return <Motion />;
+  if (name in examples) return <ControlDemo name={name} />;
   if (name === "Typography")
     return roleNames.map((role) => {
       const t = typography(role, true);
@@ -353,7 +370,10 @@ function Example({ name }: { name: string }) {
           {options}
           <Stack gap={size === "Small" ? 4 : size === "Medium" ? 12 : 24}>
             {items.map((item) => (
-              <Text key={item} style={{ backgroundColor: c.soft, padding: 12 }}>
+              <Text
+                key={item}
+                style={{ ...corners(), backgroundColor: c.soft, padding: 12 }}
+              >
                 {item}
               </Text>
             ))}

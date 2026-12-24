@@ -1,0 +1,571 @@
+import { sliderValue, calendarWeeks, filterOptions } from "./controlValues";
+import React, { useState } from "react";
+import {
+  View,
+  Pressable,
+  TextInput,
+  Keyboard,
+  GestureResponderEvent,
+} from "react-native";
+import { Check, Minus, Search, X, ChevronDown } from "lucide-react-native";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { ChoiceProps, ValueProps, formatDate } from "@luma/core";
+import {
+  Stack,
+  Text,
+  Button,
+  Dialog,
+  useColors,
+  corners,
+  textStyle,
+} from "./primitives";
+
+type Toggle = {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+};
+export function Checkbox({
+  label,
+  checked,
+  onChange,
+  disabled,
+  indeterminate,
+}: Toggle & { indeterminate?: boolean }) {
+  const c = useColors(),
+    mark = checked || indeterminate,
+    Icon = indeterminate ? Minus : Check;
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{
+        checked: indeterminate ? "mixed" : checked,
+        disabled,
+      }}
+      disabled={disabled}
+      onPress={() => onChange(!checked)}
+      style={{
+        minHeight: 48,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderCurve: "continuous",
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: mark ? c.brand : c.line,
+          backgroundColor: mark ? c.brand : c.paper,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {mark && <Icon color={c.on} size={18} strokeWidth={3} />}
+      </View>
+      <Text style={{ flex: 1 }}>{label}</Text>
+    </Pressable>
+  );
+}
+export function Chip({ label, checked, onChange, disabled }: Toggle) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: checked, disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!checked)}
+      style={{
+        ...corners(),
+        alignSelf: "flex-start",
+        minHeight: 44,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        backgroundColor: checked ? c["background-selected"] : c.soft,
+        opacity: disabled ? 0.5 : 1,
+        flexDirection: "row",
+        gap: 8,
+      }}
+    >
+      {checked && <Check color={c.brand} size={20} />}
+      <Text kind="label-md">{label}</Text>
+    </Pressable>
+  );
+}
+type Group<T extends string> = ChoiceProps<T> & {
+  label: string;
+  disabled?: boolean;
+};
+export function RadioGroup<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: Group<T>) {
+  const c = useColors();
+  return (
+    <Stack gap={4} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <Text kind="label-md">{label}</Text>
+      {options.map((v) => (
+        <Pressable
+          key={v}
+          disabled={disabled}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: v === value, disabled }}
+          onPress={() => onChange(v)}
+          style={{
+            flexDirection: "row",
+            gap: 12,
+            alignItems: "center",
+            minHeight: 48,
+            opacity: disabled ? 0.5 : 1,
+          }}
+        >
+          <View
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              borderWidth: 2,
+              borderColor: v === value ? c.brand : c.line,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {v === value && (
+              <View
+                style={{
+                  width: 12,
+                  height: 12,
+                  borderRadius: 6,
+                  backgroundColor: c.brand,
+                }}
+              />
+            )}
+          </View>
+          <Text style={{ flex: 1 }}>{v}</Text>
+        </Pressable>
+      ))}
+    </Stack>
+  );
+}
+export function SegmentedControl<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: Group<T>) {
+  const c = useColors();
+  return (
+    <Stack gap={8}>
+      <Text kind="label-md">{label}</Text>
+      <Stack
+        gap={4}
+        style={{
+          ...corners(),
+          padding: 4,
+          backgroundColor: c.soft,
+          flexDirection: "row",
+        }}
+      >
+        {options.map((v) => (
+          <Pressable
+            key={v}
+            accessibilityRole="button"
+            accessibilityState={{ selected: v === value, disabled }}
+            disabled={disabled}
+            onPress={() => onChange(v)}
+            style={{
+              ...corners(14),
+              flex: 1,
+              minHeight: 44,
+              justifyContent: "center",
+              alignItems: "center",
+              padding: 8,
+              backgroundColor: v === value ? c.paper : c.soft,
+              opacity: disabled ? 0.5 : 1,
+            }}
+          >
+            <Text kind="label-md">{v}</Text>
+          </Pressable>
+        ))}
+      </Stack>
+    </Stack>
+  );
+}
+export function Slider({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  disabled,
+  format = String,
+}: {
+  label: string;
+  value: number;
+  onChange: (n: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  format?: (n: number) => string;
+}) {
+  const c = useColors(),
+    [width, resize] = useState(0);
+  const range = max - min,
+    track = Math.max(0, width - 28);
+  const clamp = (n: number) => Math.max(min, Math.min(max, n));
+  const offset = range > 0 ? (track * (clamp(value) - min)) / range : 0;
+  function change(n: number) {
+    if (!disabled && step > 0 && range > 0)
+      onChange(sliderValue(n, min, max, step));
+  }
+  function drag(e: GestureResponderEvent) {
+    if (track) change(min + ((e.nativeEvent.locationX - 14) * range) / track);
+  }
+  return (
+    <Stack gap={4}>
+      <Text kind="label-md">
+        {label} · {format(value)}
+      </Text>
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled }}
+        accessibilityValue={{ min, max, now: value, text: format(value) }}
+        accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={(e) =>
+          change(
+            value + (e.nativeEvent.actionName === "increment" ? step : -step),
+          )
+        }
+        onLayout={(e) => resize(e.nativeEvent.layout.width)}
+        onStartShouldSetResponder={() => !disabled}
+        onResponderGrant={drag}
+        onResponderMove={drag}
+        style={{
+          height: 48,
+          justifyContent: "center",
+          opacity: disabled ? 0.5 : 1,
+        }}
+      >
+        <View
+          pointerEvents="none"
+          style={{
+            height: 6,
+            borderRadius: 3,
+            marginHorizontal: 14,
+            backgroundColor: c.edge,
+          }}
+        >
+          <View
+            style={{
+              height: 6,
+              borderRadius: 3,
+              width: offset,
+              backgroundColor: c.brand,
+            }}
+          />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: offset,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: c.brand,
+            borderColor: c.paper,
+            borderWidth: 2,
+          }}
+        />
+      </View>
+    </Stack>
+  );
+}
+export function SearchField({
+  label,
+  value,
+  onChange,
+  placeholder = label,
+}: Omit<ValueProps, "error"> & { placeholder?: string }) {
+  const c = useColors(),
+    [focus, set] = useState(false);
+  return (
+    <Stack
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        ...corners(),
+        borderWidth: 1,
+        borderColor: focus ? c.focus : c.edge,
+        paddingLeft: 16,
+        paddingRight: 4,
+      }}
+    >
+      <Search color={c.mute} size={20} />
+      <TextInput
+        keyboardAppearance={c.dark ? "dark" : "light"}
+        accessibilityLabel={label}
+        accessibilityRole="search"
+        value={value}
+        onChangeText={onChange}
+        onFocus={() => set(true)}
+        onBlur={() => set(false)}
+        placeholder={placeholder}
+        placeholderTextColor={c.mute}
+        autoCorrect={false}
+        autoCapitalize="none"
+        returnKeyType="search"
+        onSubmitEditing={Keyboard.dismiss}
+        style={{
+          flex: 1,
+          minHeight: 48,
+          color: c.ink,
+          ...textStyle("body-md"),
+        }}
+      />
+      {!!value && (
+        <Pressable
+          accessibilityLabel="Clear search"
+          accessibilityRole="button"
+          onPress={() => onChange("")}
+          style={{ padding: 12 }}
+        >
+          <X size={20} color={c.mute} />
+        </Pressable>
+      )}
+    </Stack>
+  );
+}
+type DropdownProps<T extends string> = {
+  label: string;
+  options: readonly T[];
+  value: T | null;
+  onChange: (v: T | null) => void;
+  searchable?: boolean;
+  disabled?: boolean;
+  clearable?: boolean;
+};
+export function Dropdown<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  searchable = true,
+  disabled,
+  clearable = true,
+}: DropdownProps<T>) {
+  const c = useColors(),
+    [open, setOpen] = useState(false),
+    [query, setQuery] = useState("");
+  const matches = filterOptions(options, query);
+  function close() {
+    Keyboard.dismiss();
+    setOpen(false);
+    setQuery("");
+  }
+  return (
+    <Stack gap={8}>
+      <Text kind="label-md">{label}</Text>
+      <Stack
+        gap={0}
+        style={{
+          ...corners(),
+          borderColor: c.edge,
+          borderWidth: 1,
+          flexDirection: "row",
+          alignItems: "center",
+          opacity: disabled ? 0.5 : 1,
+        }}
+      >
+        <Pressable
+          accessibilityRole="combobox"
+          accessibilityLabel={label}
+          accessibilityValue={{ text: value ?? "Choose an option" }}
+          accessibilityState={{ expanded: open, disabled }}
+          disabled={disabled}
+          onPress={() => setOpen(true)}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            flex: 1,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+          }}
+        >
+          <Text style={{ flex: 1, color: value ? c.ink : c.mute }}>
+            {value ?? "Choose an option"}
+          </Text>
+          <ChevronDown color={c.brand} size={20} />
+        </Pressable>
+        {clearable && value !== null && (
+          <Pressable
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={"Clear " + label}
+            onPress={() => onChange(null)}
+            style={{ padding: 12 }}
+          >
+            <X size={20} color={c.mute} />
+          </Pressable>
+        )}
+      </Stack>
+      <Dialog visible={open} title={label} onClose={close}>
+        <Stack>
+          {searchable && (
+            <SearchField
+              label={"Search " + label}
+              value={query}
+              onChange={setQuery}
+            />
+          )}
+          {!matches.length && (
+            <Text accessibilityLiveRegion="polite">No matches found</Text>
+          )}
+          {matches.map((v) => (
+            <Pressable
+              key={v}
+              accessibilityRole="button"
+              accessibilityState={{ selected: v === value }}
+              onPress={() => {
+                onChange(v);
+                close();
+              }}
+              style={{
+                minHeight: 48,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <Text style={{ flex: 1 }}>{v}</Text>
+              {v === value && <Check color={c.brand} size={20} />}
+            </Pressable>
+          ))}
+        </Stack>
+      </Dialog>
+    </Stack>
+  );
+}
+export function Select<T extends string>({ onChange, ...props }: Group<T>) {
+  return (
+    <Dropdown<T>
+      {...props}
+      searchable={false}
+      clearable={false}
+      onChange={(v) => {
+        if (v !== null) onChange(v);
+      }}
+    />
+  );
+}
+export function DatePicker({
+  label = "Choose date",
+  value,
+  onChange,
+}: {
+  label?: string;
+  value: Date;
+  onChange: (d: Date) => void;
+}) {
+  const [cursor, set] = useState<Date | null>(null),
+    c = useColors();
+  const year = cursor?.getFullYear() ?? value.getFullYear(),
+    month = cursor?.getMonth() ?? value.getMonth();
+  return (
+    <Stack>
+      <Text kind="label-md">{label}</Text>
+      <Button variant="secondary" onPress={() => set(cursor ? null : value)}>
+        {formatDate(value)}
+      </Button>
+      {cursor && (
+        <Stack gap={4}>
+          <Stack
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Previous month"
+              onPress={() => set(new Date(year, month - 1, 1))}
+              style={{ padding: 12 }}
+            >
+              <ChevronLeft color={c.brand} size={20} />
+            </Pressable>
+            <Text kind="heading-sm" style={{ flex: 1, textAlign: "center" }}>
+              {cursor.toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              })}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Next month"
+              onPress={() => set(new Date(year, month + 1, 1))}
+              style={{ padding: 12 }}
+            >
+              <ChevronRight color={c.brand} size={20} />
+            </Pressable>
+          </Stack>
+          <View style={{ flexDirection: "row" }}>
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+              <Text
+                key={day}
+                kind="caption"
+                style={{ flex: 1, textAlign: "center", color: c.mute }}
+              >
+                {day}
+              </Text>
+            ))}
+          </View>
+          {calendarWeeks(year, month).map((dates, week) => (
+            <View key={week} style={{ flexDirection: "row" }}>
+              {dates.map((date, i) => {
+                if (!date) return <View key={i} style={{ flex: 1 }} />;
+                const n = date.getDate(),
+                  selected = date.toDateString() === value.toDateString();
+                return (
+                  <Pressable
+                    key={i}
+                    accessibilityRole="button"
+                    accessibilityLabel={formatDate(date)}
+                    accessibilityState={{ selected }}
+                    onPress={() => {
+                      onChange(date);
+                      set(null);
+                    }}
+                    style={{
+                      flex: 1,
+                      minHeight: 44,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      ...corners(),
+                      backgroundColor: selected ? c.brand : c.paper,
+                    }}
+                  >
+                    <Text style={{ color: selected ? c.on : c.ink }}>{n}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+        </Stack>
+      )}
+    </Stack>
+  );
+}
