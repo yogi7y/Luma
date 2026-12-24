@@ -1,0 +1,13 @@
+/* Override inline series fills only for the playground's team comparison. */
+.team-chart .lu-stack-parts button:nth-child(1),
+.team-chart .lu-stack-key span:nth-child(1) i {
+  background: var(--design) !important;
+}
+.team-chart .lu-stack-parts button:nth-child(2),
+.team-chart .lu-stack-key span:nth-child(2) i {
+  background: var(--engineering) !important;
+}
+.team-chart .lu-stack-parts button:nth-child(3),
+.team-chart .lu-stack-key span:nth-child(3) i {
+  background: var(--research) !important;
+}

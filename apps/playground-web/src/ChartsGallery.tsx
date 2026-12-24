@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { accentScales, themes } from "@luma/core";
+import "./TeamChart.css";
+import { useState, type CSSProperties } from "react";
 import {
+  useTheme,
   BarChart,
   StackedBarChart,
   PieChart,
@@ -112,6 +115,7 @@ function Example({ name }: { name: Title }) {
   const [selected, select] = useState(
     name === "Bar chart" ? 3 : name === "Stacked bar chart" ? 9 : 0,
   );
+  const { dark } = themes[useTheme()];
   const props = { selected, onSelect: select, unit: "tasks" };
   switch (name) {
     case "Line chart":
@@ -124,12 +128,23 @@ function Example({ name }: { name: Title }) {
       );
     case "Stacked bar chart":
       return (
-        <StackedBarChart
-          {...props}
-          label="Tasks by day and team"
-          data={breakdown}
-          series={series}
-        />
+        <div
+          className="team-chart"
+          style={
+            {
+              "--design": accentScales.Pine[dark ? 2 : 6],
+              "--engineering": accentScales.Mauve[dark ? 3 : 6],
+              "--research": accentScales.Clay[dark ? 1 : 4],
+            } as CSSProperties
+          }
+        >
+          <StackedBarChart
+            {...props}
+            label="Tasks by day and team"
+            data={breakdown}
+            series={series}
+          />
+        </div>
       );
     case "Pie chart":
       return <PieChart {...props} label="Task share by team" data={teams} />;

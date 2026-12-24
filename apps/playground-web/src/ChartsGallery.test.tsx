@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LumaProvider, PieChart, StackedBarChart } from "@luma/web";
+import { accentScales } from "@luma/core";
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
 afterEach(() => {
   cleanup();
@@ -109,6 +110,23 @@ describe.each(["Sage Light", "Rose Dark"] as const)("%s charts", (theme) => {
     const user = setup();
     const plot = within(
       screen.getByRole("group", { name: "Tasks by day and team" }),
+    );
+    const trial = screen
+      .getByRole("group", { name: "Tasks by day and team" })
+      .closest<HTMLElement>(".team-chart")!;
+    const dark = theme === "Rose Dark";
+    expect(
+      ["design", "engineering", "research"].map((key) =>
+        trial.style.getPropertyValue("--" + key),
+      ),
+    ).toEqual([
+      accentScales.Pine[dark ? 2 : 6],
+      accentScales.Mauve[dark ? 3 : 6],
+      accentScales.Clay[dark ? 1 : 4],
+    ]);
+    expect(trial.querySelectorAll(".lu-stack-key i")).toHaveLength(3);
+    expect(document.querySelectorAll(".team-chart [role=group]")).toHaveLength(
+      1,
     );
     const values = plot
       .getAllByRole("button")
