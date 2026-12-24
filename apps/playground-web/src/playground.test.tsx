@@ -6,6 +6,7 @@ import {
   screen,
   fireEvent,
   within,
+  waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./main";
@@ -149,6 +150,20 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     await user.click(activity.getByText("Month"));
     expect(screen.getByText("W1 · 84 tasks")).toBeTruthy();
   });
+  it.each(["Loading", "Empty", "Error"])(
+    "restores the %s link with Back and All patterns",
+    async (name) => {
+      const user = mount("patterns");
+      const link = () => screen.getByRole("link", { name: new RegExp(name) });
+      for (const method of ["Back", "All patterns"]) {
+        await user.click(link());
+        const back = await screen.findByRole("link", { name: "All patterns" });
+        if (method === "Back") history.back();
+        else await user.click(back);
+        await waitFor(() => expect(document.activeElement).toBe(link()));
+      }
+    },
+  );
   it("opens nested patterns from deep links, then moves to a component via search", async () => {
     const user = mount("patterns/error");
     expect(screen.getByRole("button", { name: "Error" })).toBeTruthy();

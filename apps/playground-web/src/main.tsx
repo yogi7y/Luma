@@ -331,10 +331,22 @@ const componentNames = [
 ];
 export function App() {
   const destination = React.useRef<string | null>(null);
+  const previousRoute = React.useRef(location.hash);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const [navigation, requestFocus] = useState(0);
   useEffect(() => {
     if (navigation) {
+      const from = previousRoute.current;
+      previousRoute.current = location.hash;
+      if (location.hash === "#patterns" && from.startsWith("#patterns/")) {
+        const link = Array.from(
+          document.querySelectorAll<HTMLAnchorElement>("main .pattern-link"),
+        ).find((a) => a.hash === from);
+        if (link) {
+          link.focus();
+          return;
+        }
+      }
       const name = destination.current;
       destination.current = null;
       if (name) {
