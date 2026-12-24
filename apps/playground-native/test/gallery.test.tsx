@@ -10,8 +10,30 @@ import {
   fireEvent,
 } from "@testing-library/react";
 import { Keyboard } from "react-native";
+import { writeLocal } from "../storage";
 import App from "../App";
 
+vi.mock("expo-file-system", () => {
+  const files = new Map<string, string>();
+  return {
+    Paths: { document: "" },
+    File: class {
+      constructor(
+        _: unknown,
+        public name: string,
+      ) {}
+      get exists() {
+        return files.has(this.name);
+      }
+      textSync() {
+        return files.get(this.name);
+      }
+      writeSync(value: string) {
+        files.set(this.name, value);
+      }
+    },
+  };
+});
 vi.mock("react-native-svg", () => ({
   default: "svg",
   Path: "path",
@@ -122,6 +144,8 @@ vi.mock("react-native", () => {
 });
 afterEach(() => {
   cleanup();
+  writeLocal("theme", "Sage Light");
+  writeLocal("issues", []);
   vi.useRealTimers();
 });
 function current() {
@@ -342,6 +366,17 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     tap("Loading");
     act(() => vi.advanceTimersByTime(3000));
     expect(current().getByText("8 files loaded")).toBeTruthy();
+  });
+  it("persists a searchable theme choice in " + theme, () => {
+    mount();
+    tap("Theme");
+    fireEvent.change(current().getByLabelText("Search Theme"), {
+      target: { value: "Graphite" },
+    });
+    tap("Graphite Light");
+    cleanup();
+    render(<App />);
+    expect(screen.getByText("Graphite Light")).toBeTruthy();
   });
   it("opens each destination and returns to List item in " + theme, () => {
     mount();

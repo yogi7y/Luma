@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from "./storage";
 import { patterns, PatternScreen } from "./Patterns";
 import { more, MoreExamples } from "./MoreExamples";
 import { charts, ChartExample } from "./ChartExamples";
@@ -46,6 +47,8 @@ import {
 } from "lucide-react-native";
 import {
   Theme,
+  themeNames,
+  themes,
   spacing,
   radii,
   defaultRadius,
@@ -55,6 +58,7 @@ import {
 } from "@luma/core";
 import {
   ScreenHeader,
+  Dropdown,
   Checkbox,
   SegmentedControl,
   Button,
@@ -107,22 +111,35 @@ const sections = {
   Applications: null,
 };
 export default function App() {
-  const [theme, setTheme] = useState<Theme>("Sage Light");
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = readLocal("theme");
+    return (
+      themeNames.find((name) => JSON.stringify(name) === saved) ?? "Sage Light"
+    );
+  });
+  function choose(theme: Theme) {
+    setTheme(theme);
+    writeLocal("theme", theme);
+  }
   return (
     <SafeAreaProvider>
       <LumaProvider theme={theme}>
         <Gallery
-          toggle={() =>
-            setTheme((current) =>
-              current === "Sage Light" ? "Rose Dark" : "Sage Light",
-            )
-          }
+          choose={choose}
+          toggle={() => choose(themes[theme].dark ? "Sage Light" : "Rose Dark")}
         />
       </LumaProvider>
     </SafeAreaProvider>
   );
 }
-function Gallery({ toggle }: { toggle: () => void }) {
+function Gallery({
+  toggle,
+  choose,
+}: {
+  toggle: () => void;
+  choose: (theme: Theme) => void;
+}) {
+  const theme = useTheme();
   const [inspecting, inspect] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
   const page = history.at(-1) ?? "";
@@ -189,6 +206,13 @@ function Gallery({ toggle }: { toggle: () => void }) {
           gap: 28,
         }}
       >
+        <Dropdown
+          label="Theme"
+          value={theme}
+          options={themeNames}
+          onChange={(value) => value && choose(value)}
+          clearable={false}
+        />
         {Object.entries(sections).map(([title, rows]) => (
           <Stack key={title} gap={12}>
             <Text kind="heading-md" accessibilityRole="header">
