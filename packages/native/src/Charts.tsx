@@ -19,6 +19,7 @@ export type StackedBarChartProps = Omit<PlotProps, "data"> & {
 };
 type FrameProps = Omit<PlotProps, "data"> & {
   axis?: string[];
+  square?: boolean;
   descriptions: string[];
   hitTest: (x: number, y: number) => number;
   children: (active: number) => React.ReactNode;
@@ -30,6 +31,7 @@ function Frame({
   label,
   descriptions,
   axis,
+  square,
   selected,
   onSelect,
   hitTest,
@@ -74,7 +76,11 @@ function Frame({
         onResponderMove={(e) => show(point(e))}
         onResponderRelease={(e) => select(point(e))}
         onResponderTerminate={() => show(null)}
-        style={{ height: 200 }}
+        style={
+          square
+            ? { height: 200, width: 200, maxWidth: "100%", alignSelf: "center" }
+            : { height: 200 }
+        }
       >
         <View pointerEvents="none" style={{ flex: 1 }}>
           {children(active)}
@@ -381,40 +387,37 @@ export function PieChart(p: PlotProps) {
   );
   return (
     <Stack>
-      <View style={{ alignSelf: "center", width: 200, maxWidth: "100%" }}>
-        <Frame
-          {...p}
-          descriptions={descriptions}
-          hitTest={(x, y) => {
-            const a = (Math.atan2(x - 0.5, 0.5 - y) + tau) % tau;
-            return arcs.findIndex((arc) => a < arc.end);
-          }}
-        >
-          {(active) => (
-            <Svg width="100%" height="100%" viewBox="0 0 200 200">
-              {arcs.map(({ start, end }, i) => {
-                if (end === start) return null;
-                const r = i === active ? 94 : 87;
-                const color = fills[i % fills.length];
-                if (end - start >= tau)
-                  return (
-                    <Circle key={i} cx={100} cy={100} r={r} fill={color} />
-                  );
-                return (
-                  <Path
-                    key={i}
-                    fill={color}
-                    stroke={c.paper}
-                    strokeWidth={4}
-                    strokeLinejoin="round"
-                    d={`M100 100 L${point(start, r)} A${r} ${r} 0 ${end - start > Math.PI ? 1 : 0} 1 ${point(end, r)} Z`}
-                  />
-                );
-              })}
-            </Svg>
-          )}
-        </Frame>
-      </View>
+      <Frame
+        square
+        {...p}
+        descriptions={descriptions}
+        hitTest={(x, y) => {
+          const a = (Math.atan2(x - 0.5, 0.5 - y) + tau) % tau;
+          return arcs.findIndex((arc) => a < arc.end);
+        }}
+      >
+        {(active) => (
+          <Svg width="100%" height="100%" viewBox="0 0 200 200">
+            {arcs.map(({ start, end }, i) => {
+              if (end === start) return null;
+              const r = i === active ? 94 : 87;
+              const color = fills[i % fills.length];
+              if (end - start >= tau)
+                return <Circle key={i} cx={100} cy={100} r={r} fill={color} />;
+              return (
+                <Path
+                  key={i}
+                  fill={color}
+                  stroke={c.paper}
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                  d={`M100 100 L${point(start, r)} A${r} ${r} 0 ${end - start > Math.PI ? 1 : 0} 1 ${point(end, r)} Z`}
+                />
+              );
+            })}
+          </Svg>
+        )}
+      </Frame>
       {descriptions.map((line, i) => (
         <Pressable
           key={i}
