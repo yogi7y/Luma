@@ -62,7 +62,7 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       };
       for (const [name, title] of Object.entries(links)) {
         const list = screen.getByRole("list", { name: "Patterns" });
-        expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+        expect(within(list).getAllByRole("listitem")).toHaveLength(9);
         const link = within(list).getByRole("link", { name: new RegExp(name) });
         expect(link.getAttribute("href")).toBe(
           "#patterns/" + name.toLowerCase(),

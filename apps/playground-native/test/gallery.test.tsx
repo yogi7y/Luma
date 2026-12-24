@@ -238,6 +238,59 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it("retries the project wizard with its original details in " + theme, () => {
+    vi.useFakeTimers();
+    mount();
+    tap("Create a project");
+    fireEvent.change(current().getByLabelText("Project name"), {
+      target: { value: "Atlas" },
+    });
+    tap("Continue");
+    tap("Review");
+    tap("Simulate a failed save");
+    tap("Create project");
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    tap("Try again");
+    act(() => {
+      vi.advanceTimersByTime(650);
+    });
+    expect(current().getByText("Project created")).toBeTruthy();
+    expect(current().getByText("Atlas")).toBeTruthy();
+  });
+  it("resets file pagination when the scope changes in " + theme, () => {
+    mount();
+    tap("Shared documents");
+    tap("Ready");
+    tap("Next");
+    expect(current().getByText("Roadmap")).toBeTruthy();
+    tap("Starred");
+    expect(current().getByText("Page 1 of 2")).toBeTruthy();
+    expect(
+      current()
+        .getByRole("button", { name: "Previous" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+  it("completes selected launch issues in " + theme, () => {
+    mount();
+    tap("Project dashboard");
+    tap("P-41");
+    tap("Mark done");
+    tap("Done");
+    expect(current().getByText("Review the onboarding flow")).toBeTruthy();
+  });
+  it("invites a local member in " + theme, () => {
+    mount();
+    tap("Team access");
+    tap("Invite member");
+    fireEvent.change(current().getByLabelText("Email address"), {
+      target: { value: "new@example.com" },
+    });
+    tap("Invite");
+    expect(current().getByText("9 members")).toBeTruthy();
+  });
   it(
     "saves a reader highlight and resumes from the library in " + theme,
     () => {
@@ -253,6 +306,11 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       tap("Focus");
       tap("Leave focus");
       tap("Unsave");
+      tap("Library");
+      tap("Saved");
+      expect(
+        current().getByText("Bookmark a story to save it here."),
+      ).toBeTruthy();
     },
   );
   it("changes spending limits and reviews expenses in " + theme, () => {

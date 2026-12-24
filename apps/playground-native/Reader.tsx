@@ -131,7 +131,13 @@ export function Reader({ back }: { back: () => void }) {
             (x) =>
               filter === "All" ||
               (filter === "Saved" ? x.saved : x.notes.length),
-          ) && <Text>No {filter.toLowerCase()} yet</Text>}
+          ) && (
+            <Text>
+              {filter === "Saved"
+                ? "Bookmark a story to save it here."
+                : "Use the highlighter as you read to collect passages here."}
+            </Text>
+          )}
         </ScrollView>
       </Stack>
     );

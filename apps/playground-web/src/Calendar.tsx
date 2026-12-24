@@ -463,8 +463,9 @@ export function Calendar() {
               <div className="calgroup">
                 <strong>
                   {selected === today
-                    ? "Today"
-                    : format(selected, { month: "short", day: "numeric" })}
+                    ? "Today’s agenda"
+                    : format(selected, { month: "short", day: "numeric" }) +
+                      " agenda"}
                 </strong>
                 {events(selected).map(strip)}
               </div>

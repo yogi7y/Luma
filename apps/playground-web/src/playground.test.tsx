@@ -638,6 +638,45 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       false,
     );
   });
+  it("retries the project wizard and retains the draft", async () => {
+    const user = mount("patterns/create-a-project");
+    await user.type(screen.getByLabelText("Project name"), "Atlas");
+    await user.click(screen.getByText("Continue"));
+    await user.click(screen.getByText("Review"));
+    await user.click(screen.getByText("Simulate a failed save"));
+    await user.click(screen.getByText("Create project"));
+    await user.click(await screen.findByText("Try again"));
+    expect(await screen.findByText("Project created")).toBeTruthy();
+    expect(screen.getByText("Atlas")).toBeTruthy();
+  });
+  it("completes selected launch issues", async () => {
+    const user = mount("patterns/project-dashboard");
+    await user.click(screen.getByText("P-41"));
+    expect(
+      (screen.getByLabelText("Select all issues") as HTMLInputElement)
+        .indeterminate,
+    ).toBe(true);
+    await user.click(screen.getByText("Mark done"));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getByText("Review the onboarding flow")).toBeTruthy();
+  });
+  it("invites a local member after validation", async () => {
+    const user = mount("patterns/team-access");
+    await user.click(screen.getByText("Invite member"));
+    await user.click(screen.getByText("Invite"));
+    expect(screen.getByText("Enter a valid email address.")).toBeTruthy();
+    await user.type(screen.getByLabelText(/Email address/), "new@example.com");
+    await user.click(screen.getByText("Invite"));
+    expect(screen.getByText("9 members")).toBeTruthy();
+  });
+  it("resets file pagination when changing scope", async () => {
+    const user = mount("patterns/shared-documents");
+    await user.click(screen.getByText("Ready"));
+    await user.click(screen.getByText("2"));
+    expect(screen.getByText("Roadmap")).toBeTruthy();
+    await user.click(screen.getByText("Shared"));
+    expect(screen.getByText("Release checklist")).toBeTruthy();
+  });
   it("edits a blog cover, previews, publishes and returns to drafts", async () => {
     const user = mount("applications/blog-editor");
     await user.click(screen.getByText("Change image"));

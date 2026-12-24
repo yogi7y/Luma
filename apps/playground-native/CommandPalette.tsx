@@ -1,3 +1,9 @@
+import {
+  Users as FlowUsers,
+  Files as FlowFiles,
+  ListTodo as FlowListTodo,
+  FolderPlus as FlowFolderPlus,
+} from "lucide-react-native";
 import { applications } from "./Applications";
 import React, { useEffect, useState } from "react";
 import {
@@ -34,6 +40,10 @@ export const entries = [
   ["Loading", "Pattern", "patterns/loading", Loader],
   ["Empty", "Pattern", "patterns/empty", FolderOpen],
   ["Error", "Pattern", "patterns/error", CloudOff],
+  ["Team access", "Pattern", "patterns/team-access", FlowUsers],
+  ["Shared documents", "Pattern", "patterns/shared-documents", FlowFiles],
+  ["Project dashboard", "Pattern", "patterns/project-dashboard", FlowListTodo],
+  ["Create a project", "Pattern", "patterns/create-a-project", FlowFolderPlus],
   ["Button", "Component", "buttons", MousePointerClick],
   ["Switch", "Component", "switch", ToggleRight],
   ["Tabs", "Component", "tabs", PanelsTopLeft],

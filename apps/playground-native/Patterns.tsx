@@ -1,3 +1,10 @@
+import {
+  Users as FlowUsers,
+  Files as FlowFiles,
+  ListTodo as FlowListTodo,
+  FolderPlus as FlowFolderPlus,
+} from "lucide-react-native";
+import { Workflow, workflows } from "./Workflows";
 import React, { useState, useEffect } from "react";
 import { Keyboard, View, Pressable, ScrollView } from "react-native";
 import {
@@ -35,6 +42,10 @@ export const patterns = {
   Empty: FolderOpen,
   Error: CloudOff,
   "Command Palette": Command,
+  "Team access": FlowUsers,
+  "Shared documents": FlowFiles,
+  "Project dashboard": FlowListTodo,
+  "Create a project": FlowFolderPlus,
 };
 export function PatternScreen({
   name,
@@ -44,6 +55,7 @@ export function PatternScreen({
   back: () => void;
 }) {
   const c = useColors();
+  if (name in workflows) return <Workflow name={name} back={back} />;
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets

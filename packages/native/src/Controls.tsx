@@ -730,3 +730,51 @@ export function DatePicker(props: DatePickerProps) {
     </Stack>
   );
 }
+
+export function Pagination({
+  page,
+  pages,
+  onChange,
+  label = "Pagination",
+}: {
+  page: number;
+  pages: number;
+  onChange: (page: number) => void;
+  label?: string;
+}) {
+  const total = Number.isFinite(pages) ? Math.max(0, Math.floor(pages)) : 0;
+  if (!total) return null;
+  const current = Number.isFinite(page)
+    ? Math.min(total, Math.max(1, Math.floor(page)))
+    : 1;
+  return (
+    <View
+      accessibilityLabel={label}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 8,
+      }}
+    >
+      <Button
+        variant="secondary"
+        disabled={current === 1}
+        onPress={() => onChange(current - 1)}
+      >
+        Previous
+      </Button>
+      <Text accessibilityLiveRegion="polite" kind="caption">
+        Page {current} of {total}
+      </Text>
+      <Button
+        variant="secondary"
+        disabled={current === total}
+        onPress={() => onChange(current + 1)}
+      >
+        Next
+      </Button>
+    </View>
+  );
+}

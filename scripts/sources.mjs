@@ -70,6 +70,23 @@ for (const platform of ["web", "native"]) {
     "Controls",
   );
   register(
+    "Team access|Shared documents|Project dashboard|Create a project",
+    web
+      ? [
+          "Workflows.tsx",
+          "Workflows.css",
+          "apps/playground-native/workflowModel.ts",
+          "apps/playground-native/gallery-data.ts",
+          "useWorkspace.ts",
+        ]
+      : [
+          "Workflows.tsx",
+          "workflowModel.ts",
+          "gallery-data.ts",
+          "Workspace.tsx",
+        ],
+  );
+  register(
     "Command Palette",
     web
       ? [

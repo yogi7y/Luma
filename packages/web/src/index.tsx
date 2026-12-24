@@ -253,16 +253,19 @@ export function DateRange({
 export const Switch = ({
   label,
   checked,
+  disabled,
   onChange,
 }: {
   label: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (v: boolean) => void;
 }) => (
   <label className="lu-switch">
     <input
       type="checkbox"
       role="switch"
+      disabled={disabled}
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
     />

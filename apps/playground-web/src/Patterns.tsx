@@ -1,3 +1,10 @@
+import {
+  Users as FlowUsers,
+  Files as FlowFiles,
+  ListTodo as FlowListTodo,
+  FolderPlus as FlowFolderPlus,
+} from "lucide-react";
+import { Team, Documents, Board, Project } from "./Workflows";
 import { Reader } from "./Reader";
 import { BookOpen as AppBookOpen } from "lucide-react";
 import { Spending } from "./Spending";
@@ -84,6 +91,34 @@ export const patterns = [
     Demo: CommandPalette,
     description: "Find destinations, manage favorites and copy links.",
     icon: Command,
+  },
+  {
+    name: "Team access",
+    slug: "team-access",
+    icon: FlowUsers,
+    Demo: Team,
+    description: "Find members, invite a teammate and change roles.",
+  },
+  {
+    name: "Shared documents",
+    slug: "shared-documents",
+    icon: FlowFiles,
+    Demo: Documents,
+    description: "Recover a file list and page through shared documents.",
+  },
+  {
+    name: "Project dashboard",
+    slug: "project-dashboard",
+    icon: FlowListTodo,
+    Demo: Board,
+    description: "Search, edit and complete launch issues.",
+  },
+  {
+    name: "Create a project",
+    slug: "create-a-project",
+    icon: FlowFolderPlus,
+    Demo: Project,
+    description: "Choose access, review your draft and retry a failed save.",
   },
 ];
 function subscribe(notify: () => void) {

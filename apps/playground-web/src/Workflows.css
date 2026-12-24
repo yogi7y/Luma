@@ -1,0 +1,77 @@
+.workDemo {
+  width: min(100%, 740px);
+  margin: 32px auto 80px;
+  overflow-wrap: anywhere;
+  font: var(--body-md);
+}
+.workDemo.wide {
+  width: min(100%, 1024px);
+}
+.workDemo.flow {
+  width: min(100%, 600px);
+}
+.workDemo .workBar,
+.workDemo .memberRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.workDemo h1 {
+  font: var(--heading-xl);
+  margin: 0;
+}
+.workDemo h2 {
+  font: var(--heading-lg);
+  margin: 0;
+}
+.workDemo .memberRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 150px;
+  border-bottom: 1px solid var(--edge);
+  padding: 14px 0;
+  margin: 0;
+}
+.workDemo small {
+  font: var(--caption);
+  display: block;
+  color: var(--mute);
+}
+.workDemo [aria-current="step"] {
+  color: var(--brand);
+  font: var(--label-md);
+}
+.workDemo [role="alert"] {
+  color: var(--danger);
+}
+.workDemo .memberRow label {
+  overflow-wrap: anywhere;
+}
+.workDemo [role="status"] {
+  color: var(--brand);
+}
+.workDemo .lu-table {
+  min-width: 760px;
+}
+.workDemo .lu-table td {
+  white-space: nowrap;
+}
+.workDemo .lu-table-scroll {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .workDemo .memberRow {
+    grid-template-columns: auto minmax(0, 1fr) 110px;
+  }
+  .workDemo h1 {
+    font: var(--heading-lg);
+  }
+  .workDemo.wide .workBar {
+    overflow-x: auto;
+  }
+  .workDemo .workBar {
+    gap: 8px;
+  }
+}
