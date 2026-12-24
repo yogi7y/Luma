@@ -816,3 +816,89 @@ export function Card({ style, ...props }: ViewProps) {
     />
   );
 }
+
+export function SidePanel({
+  visible,
+  title,
+  onClose,
+  children,
+  onDismiss,
+  topInset = 0,
+  bottomInset = 0,
+}: Overlay & {
+  onDismiss?: () => void;
+  topInset?: number;
+  bottomInset?: number;
+}) {
+  const c = useColors(),
+    { width } = useWindowDimensions(),
+    panelWidth = Math.min(600, width);
+  const { value, move } = useSpring(panelWidth, "smooth");
+  const heading = useRef<React.ComponentRef<typeof View>>(null),
+    previous = useRef(false);
+  useEffect(() => {
+    if (!visible && previous.current) {
+      value.setValue(panelWidth);
+      if (Platform.OS !== "ios") onDismiss?.();
+    }
+    previous.current = visible;
+  }, [visible, panelWidth, value, onDismiss]);
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      onRequestClose={onClose}
+      onDismiss={Platform.OS === "ios" ? onDismiss : undefined}
+      onShow={() => {
+        move(0);
+        if (heading.current)
+          AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
+      }}
+    >
+      <View
+        accessibilityViewIsModal
+        onAccessibilityEscape={onClose}
+        style={{
+          flex: 1,
+          backgroundColor: c["overlay-scrim"],
+          alignItems: "flex-end",
+        }}
+      >
+        <Animated.View
+          style={{
+            flex: 1,
+            width: panelWidth,
+            backgroundColor: c.paper,
+            paddingHorizontal: 20,
+            paddingTop: topInset + 8,
+            paddingBottom: bottomInset + 12,
+            gap: 16,
+            transform: [{ translateX: value }],
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+            }}
+          >
+            <View
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={title}
+              ref={heading}
+            >
+              <Text kind="heading-md">{title}</Text>
+            </View>
+            <Button variant="quiet" onPress={onClose}>
+              Close
+            </Button>
+          </View>
+          {children}
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}

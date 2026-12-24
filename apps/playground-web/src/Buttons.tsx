@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { Approval, approvalDescription } from "./Approval";
 import { CodeBlock } from "./CodeBlock";
 import { FoundationTitle } from "./FoundationGuide";
@@ -154,6 +155,7 @@ export function Buttons({
   return (
     <>
       <section id="buttons">
+        <ViewCode name={"Buttons"} />
         <div className="cap">
           <h2>
             <button
@@ -290,6 +292,7 @@ export function Motion() {
     [delivery, open] = useState(false);
   return (
     <section id="motion">
+      <ViewCode name={"Motion"} />
       <div className="cap">
         <FoundationTitle topic="Motion" />
       </div>

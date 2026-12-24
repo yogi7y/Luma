@@ -13,7 +13,7 @@ afterEach(() => {
 it("updates all palette and role buttons without losing the inline view", async () => {
   const user = userEvent.setup();
   const { rerender } = render(<ColorGuide theme="Sage Light" />);
-  expect(screen.getAllByRole("button")).toHaveLength(50);
+  expect(screen.getAllByRole("button")).toHaveLength(51);
   await user.click(screen.getByRole("button", { name: "Canvas" }));
   expect(await navigator.clipboard.readText()).toBe("#faf6ef");
   expect(await screen.findByRole("status")).toHaveProperty(
@@ -27,7 +27,7 @@ it("updates all palette and role buttons without losing the inline view", async 
   expect(screen.getByRole("button", { name: "Red 300" })).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Action" }));
   expect(await navigator.clipboard.readText()).toBe("#ff879f");
-  expect(screen.getAllByRole("button")).toHaveLength(50);
+  expect(screen.getAllByRole("button")).toHaveLength(51);
   expect(screen.getByRole("button", { name: "Canvas" }).title).toBe("#212123");
 });
 
@@ -54,6 +54,10 @@ it.each(["Sage Light", "Rose Dark"] as const)(
     expect(container.querySelectorAll(".palette button")).toHaveLength(22);
     expect(container.querySelectorAll(".roles button")).toHaveLength(28);
     expect(screen.queryByRole("dialog")).toBeNull();
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "View code for Colors" }),
+    );
     await user.tab();
     const first = screen.getByRole("button", { name: /Copy Neutral 100/ });
     expect(document.activeElement).toBe(first);

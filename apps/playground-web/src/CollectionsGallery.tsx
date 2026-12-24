@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { activity, documents } from "../../playground-native/gallery-data";
 import { Approval, approvalDescription } from "./Approval";
 import { useState, type ComponentProps } from "react";
@@ -588,6 +589,7 @@ export function CollectionsGallery() {
                 : name.toLowerCase().replaceAll(" ", "-")
             }
           >
+            <ViewCode name={name} />
             <div className="cap" style={{ marginBottom: 12 }}>
               <h2>
                 <button

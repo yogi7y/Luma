@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { Approval, approvalDescription } from "./Approval";
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
 
@@ -65,6 +66,7 @@ export function Measures() {
   return (
     <>
       <section id="space">
+        <ViewCode name={"Spacing"} />
         <Cap title="Spacing" />
         <div className="frame">
           <ul className="dimensions">
@@ -83,6 +85,7 @@ export function Measures() {
         </div>
       </section>
       <section id="radius">
+        <ViewCode name={"Border radius"} />
         <Cap title="Border radius" />
         <div className="frame">
           <ul className="dimensions">
@@ -98,6 +101,7 @@ export function Measures() {
         </div>
       </section>
       <section id="elevation">
+        <ViewCode name={"Elevation"} />
         <Cap title="Elevation" />
         <div className="frame elevations">
           {["Surface", "Control", "Menu", "Dialog"].map((n) => (
@@ -181,6 +185,7 @@ export function Components({
         <CurrencyField label="Amount (USD)" value={amount} onChange={set} />,
       )}
       <section id="canvas-example">
+        <ViewCode name={"Canvas"} />
         <div className="cap">
           <h2>
             <button
@@ -287,9 +292,7 @@ const componentNames = [
 ];
 const patternNames = patterns.map((pattern) => pattern.name);
 const isPatternPage = () =>
-  patternNames.some(
-    (name) => location.hash === "#patterns/" + name.toLowerCase(),
-  );
+  patterns.find(({ slug }) => location.hash === "#patterns/" + slug);
 const currentApplication = () =>
   applications.find(({ slug }) => location.hash === "#applications/" + slug);
 const commandIcons = {
@@ -399,7 +402,9 @@ export function App() {
         e.key === "Escape" &&
         (isPatternPage() || currentApplication()) &&
         !e.defaultPrevented &&
-        !document.querySelector("dialog[open]")
+        !document.querySelector(
+          'dialog[open],.lu-canvas:not([data-state="closed"])',
+        )
       ) {
         e.preventDefault();
         navigate(currentApplication() ? 3 : 2);
@@ -460,6 +465,11 @@ export function App() {
           aria-label={application ? "Application preview" : "Pattern preview"}
           tabIndex={-1}
         >
+          <ViewCode
+            key={location.hash}
+            name={(application ?? isPatternPage())!.name}
+            fixed
+          />
           {application ? (
             <application.Demo key={application.slug} />
           ) : (
@@ -522,10 +532,10 @@ export function App() {
                 location.hash = "#applications/" + slug;
               },
             ]),
-            ...patternNames.map((name) => [
+            ...patterns.map(({ name, slug }) => [
               name + " pattern",
               () => {
-                location.hash = "#patterns/" + name.toLowerCase();
+                location.hash = "#patterns/" + slug;
               },
             ]),
             [

@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { Approval, approvalDescription } from "./Approval";
 import { useState } from "react";
 import {
@@ -222,6 +223,7 @@ function Guide({ name }: { name: Title }) {
     <Stack gap={24}>
       <Text kind="heading-lg">{component}</Text>
       <p>{description}</p>
+      <ViewCode name={name} />
       <h3>Live preview</h3>
       <Example name={name} />
       <Stack gap={8}>

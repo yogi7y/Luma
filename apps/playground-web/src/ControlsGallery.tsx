@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { tabExamples } from "../../playground-native/gallery-data";
 import { Approval, approvalDescription } from "./Approval";
 import { Editor } from "./Inspector";
@@ -489,6 +490,7 @@ export function ControlsGallery({
           key={name}
           id={name === "DatePicker" ? "calendar" : name.toLowerCase()}
         >
+          <ViewCode name={name} />
           <div className="cap">
             <h2>{trigger(name)}</h2>
           </div>

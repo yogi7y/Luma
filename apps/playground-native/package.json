@@ -4,8 +4,8 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "start": "expo start --port 8081 --localhost",
-    "build": "tsc --noEmit -p ."
+    "start": "node ../../scripts/sources.mjs && expo start --port 8081 --localhost",
+    "build": "node ../../scripts/sources.mjs && tsc --noEmit -p ."
   },
   "dependencies": {
     "@luma/core": "workspace:*",

@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { Approval, approvalDescription } from "./Approval";
 import { CodeBlock } from "./CodeBlock";
 import { useState, type ComponentProps, type ReactNode } from "react";
@@ -70,6 +71,7 @@ export function Sample({
 }) {
   return (
     <section>
+      <ViewCode name={name} />
       <div className="cap">
         <h2>
           <button

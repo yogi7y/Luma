@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { Kanban } from "./Kanban";
 import { readLocal, writeLocal } from "./storage";
 import { patterns, PatternScreen } from "./Patterns";
@@ -276,7 +277,11 @@ function Gallery({
                     automaticallyAdjustKeyboardInsets
                     keyboardShouldPersistTaps="handled"
                     key={page}
-                    contentContainerStyle={{ padding: 24, gap: 24 }}
+                    contentContainerStyle={{
+                      padding: 24,
+                      paddingBottom: 84,
+                      gap: 24,
+                    }}
                   >
                     <Detail key={page} name={page} open={open} />
                   </ScrollView>
@@ -299,6 +304,7 @@ function Gallery({
                   </Canvas>
                 </>
               )}
+              <ViewCode key={page} name={page} />
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>

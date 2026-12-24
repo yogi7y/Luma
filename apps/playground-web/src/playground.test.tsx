@@ -41,6 +41,21 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     ).toBe(String(theme === "Rose Dark"));
     return userEvent.setup();
   }
+  it("copies full component files and restores focus", async () => {
+    const user = mount();
+    const trigger = screen.getByRole("button", {
+      name: "View code for Checkbox",
+    });
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(await navigator.clipboard.readText()).toBe(
+      (await import("./sources.generated")).files[
+        "packages/web/src/Controls.tsx"
+      ],
+    );
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(trigger);
+  });
   it("marks only explicit approvals and routes Icons to Foundations", async () => {
     const user = mount();
     const marked = () => {

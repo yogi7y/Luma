@@ -46,7 +46,12 @@ export function PatternScreen({
     <ScrollView
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ padding: 20, gap: 24, flexGrow: 1 }}
+      contentContainerStyle={{
+        padding: 20,
+        paddingBottom: 80,
+        gap: 24,
+        flexGrow: 1,
+      }}
     >
       <Pressable
         accessibilityRole="button"

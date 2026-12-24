@@ -34,7 +34,7 @@ export function useKeys(fn: (key: string, e: KeyboardEvent) => boolean | void) {
         e.defaultPrevented ||
         e.altKey ||
         e.isComposing ||
-        document.querySelector("dialog[open],.lu-canvas[data-mode=normal]") ||
+        document.querySelector("dialog[open],.lu-canvas:not([data-state=closed])") ||
         (e.target as HTMLElement)?.closest?.(
           "input,textarea,select,[contenteditable=true]",
         )

@@ -1,0 +1,137 @@
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+const root = fileURLToPath(new URL("../", import.meta.url));
+for (const platform of ["web", "native"]) {
+  const web = platform === "web",
+    app = web ? "apps/playground-web/src/" : "apps/playground-native/",
+    pkg = "packages/" + platform + "/";
+  const files = {},
+    map = {};
+  function register(names, paths) {
+    const resolved = paths.map((file) =>
+      file.startsWith("packages/") || file.startsWith("apps/")
+        ? file
+        : app + file,
+    );
+    for (const path of resolved) {
+      if (path in files) continue;
+      const code = readFileSync(resolve(root, path), "utf8");
+      if (code.length > 160000 || /data:[^;]{1,64};base64,/.test(code))
+        throw Error("Unexpected embedded asset in " + path);
+      files[path] = code;
+    }
+    for (const name of names.split("|")) map[name] = [...new Set(resolved)];
+  }
+  function component(names, implementation, usage, styles = "style") {
+    register(names, [
+      pkg + "src/" + implementation + ".tsx",
+      usage + ".tsx",
+      ...(web ? [pkg + styles + ".css"] : []),
+    ]);
+  }
+  const core = "packages/core/src/index.ts";
+  register(
+    web ? "Type scale" : "Typography",
+    web ? ["TypeScale.tsx", "TypeScale.css", core] : ["App.tsx", core],
+  );
+  register("Spacing|Border radius|Elevation", [
+    web ? "main.tsx" : "App.tsx",
+    core,
+  ]);
+  register(
+    "Colors",
+    web ? ["ColorGuide.tsx", "ColorGuide.css", core] : ["App.tsx", core],
+  );
+  register(
+    "Motion",
+    web
+      ? ["Buttons.tsx", pkg + "src/motion.ts"]
+      : ["Examples.tsx", pkg + "src/primitives.tsx"],
+  );
+  register(
+    "Icons",
+    web
+      ? ["FeedbackGallery.tsx", pkg + "src/Feedback.tsx"]
+      : ["IconGallery.tsx"],
+  );
+  component(
+    "Line chart|Horizontal bar chart|Stacked bar chart|Bar chart|Pie chart",
+    "Charts",
+    web ? "ChartsGallery" : "ChartExamples",
+    "Charts",
+  );
+  component(
+    web
+      ? "Checkbox|RadioGroup|SegmentedControl|Chip|Slider|Dropdown|TextArea|DatePicker|Breadcrumbs"
+      : "Checkbox|Radio group|Segmented control|Chip|Slider|Dropdown|Date picker",
+    "Controls",
+    web ? "ControlsGallery" : "Examples",
+    "Controls",
+  );
+  if (web) {
+    component("Buttons", "index", "Buttons");
+    component("Field|Switch", "index", "ControlsGallery");
+    component("Tabs", "Tabs", "ControlsGallery", "Tabs");
+    component("CurrencyField", "index", "main");
+    component("Canvas", "Canvas", "main");
+    component("Status", "index", "FeedbackGallery");
+    component(
+      "Callout|Confirmation|Progress|Toast",
+      "Feedback",
+      "FeedbackGallery",
+      "Feedback",
+    );
+    component("Card", "index", "CollectionsGallery");
+    component(
+      "Avatar|Accordion|Divider|ListItem",
+      "Collections",
+      "CollectionsGallery",
+      "Collections",
+    );
+    register("Authentication", ["Authentication.tsx", "Authentication.css"]);
+    register("Loading|Empty|Error", [
+      "Patterns.tsx",
+      "Patterns.css",
+      "apps/playground-native/gallery-data.ts",
+    ]);
+    register("Project tracker", [
+      "Kanban.tsx",
+      "tickets.ts",
+      "Kanban.css",
+      "useWorkspace.ts",
+    ]);
+  } else {
+    component(
+      "Text|Stack|List item|Switch|Tabs|Field|Currency field|Status|Dialog|Button",
+      "primitives",
+      "App",
+    );
+    component("Card", "primitives", "Examples");
+    component("Toast|Callout", "Feedback", "Examples");
+    component(
+      "Avatar|Accordion|Divider|Text area|Breadcrumbs|Confirmation|Progress",
+      "Details",
+      "MoreExamples",
+    );
+    register("Canvas", [
+      pkg + "src/primitives.tsx",
+      "App.tsx",
+      pkg + "src/sheet.ts",
+    ]);
+    register("Authentication|Loading|Empty|Error", [
+      "Patterns.tsx",
+      "gallery-data.ts",
+    ]);
+    register("Project tracker", ["Kanban.tsx", "storage.ts"]);
+  }
+  const data =
+    "export const files: Record<string,string> = " +
+    JSON.stringify(files, null, 2) +
+    ";\nexport const examples: Record<string,string[]> = " +
+    JSON.stringify(map, null, 2) +
+    ";\n";
+  const out = resolve(root, app + "sources.generated.ts");
+  if (!existsSync(out) || readFileSync(out, "utf8") !== data)
+    writeFileSync(out, data);
+}

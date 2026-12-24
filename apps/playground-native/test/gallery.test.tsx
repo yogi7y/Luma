@@ -9,7 +9,7 @@ import {
   cleanup,
   fireEvent,
 } from "@testing-library/react";
-import { Keyboard, useWindowDimensions } from "react-native";
+import { Clipboard, Keyboard, useWindowDimensions } from "react-native";
 import { writeLocal } from "../storage";
 import App from "../App";
 
@@ -103,6 +103,20 @@ vi.mock("react-native", () => {
       fontScale: 1,
       scale: 3,
     })),
+    Clipboard: { setString: vi.fn() },
+    FlatList: ({
+      data,
+      renderItem,
+    }: {
+      data: string[];
+      renderItem: (p: { item: string }) => React.ReactNode;
+    }) => (
+      <div>
+        {data.map((item, i) => (
+          <div key={i}>{renderItem({ item })}</div>
+        ))}
+      </div>
+    ),
     ScrollView: ({ children }: PropsWithChildren) => (
       <div data-scroll="">{children}</div>
     ),
@@ -429,6 +443,22 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     render(<App />);
     expect(screen.getByText("Graphite Light")).toBeTruthy();
   });
+  it(
+    "copies a full source file while keeping the chart period in " + theme,
+    () => {
+      mount();
+      tap("Line chart");
+      tap("90 days");
+      tap("View code for Line chart");
+      tap("Copy code");
+      expect(Clipboard.setString).toHaveBeenCalledWith(
+        expect.stringContaining("export function TrendChart"),
+      );
+      expect(current().getByText("Copied")).toBeTruthy();
+      tap("Close");
+      expect(current().getByText("Visits in the last 90 days")).toBeTruthy();
+    },
+  );
   it("filters, creates, edits and reloads issues in " + theme, () => {
     mount();
     tap("Project tracker");

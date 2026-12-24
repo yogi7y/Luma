@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { Approval, approvalDescription } from "./Approval";
 import { EmptyExample, ErrorExample } from "./Patterns";
 import { CodeBlock } from "./CodeBlock";
@@ -547,6 +548,7 @@ export function FeedbackGallery({
   function sample(name: Example, children: ReactNode, label: string = name) {
     return (
       <section key={name} id={name === "Icon" ? "symbols" : name.toLowerCase()}>
+        <ViewCode name={label} />
         <div className="cap">
           <h2>
             <button

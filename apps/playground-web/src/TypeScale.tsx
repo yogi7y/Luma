@@ -1,3 +1,4 @@
+import { ViewCode } from "./ViewCode";
 import { FoundationTitle } from "./FoundationGuide";
 import { roleNames, typography, type Role } from "@luma/core";
 import "./TypeScale.css";
@@ -25,6 +26,7 @@ const samples: Record<Role, string> = {
 export function TypeScale() {
   return (
     <section id="type">
+      <ViewCode name={"Type scale"} />
       <div className="cap">
         <FoundationTitle topic="Type scale" />
         <span className="tail">Figtree · Size / line height in px</span>
