@@ -11,20 +11,67 @@ export function Table({ className = "", ...props }: ComponentProps<"table">) {
     </div>
   );
 }
-export function List({ className = "", ...props }: ComponentProps<"ul">) {
-  return <ul className={"lu-list " + className} {...props} />;
+export function List({
+  className = "",
+  density = "regular",
+  ...props
+}: ComponentProps<"ul"> & { density?: "regular" | "compact" }) {
+  return (
+    <ul data-density={density} className={"lu-list " + className} {...props} />
+  );
 }
+type ListAction =
+  | { href?: string; selection?: never }
+  | {
+      href?: never;
+      selection: {
+        checked: boolean;
+        onChange: (checked: boolean) => void;
+        disabled?: boolean;
+      };
+    };
 export function ListItem({
   leading,
   trailing,
+  supporting,
+  href,
+  selection,
   children,
   ...props
-}: ComponentProps<"li"> & { leading?: ReactNode; trailing?: ReactNode }) {
+}: ComponentProps<"li"> & {
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  supporting?: ReactNode;
+} & ListAction) {
+  const content = (
+    <>
+      {leading}
+      <div className="lu-list-body">
+        {children}
+        {supporting != null && <small>{supporting}</small>}
+      </div>
+      {trailing}
+    </>
+  );
   return (
     <li {...props}>
-      {leading}
-      <div>{children}</div>
-      {trailing}
+      {selection ? (
+        <label className="lu-list-action">
+          <input
+            type="checkbox"
+            disabled={selection.disabled}
+            checked={selection.checked}
+            onChange={(e) => selection.onChange(e.currentTarget.checked)}
+          />
+          {content}
+        </label>
+      ) : href !== undefined ? (
+        <a className="lu-list-action" href={href}>
+          {content}
+        </a>
+      ) : (
+        content
+      )}
     </li>
   );
 }
@@ -185,9 +232,35 @@ export function DataTable<T>({
           />
         ))}
         <Text kind="caption" role="status">
-          {results.length} results
+          {results.length} {results.length === 1 ? "result" : "results"}
           {selected.size ? " · " + selected.size + " selected" : ""}
         </Text>
+        {(query ||
+          filters.some(
+            (f) =>
+              values[f.label] !== undefined && values[f.label] !== f.options[0],
+          )) && (
+          <Button
+            size="small"
+            variant="quiet"
+            onPress={() => {
+              setQuery("");
+              setValues({});
+              setPage(1);
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
+        {!!selected.size && (
+          <Button
+            size="small"
+            variant="quiet"
+            onPress={() => selection?.onChange([])}
+          >
+            Clear selection
+          </Button>
+        )}
       </Row>
       <Table aria-label={label}>
         <thead>

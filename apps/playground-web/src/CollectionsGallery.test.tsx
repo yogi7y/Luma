@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LumaProvider } from "@luma/web";
+import { LumaProvider, ResizablePanels } from "@luma/web";
 import { CollectionsGallery } from "./CollectionsGallery";
 afterEach(cleanup);
 for (const theme of ["Sage Light", "Rose Dark"] as const) {
@@ -23,7 +23,6 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       "Avatar",
       "Accordion",
       "Divider",
-      "Resizable panels",
       "Table",
       "DataTable",
       "Filters",
@@ -67,25 +66,31 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
         );
         check("selection.onChange", "(keys: string[]) => void", "Required");
       }
-      if (name === "Resizable panels")
-        check("initialSize", "number", "Optional · Default · 50");
+
       if (name === "Filters")
         check("onChange", "(value: T) => void", "Required");
       if (name === "Pagination")
         check("onChange", "(page: number) => void", "Required");
-      expect(
-        panel.getByRole("code", { name: "Example code" }).textContent,
-      ).toContain(
-        "<" +
-          (name === "Filters" ? "Filter" : name.replace(" panels", "Panels")),
-      );
-      if (name === "Resizable panels") {
-        const grip = panel.getByRole("separator", { name: "Resize panels" });
-        grip.focus();
-        await user.keyboard("{ArrowLeft}");
-        expect(grip.getAttribute("aria-valuenow")).toBe("45");
-        await user.keyboard("{End}{ArrowRight}");
-        expect(grip.getAttribute("aria-valuenow")).toBe("80");
+      const code = within(
+        panel.getByRole("group", { name: "Example" }),
+      ).getByRole("code");
+      const initial = code.textContent;
+      expect(initial).toContain("<" + (name === "Filters" ? "Filter" : name));
+      const choices = within(
+        panel.getByRole("group", { name: "Variants" }),
+      ).getAllByRole("button");
+      await user.click(choices[1]);
+      expect(code.textContent).not.toBe(initial);
+      if (name === "Avatar") {
+        for (const size of ["Small", "Medium", "Large"]) {
+          await user.click(panel.getByRole("button", { name: size }));
+          expect(panel.getByRole("img").getAttribute("data-size")).toBe(
+            size.toLowerCase(),
+          );
+          expect(code.textContent).toContain(
+            'size="' + size.toLowerCase() + '"',
+          );
+        }
       }
       await user.keyboard("{Escape}");
       expect(document.activeElement).toBe(trigger);
@@ -122,9 +127,55 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
         "All edges",
       );
       expect(table.getByText("Triangle")).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Clear filters" }));
+      expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("");
+      expect(
+        table.getByLabelText<HTMLInputElement>("Select Triangle").checked,
+      ).toBe(true);
+      await user.click(screen.getByRole("button", { name: "Clear selection" }));
+      expect(
+        table.getByLabelText<HTMLInputElement>("Select Triangle").checked,
+      ).toBe(false);
       expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
     },
   );
+  it(
+    "renders compact activity, links and keyboard-selectable rows in " + theme,
+    async () => {
+      const user = setup();
+      expect(
+        screen.queryByRole("heading", { name: "Resizable panels" }),
+      ).toBeNull();
+      expect(
+        screen
+          .getByRole("list", { name: "Recent activity" })
+          .getAttribute("data-density"),
+      ).toBe("compact");
+      expect(
+        screen.getByRole("link", { name: /Tables/ }).getAttribute("href"),
+      ).toBe("#table");
+      const select = screen.getByRole("checkbox", { name: "Design notes" });
+      select.focus();
+      await user.keyboard(" ");
+      expect((select as HTMLInputElement).checked).toBe(true);
+      await user.click(screen.getByText("Design notes"));
+      expect((select as HTMLInputElement).checked).toBe(false);
+    },
+  );
+  it("retains the public split panel keyboard API in " + theme, async () => {
+    const user = userEvent.setup();
+    render(
+      <LumaProvider theme={theme}>
+        <ResizablePanels first="Left" second="Right" label="Resize" />
+      </LumaProvider>,
+    );
+    const grip = screen.getByRole("separator", { name: "Resize" });
+    grip.focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(grip.getAttribute("aria-valuenow")).toBe("45");
+    await user.keyboard("{End}{ArrowRight}");
+    expect(grip.getAttribute("aria-valuenow")).toBe("80");
+  });
   it("runs examples without opening details in " + theme, async () => {
     const user = setup();
     await user.click(screen.getByText("Show more"));
@@ -134,13 +185,22 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       screen.getByText("What is a polygon?").getAttribute("aria-expanded"),
     ).toBe("true");
     await user.selectOptions(screen.getByLabelText("Edge type"), "Curved");
-    expect(screen.getByText("Circle, Oval")).toBeTruthy();
+    expect(screen.getByText("2 shapes")).toBeTruthy();
+    expect(
+      within(screen.getByRole("navigation", { name: "Filtered shapes" }))
+        .getByText("Next")
+        .closest("button")?.disabled,
+    ).toBe(true);
     await user.click(
       within(screen.getByRole("navigation", { name: "Examples" })).getByText(
         "Next",
       ),
     );
-    expect(screen.getByText("Example 2")).toBeTruthy();
+    expect(
+      within(screen.getByRole("navigation", { name: "Examples" })).getByText(
+        "Page 2 of 3",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByRole("region", { name: /details$/ })).toBeNull();
   });
 }

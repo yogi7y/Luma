@@ -45,16 +45,61 @@
   margin: 0;
   padding: 0;
 }
-.lu-list > li {
+.lu-list > li,
+.lu-list-action {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-block: 12px;
+  padding-block: var(--lu-row-padding, 12px);
 }
 .lu-list > li + li {
   border-top: 1px solid var(--edge);
 }
-.lu-list > li > div:first-of-type {
+.lu-list[data-density="compact"] {
+  --lu-row-padding: 8px;
+  font: var(--body-sm);
+}
+.lu-list > li:has(> .lu-list-action) {
+  padding: 0;
+}
+.lu-list-action {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+.lu-list-action:hover {
+  background: var(--desk);
+}
+.lu-list-action:has(:checked) {
+  background: color-mix(in srgb, var(--brand) 9%, var(--paper));
+}
+.lu-list-action:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.lu-list-action input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  cursor: inherit;
+}
+.lu-list-action svg {
+  flex: none;
+  color: var(--mute);
+}
+.lu-list-body > small {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+  font: var(--caption);
+}
+.lu-list-body {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -136,4 +181,36 @@
 }
 .lu-panels > [role="separator"]:is(:hover, :focus-visible, :active)::after {
   background: var(--brand);
+}
+
+.lu-table thead {
+  background: var(--desk);
+}
+.lu-table thead th:first-child {
+  border-start-start-radius: 14px;
+  corner-shape: squircle;
+}
+.lu-table thead th:last-child {
+  border-start-end-radius: 14px;
+  corner-shape: squircle;
+}
+.lu-table th[aria-sort] .lu-btn {
+  color: var(--brand);
+}
+.lu-table input[type="checkbox"] {
+  margin: 0;
+  vertical-align: middle;
+}
+.lu-data .lu-table tbody tr[data-selected="false"]:hover {
+  background: color-mix(in srgb, var(--desk) 60%, var(--paper));
+}
+.lu-data .lu-search {
+  flex: 1 1 200px;
+  max-width: min(320px, 100%);
+}
+.lu-data .lu-search input {
+  width: 100%;
+}
+.lu-data nav > div {
+  width: 100%;
 }

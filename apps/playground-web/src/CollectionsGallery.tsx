@@ -1,5 +1,17 @@
 import { useState, type ComponentProps } from "react";
-import { Circle, Square, Triangle } from "lucide-react";
+import {
+  FileText,
+  Table2,
+  ListFilter,
+  ChevronRight,
+  FilePlus,
+  PencilLine,
+  Circle,
+  Square,
+  Triangle,
+  Hexagon,
+} from "lucide-react";
+import { CodeBlock } from "./CodeBlock";
 import {
   Accordion,
   Avatar,
@@ -12,7 +24,7 @@ import {
   List,
   ListItem,
   Pagination,
-  ResizablePanels,
+  SegmentedControl,
   Row,
   Stack,
   Table,
@@ -25,78 +37,51 @@ const docs = {
       "Group a heading, related content and optional actions on one surface.",
     usage:
       "Lead with a short heading. Put actions after the body and omit the footer when there is nothing to do.",
-    variants: "Heading and body, or a footer with actions.",
-    code: "<Card gap={12}>\n  <h3>Circle</h3>\n  <p>A circle has no corners.</p>\n</Card>",
   },
   List: {
     purpose: "Show a sequence of related items.",
     usage:
-      "Use one ListItem per entry. Give repeated lists distinct accessible names and use stable keys for changing data.",
-    variants: "Plain text or rows with icons and supporting text.",
-    code: '<List aria-label="Shapes">\n  <ListItem>Circle</ListItem>\n  <ListItem>Square</ListItem>\n</List>',
+      "Use compact density for activity and regular density for navigation. Use one ListItem per entry. Give repeated lists distinct accessible names and use stable keys for changing data.",
   },
   ListItem: {
     purpose: "Align a label with supporting content in a list.",
     usage:
-      "Place the main label in children. Keep trailing content short so the label has space to wrap.",
-    variants: "Label only, leading icon or trailing value.",
-    code: '<List>\n  <ListItem trailing="4 sides">Square</ListItem>\n</List>',
+      "Place the main label in children. Use href for navigation or selection for a checkbox. Keep interactive children outside either type of row.",
   },
   Avatar: {
     purpose: "Identify a person by image or initials.",
     usage:
       "Provide a meaningful name for screen readers and the initials fallback. Keep one size within each group.",
-    variants: "Small, medium and large.",
-    code: '<Avatar name="Alex Chen" size="large" />',
   },
   Accordion: {
     purpose: "Keep optional explanations close to their topic.",
     usage:
       "Use a descriptive title. Keep essential instructions visible outside the collapsed panel.",
-    variants: "Initially expanded or collapsed.",
-    code: '<Accordion title="What is a polygon?">\n  A closed shape with straight sides.\n</Accordion>',
   },
   Divider: {
     purpose: "Mark a boundary between related groups.",
     usage:
       "Use spacing first. Place a vertical divider inside a row so it stretches to the content height.",
-    variants: "Horizontal or vertical.",
-    code: "<Row>Circle <Divider vertical /> Square</Row>",
-  },
-  "Resizable panels": {
-    purpose: "Let people adjust the space shared by two adjacent views.",
-    usage:
-      "Set initialSize to the first panel’s percentage from 20 to 80. Name the separator. Drag or use arrow keys to resize. Home and End select the limits. Enter restores an even split.",
-    variants: "Even or asymmetric split.",
-    code: '<ResizablePanels\n  label="Resize panels"\n  initialSize={40}\n  first="Left"\n  second="Right"\n/>',
   },
   Table: {
     purpose: "Compare values across a small set of rows.",
     usage:
       "Name the table and mark each column header with scope. Use DataTable when people need to search or sort.",
-    variants: "Simple or grouped headers, optional footer.",
-    code: '<Table aria-label="Sides">\n  <tbody>\n    <tr><th scope="row">Square</th><td>4</td></tr>\n  </tbody>\n</Table>',
   },
   DataTable: {
     purpose: "Search, sort and select rows in a larger collection.",
     usage:
       "Give each row a stable key. Supply compare for sortable columns and keep selected keys in state across pages.",
-    variants: "Read-only, searchable, filtered or selectable.",
-    code: '<DataTable\n  label="Shapes"\n  rows={["Circle", "Square"]}\n  rowKey={name => name}\n  searchText={name => name}\n  columns={[{\n    id: "shape", header: "Shape",\n    cell: name => name,\n    compare: (a, b) => a.localeCompare(b)\n  }]}\n/>',
   },
   Filters: {
     purpose: "Narrow a collection by a single choice.",
     usage:
       "Name the criterion and include a choice that clears it. Apply the selected value to the displayed rows.",
-    variants: "All options or one category.",
-    code: 'const [edge, setEdge] = useState("All");\nreturn (\n  <Filter label="Edge type"\n    options={["All", "Curved", "Straight"]}\n    value={edge} onChange={setEdge} />\n);',
   },
   Pagination: {
     purpose: "Move through a collection one page at a time.",
     usage:
       "Start at page one. Reset the page when filtering changes the result set. Give each navigation group a unique label.",
-    variants: "First, middle and last pages.",
-    code: 'const [page, setPage] = useState(1);\nreturn (\n  <Pagination label="Examples"\n    page={page} pages={3} onChange={setPage} />\n);',
   },
 };
 type Example = keyof typeof docs;
@@ -118,6 +103,10 @@ type NativeFields<P> = Fields<
       | "gap"
       | "leading"
       | "trailing"
+      | "density"
+      | "supporting"
+      | "href"
+      | "selection"
     >
   >
 > & {
@@ -126,12 +115,15 @@ type NativeFields<P> = Fields<
 type CollectionProps = {
   Card: NativeFields<ComponentProps<typeof Card>>;
   List: NativeFields<ComponentProps<typeof List>>;
-  ListItem: NativeFields<ComponentProps<typeof ListItem>>;
+  ListItem: NativeFields<ComponentProps<typeof ListItem>> &
+    Fields<
+      NonNullable<ComponentProps<typeof ListItem>["selection"]>,
+      "selection."
+    >;
   Table: NativeFields<ComponentProps<typeof Table>>;
   Avatar: Fields<ComponentProps<typeof Avatar>>;
   Accordion: Fields<ComponentProps<typeof Accordion>>;
   Divider: Fields<ComponentProps<typeof Divider>>;
-  "Resizable panels": Fields<ComponentProps<typeof ResizablePanels>>;
   Filters: Fields<ComponentProps<typeof Filter>>;
   Pagination: Fields<ComponentProps<typeof Pagination>>;
   DataTable: Fields<DataProps> &
@@ -155,12 +147,19 @@ const props: CollectionProps = {
   },
   List: {
     ...native,
+    density: ['"regular" | "compact"', "Optional", "regular"],
     className: ["string", "Optional", '""'],
     "...attributes": ['ComponentProps<"ul">', "Optional"],
   },
   ListItem: {
     ...native,
     leading: ["ReactNode", "Optional"],
+    supporting: ["ReactNode", "Optional"],
+    href: ["string", "Optional"],
+    selection: ['ComponentProps<typeof ListItem>["selection"]', "Optional"],
+    "selection.checked": ["boolean", "Required"],
+    "selection.onChange": ["(checked: boolean) => void", "Required"],
+    "selection.disabled": ["boolean", "Optional"],
     trailing: ["ReactNode", "Optional"],
     "...attributes": ['ComponentProps<"li">', "Optional"],
   },
@@ -180,12 +179,6 @@ const props: CollectionProps = {
     defaultOpen: ["boolean", "Optional", "false"],
   },
   Divider: { vertical: ["boolean", "Optional", "false"] },
-  "Resizable panels": {
-    label,
-    first: content,
-    second: content,
-    initialSize: ["number", "Optional", "50"],
-  },
   Filters: {
     label,
     options: ["readonly T[] (T extends string)", "Required"],
@@ -250,7 +243,12 @@ function PropList({ name }: { name: Example }) {
     </Stack>
   );
 }
-const shapes = [
+const shapeIcons = { Square, Circle, Triangle, Hexagon, Oval: Circle };
+const shapes: {
+  name: keyof typeof shapeIcons;
+  edges: string;
+  corners: number;
+}[] = [
   { name: "Square", edges: "Straight", corners: 4 },
   { name: "Circle", edges: "Curved", corners: 0 },
   { name: "Triangle", edges: "Straight", corners: 3 },
@@ -261,7 +259,7 @@ const options = ["All edges", "Curved", "Straight"];
 const matches = (shape: (typeof shapes)[number], value: string) =>
   value === "All edges" || shape.edges === value;
 
-function Cards() {
+function Cards({ variant }: { variant?: string }) {
   const [expanded, setExpanded] = useState(false);
   return (
     <div
@@ -271,29 +269,33 @@ function Cards() {
         gap: 16,
       }}
     >
-      <Card gap={12}>
-        <h3>Circle</h3>
-        <p>A circle has no corners.</p>
-      </Card>
-      <Card gap={12}>
-        <h3>Square</h3>
-        <p>A square has four equal sides.</p>
-        {expanded && <p>Each corner is a right angle.</p>}
-        <footer>
-          <Button
-            size="small"
-            variant="secondary"
-            aria-expanded={expanded}
-            onPress={() => setExpanded(!expanded)}
-          >
-            {expanded ? "Show less" : "Show more"}
-          </Button>
-        </footer>
-      </Card>
+      {variant !== "Action" && (
+        <Card gap={12}>
+          <h3>Circle</h3>
+          <p>A circle has no corners.</p>
+        </Card>
+      )}
+      {variant !== "Basic" && (
+        <Card gap={12}>
+          <h3>Square</h3>
+          <p>A square has four equal sides.</p>
+          {expanded && <p>Each corner is a right angle.</p>}
+          <footer>
+            <Button
+              size="small"
+              variant="secondary"
+              aria-expanded={expanded}
+              onPress={() => setExpanded(!expanded)}
+            >
+              {expanded ? "Show less" : "Show more"}
+            </Button>
+          </footer>
+        </Card>
+      )}
     </div>
   );
 }
-function ShapeTable() {
+function ShapeTable({ variant }: { variant?: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <DataTable
@@ -305,16 +307,20 @@ function ShapeTable() {
       searchText={(shape) => shape.name}
       filters={[{ label: "Filter shapes", options, matches }]}
       empty="No matching shapes"
-      selection={{
-        keys: selected,
-        onChange: setSelected,
-        label: (shape) => shape.name,
-      }}
+      selection={
+        variant === "Search"
+          ? undefined
+          : {
+              keys: selected,
+              onChange: setSelected,
+              label: (shape) => shape.name,
+            }
+      }
       columns={[
         {
           id: "shape",
           header: "Shape",
-          cell: (s) => s.name,
+          cell: (s) => <ShapeName name={s.name} />,
           compare: (a, b) => a.name.localeCompare(b.name),
         },
         {
@@ -333,32 +339,176 @@ function ShapeTable() {
     />
   );
 }
-function Preview({ name }: { name: Example }) {
-  const [edge, setEdge] = useState(options[0]),
-    [page, setPage] = useState(1);
+function ShapeName({ name }: { name: keyof typeof shapeIcons }) {
+  const Icon = shapeIcons[name];
+  return (
+    <Row gap={8} style={{ flexWrap: "nowrap" }}>
+      <Icon
+        aria-hidden
+        size={18}
+        style={{
+          color: "var(--brand)",
+          transform: name === "Oval" ? "scaleX(.75)" : undefined,
+        }}
+      />
+      {name}
+    </Row>
+  );
+}
+function ListExample({ variant }: { variant: string }) {
+  const [checked, setChecked] = useState(false);
+  if (variant === "Activity")
+    return (
+      <List density="compact" aria-label="Recent activity">
+        <ListItem
+          leading={<PencilLine size={16} />}
+          trailing={<small>2 min ago</small>}
+        >
+          Updated design notes
+        </ListItem>
+        <ListItem
+          leading={<FilePlus size={16} />}
+          trailing={<small>1 hr ago</small>}
+        >
+          Added a sketch
+        </ListItem>
+      </List>
+    );
+  if (variant === "Navigation")
+    return (
+      <List aria-label="Collection links">
+        <ListItem
+          href="#table"
+          leading={<Table2 size={20} />}
+          supporting="Compare rows and columns"
+          trailing={<ChevronRight size={16} />}
+        >
+          Tables
+        </ListItem>
+        <ListItem
+          href="#filters"
+          leading={<ListFilter size={20} />}
+          supporting="Narrow a collection"
+          trailing={<ChevronRight size={16} />}
+        >
+          Filters
+        </ListItem>
+      </List>
+    );
+  return (
+    <List aria-label="Select documents">
+      <ListItem
+        selection={{ checked, onChange: setChecked }}
+        leading={<FileText size={18} />}
+      >
+        Design notes
+      </ListItem>
+    </List>
+  );
+}
+function ShapeRows({
+  rows,
+  footer = false,
+}: {
+  rows: typeof shapes;
+  footer?: boolean;
+}) {
+  return (
+    <Table aria-label="Shape properties">
+      <thead>
+        <tr>
+          <th scope="col">Shape</th>
+          <th scope="col">Edges</th>
+          <th scope="col">Corners</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((s) => (
+          <tr key={s.name}>
+            <td>
+              <ShapeName name={s.name} />
+            </td>
+            <td>{s.edges}</td>
+            <td>{s.corners}</td>
+          </tr>
+        ))}
+      </tbody>
+      {footer && (
+        <tfoot>
+          <tr>
+            <th scope="row" colSpan={2}>
+              Total corners
+            </th>
+            <td>{rows.reduce((n, s) => n + s.corners, 0)}</td>
+          </tr>
+        </tfoot>
+      )}
+    </Table>
+  );
+}
+function PagedShapes({
+  initialPage = 1,
+  initialEdge = options[0],
+  showFilter = false,
+}: {
+  initialPage?: number;
+  initialEdge?: string;
+  showFilter?: boolean;
+}) {
+  const [edge, setEdge] = useState(initialEdge),
+    [page, setPage] = useState(initialPage);
+  const filtered = shapes.filter((s) => matches(s, edge));
+  const pages = Math.ceil(filtered.length / 2);
+  return (
+    <Stack>
+      {showFilter && (
+        <Row>
+          <Filter
+            label="Edge type"
+            options={options}
+            value={edge}
+            onChange={(value) => {
+              setEdge(value);
+              setPage(1);
+            }}
+          />
+          <Text kind="caption" role="status">
+            {filtered.length} shapes
+          </Text>
+        </Row>
+      )}
+      <ShapeRows rows={filtered.slice(2 * (page - 1), 2 * page)} />
+      <Pagination
+        label={showFilter ? "Filtered shapes" : "Examples"}
+        page={page}
+        pages={pages}
+        onChange={setPage}
+      />
+    </Stack>
+  );
+}
+function Preview({ name, variant }: { name: Example; variant?: string }) {
   switch (name) {
     case "Card":
-      return <Cards />;
+      return <Cards variant={variant} />;
     case "List":
-      return (
-        <List aria-label="Basic shapes">
-          <ListItem leading={<Circle size={18} />}>Circle</ListItem>
-          <ListItem leading={<Triangle size={18} />}>Triangle</ListItem>
-        </List>
-      );
+      return <ListExample variant={variant ?? "Activity"} />;
     case "ListItem":
-      return (
-        <List>
-          <ListItem
-            leading={<Square size={18} />}
-            trailing={<Text kind="caption">4 sides</Text>}
-          >
-            Square
-          </ListItem>
-        </List>
+      return variant ? (
+        <ListExample variant={variant} />
+      ) : (
+        <Stack>
+          <ListExample variant="Navigation" />
+          <ListExample variant="Selectable" />
+        </Stack>
       );
     case "Avatar":
-      return (
+      return variant ? (
+        <Avatar
+          name="Alex Chen"
+          size={variant.toLowerCase() as "small" | "medium" | "large"}
+        />
+      ) : (
         <Row gap={16}>
           <Avatar name="Alex Chen" size="small" />
           <Avatar name="Mira Rao" />
@@ -367,95 +517,37 @@ function Preview({ name }: { name: Example }) {
       );
     case "Accordion":
       return (
-        <Accordion title="What is a polygon?">
+        <Accordion title="What is a polygon?" defaultOpen={variant === "Open"}>
           A closed shape with straight sides.
         </Accordion>
       );
     case "Divider":
-      return (
+      return variant === "Vertical" ? (
+        <Row>
+          Circle
+          <Divider vertical />
+          Square
+        </Row>
+      ) : (
         <Stack>
-          <Row>
-            Circle
-            <Divider vertical />
-            Oval
-          </Row>
+          Circle
           <Divider />
-          <Row>
-            Triangle
-            <Divider vertical />
-            Square
-          </Row>
+          Square
         </Stack>
-      );
-    case "Resizable panels":
-      return (
-        <ResizablePanels
-          label="Resize panels"
-          first={
-            <Stack gap={8}>
-              <strong>Left panel</strong>
-              <p>Drag the divider to resize.</p>
-            </Stack>
-          }
-          second={
-            <Stack gap={8}>
-              <strong>Right panel</strong>
-              <p>Use the arrow keys for smaller adjustments.</p>
-            </Stack>
-          }
-        />
       );
     case "Table":
       return (
-        <Table aria-label="Shape properties">
-          <thead>
-            <tr>
-              <th scope="col">Shape</th>
-              <th scope="col">Edges</th>
-              <th scope="col">Corners</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shapes.slice(0, 3).map((s) => (
-              <tr key={s.name}>
-                <td>{s.name}</td>
-                <td>{s.edges}</td>
-                <td>{s.corners}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+        <ShapeRows rows={shapes.slice(0, 3)} footer={variant === "Totals"} />
       );
     case "DataTable":
-      return <ShapeTable />;
+      return <ShapeTable variant={variant} />;
     case "Filters":
-      return (
-        <Row>
-          <Filter
-            label="Edge type"
-            options={options}
-            value={edge}
-            onChange={setEdge}
-          />
-          <Text aria-live="polite">
-            {shapes
-              .filter((s) => matches(s, edge))
-              .map((s) => s.name)
-              .join(", ")}
-          </Text>
-        </Row>
-      );
+      return <PagedShapes showFilter initialEdge={variant ?? options[0]} />;
     case "Pagination":
       return (
-        <Stack>
-          <Text aria-live="polite">Example {page}</Text>
-          <Pagination
-            label="Examples"
-            page={page}
-            pages={3}
-            onChange={setPage}
-          />
-        </Stack>
+        <PagedShapes
+          initialPage={variant === "Middle" ? 2 : variant === "Last" ? 3 : 1}
+        />
       );
   }
 }
@@ -501,45 +593,148 @@ export function CollectionsGallery() {
         requestKey={request}
         onClose={() => setDetail(undefined)}
       >
-        {detail && (
-          <Stack gap={20}>
-            {(
-              [
-                ["Purpose", "purpose"],
-                ["Usage", "usage"],
-                ["Variants", "variants"],
-              ] as const
-            ).map(([heading, key]) => (
-              <Stack key={key} gap={8}>
-                <h3>{heading}</h3>
-                <p>{docs[detail][key]}</p>
-              </Stack>
-            ))}
-            <PropList name={detail} />
-            <Stack gap={8}>
-              <h3>Example</h3>
-              <pre
-                style={{
-                  margin: 0,
-                  padding: 16,
-                  borderRadius: 17,
-                  overflowX: "auto",
-                  background: "var(--desk)",
-                  font: "var(--code-sm)",
-                }}
-                className="lu-surface"
-              >
-                <code aria-label="Example code" style={{ font: "inherit" }}>
-                  {docs[detail].code}
-                </code>
-              </pre>
-            </Stack>
-            <Divider />
-            <h3>Live preview</h3>
-            <Preview key={detail} name={detail} />
-          </Stack>
-        )}
+        {detail && <Guide key={detail} name={detail} />}
       </Canvas>
     </>
+  );
+}
+const listExamples = {
+  Activity: `<List density="compact" aria-label="Recent activity">
+  <ListItem leading={<PencilLine size={16} />}
+    trailing={<small>2 min ago</small>}>
+    Updated design notes
+  </ListItem>
+</List>`,
+  Navigation: `<List>
+  <ListItem href="#table"
+    leading={<Table2 size={20} />}
+    supporting="Compare rows and columns"
+    trailing={<ChevronRight size={16} />}>
+    Tables
+  </ListItem>
+</List>`,
+  Selectable: `const [checked, setChecked] = useState(false);
+return (
+  <List>
+    <ListItem selection={{ checked, onChange: setChecked }}>
+      Design notes
+    </ListItem>
+  </List>
+);`,
+};
+function dataCode(selectable: boolean) {
+  return `${selectable ? "const [keys, setKeys] = useState<string[]>([]);\n" : ""}return (
+  <DataTable label="Shapes"
+    rows={["Square", "Circle", "Triangle", "Oval"]}
+    rowKey={name => name}
+    pageSize={3}
+    searchText={name => name}${selectable ? "\n    selection={{ keys, onChange: setKeys, label: name => name }}" : ""}
+    columns={[{
+      id: "shape", header: "Shape",
+      cell: name => name,
+      compare: (a, b) => a.localeCompare(b)
+    }]}
+  />
+);`;
+}
+function filterCode(edge: string) {
+  return `const [edge, setEdge] = useState("${edge}");
+return (
+  <Filter label="Edge type"
+    options={["All edges", "Curved", "Straight"]}
+    value={edge} onChange={setEdge} />
+);`;
+}
+function paginationCode(page: number) {
+  return `const [page, setPage] = useState(${page});
+return (
+  <Pagination label="Examples"
+    page={page} pages={3} onChange={setPage} />
+);`;
+}
+const examples: Record<Example, Record<string, string>> = {
+  Card: {
+    Basic:
+      "<Card gap={12}>\n  <h3>Circle</h3>\n  <p>A circle has no corners.</p>\n</Card>",
+    Action: `const [open, setOpen] = useState(false);
+return (
+  <Card gap={12}>
+    <h3>Square</h3>
+    <p>A square has four equal sides.</p>
+    {open && <p>Each corner is a right angle.</p>}
+    <footer>
+      <Button onPress={() => setOpen(!open)}>
+        {open ? "Show less" : "Show more"}
+      </Button>
+    </footer>
+  </Card>
+);`,
+  },
+  List: listExamples,
+  ListItem: listExamples,
+  Avatar: {
+    Small: '<Avatar name="Alex Chen" size="small" />',
+    Medium: '<Avatar name="Alex Chen" size="medium" />',
+    Large: '<Avatar name="Alex Chen" size="large" />',
+  },
+  Accordion: {
+    Closed:
+      '<Accordion title="What is a polygon?">\n  A closed shape with straight sides.\n</Accordion>',
+    Open: '<Accordion title="What is a polygon?" defaultOpen>\n  A closed shape with straight sides.\n</Accordion>',
+  },
+  Divider: {
+    Horizontal: "<Stack>Circle <Divider /> Square</Stack>",
+    Vertical: "<Row>Circle <Divider vertical /> Square</Row>",
+  },
+  Table: {
+    Basic:
+      '<Table aria-label="Corners">\n  <tbody><tr><th scope="row">Square</th><td>4</td></tr></tbody>\n</Table>',
+    Totals:
+      '<Table aria-label="Corners">\n  <tbody><tr><th scope="row">Square</th><td>4</td></tr></tbody>\n  <tfoot><tr><th scope="row">Total corners</th><td>4</td></tr></tfoot>\n</Table>',
+  },
+  DataTable: { Search: dataCode(false), Selectable: dataCode(true) },
+  Filters: {
+    "All edges": filterCode("All edges"),
+    Curved: filterCode("Curved"),
+    Straight: filterCode("Straight"),
+  },
+  Pagination: {
+    First: paginationCode(1),
+    Middle: paginationCode(2),
+    Last: paginationCode(3),
+  },
+};
+function Guide({ name }: { name: Example }) {
+  const choices = Object.keys(examples[name]);
+  const [variant, setVariant] = useState(choices[0]);
+  return (
+    <Stack gap={20}>
+      <Stack gap={8}>
+        <h3>Purpose</h3>
+        <p>{docs[name].purpose}</p>
+      </Stack>
+      <Stack gap={8}>
+        <h3>Variants</h3>
+        <SegmentedControl
+          label="Variants"
+          options={choices}
+          value={variant}
+          onChange={setVariant}
+        />
+      </Stack>
+      <Stack gap={8}>
+        <h3>Live preview</h3>
+        <Preview key={variant} name={name} variant={variant} />
+      </Stack>
+      <Stack gap={8} role="group" aria-label="Example">
+        <h3>Example</h3>
+        <CodeBlock code={examples[name][variant]} />
+      </Stack>
+      <Stack gap={8}>
+        <h3>Usage</h3>
+        <p>{docs[name].usage}</p>
+      </Stack>
+      <PropList name={name} />
+    </Stack>
   );
 }
