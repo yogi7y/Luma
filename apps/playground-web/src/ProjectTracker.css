@@ -228,3 +228,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The two fields nearest the dialog footer have room above their trigger. */
+.tracker-dialog .lu-dropdown:nth-last-child(-n + 3) .lu-options {
+  top: auto;
+  bottom: calc(100% + 4px);
+  max-height: min(240px, 36dvh);
+}
