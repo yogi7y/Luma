@@ -43,10 +43,19 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
   }
   it("marks only explicit approvals and routes Icons to Foundations", async () => {
     const user = mount();
-    const marked = () =>
-      Array.from(document.querySelectorAll(".inspect-title .approval"), (el) =>
-        el.parentElement?.textContent?.trim(),
+    const marked = () => {
+      for (const heading of document.querySelectorAll(".inspect-title")) {
+        const mark = heading.querySelector(".approval .lucide-circle-check");
+        expect(heading.getAttribute("aria-description")).toBe(
+          mark ? "Approved" : null,
+        );
+        if (mark) expect(mark.getAttribute("fill")).toBe("var(--success)");
+      }
+      return Array.from(
+        document.querySelectorAll(".inspect-title .approval"),
+        (el) => el.parentElement?.textContent?.trim(),
       ).sort();
+    };
     expect(marked()).toEqual(
       [
         "Buttons",
@@ -56,7 +65,13 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
         "SegmentedControl",
         "Chip",
         "Slider",
-        "Tabs",
+        "Field",
+        "Dropdown",
+        "TextArea",
+        "CurrencyField",
+        "Canvas",
+        "Status",
+        "Callout",
         "DatePicker",
         "Breadcrumbs",
         "Card",
@@ -86,7 +101,14 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
       screen.getByRole("button", { name: "Icons" }),
     );
     expect(marked()).toEqual(
-      ["Type scale", "Spacing", "Border radius", "Elevation", "Motion"].sort(),
+      [
+        "Type scale",
+        "Icons",
+        "Spacing",
+        "Border radius",
+        "Elevation",
+        "Motion",
+      ].sort(),
     );
     await user.keyboard("{Enter}");
     expect(
@@ -449,6 +471,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(document.querySelector(".num,.cg-num")).toBeNull();
     for (const topic of [
       "Type scale",
+      "Icons",
       "Colors",
       "Color palette",
       "Semantic colors",

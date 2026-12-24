@@ -1,3 +1,4 @@
+import { Approval, approvalDescription } from "./Approval";
 import { ChartsGallery, chartTitles } from "./ChartsGallery";
 import { ProjectTracker } from "./ProjectTracker";
 import { Patterns, patterns, GalleryIndex, trackerRoute } from "./Patterns";
@@ -185,6 +186,7 @@ export function Components({
             <button
               type="button"
               className="inspect-title"
+              aria-description={approvalDescription("Canvas")}
               aria-expanded={panel === "Canvas" && !collapsed}
               onClick={(e) => {
                 e.currentTarget.focus({ preventScroll: true });
@@ -192,6 +194,7 @@ export function Components({
               }}
             >
               Canvas
+              <Approval name={"Canvas"} />
             </button>
           </h2>
         </div>

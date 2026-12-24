@@ -1,3 +1,4 @@
+import { Approval, approvalDescription } from "./Approval";
 import { EmptyExample, ErrorExample } from "./Patterns";
 import { CodeBlock } from "./CodeBlock";
 import {
@@ -614,6 +615,7 @@ export function FeedbackGallery({
           <h2>
             <button
               className="inspect-title"
+              aria-description={approvalDescription(label)}
               aria-expanded={panel.open && panel.name === name && !collapsed}
               style={{ minHeight: 36 }}
               data-canvas-access=""
@@ -623,6 +625,7 @@ export function FeedbackGallery({
               }
             >
               {label}
+              <Approval name={label} />
             </button>
           </h2>
         </div>

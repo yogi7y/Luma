@@ -2,6 +2,7 @@ import { CircleCheck } from "lucide-react";
 
 const approved = new Set([
   "Type scale",
+  "Icons",
   "Spacing",
   "Border radius",
   "Elevation",
@@ -13,7 +14,13 @@ const approved = new Set([
   "SegmentedControl",
   "Chip",
   "Slider",
-  "Tabs",
+  "Field",
+  "Dropdown",
+  "TextArea",
+  "CurrencyField",
+  "Canvas",
+  "Status",
+  "Callout",
   "DatePicker",
   "Breadcrumbs",
   "Card",
