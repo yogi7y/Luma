@@ -12,7 +12,7 @@ export default defineConfig({
         const html = readFileSync(baseline);
         server.middlewares.use((request, response, next) => {
           if (
-            request.url?.split("?")[0] !== "/" ||
+            request.url?.split("?")[0] !== "/reference.html" ||
             !["GET", "HEAD"].includes(request.method ?? "")
           )
             return next();

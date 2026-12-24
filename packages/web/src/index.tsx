@@ -1,3 +1,4 @@
+import { installSprings } from "./motion.js";
 import {
   createContext,
   useContext,
@@ -60,6 +61,8 @@ export function LumaProvider({
   children,
   mobile,
 }: { theme?: Theme; mobile?: boolean } & Content) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => installSprings(host.current!), []);
   const colors = palette(theme);
   const vars = Object.fromEntries(
     Object.entries(colors).map(([k, v]) => ["--" + k, v]),
@@ -67,7 +70,9 @@ export function LumaProvider({
   return (
     <context.Provider value={theme}>
       <div
+        ref={host}
         className="luma"
+        data-dark={colors.dark}
         style={
           {
             ...vars,
@@ -76,13 +81,7 @@ export function LumaProvider({
           } as CSSProperties
         }
       >
-        <style>
-          {".luma{" +
-            cssVars(false) +
-            "}@media(max-width:700px){.luma{" +
-            cssVars(true) +
-            "}}"}
-        </style>
+        <style>{".luma{" + cssVars(false) + "}"}</style>
         {children}
       </div>
     </context.Provider>
@@ -134,6 +133,7 @@ export const Card = (p: Box) => (
   <Stack {...p} className={"lu-card " + (p.className || "")} />
 );
 export function Button({
+  size = "medium",
   variant = "primary",
   loading,
   onPress,
@@ -141,14 +141,17 @@ export function Button({
   disabled,
   className,
   ...p
-}: ActionProps & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: ActionProps & {
+  size?: "small" | "medium" | "large";
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
       onClick={onPress}
       {...p}
       disabled={disabled || loading}
-      aria-busy={loading}
+      data-size={size}
+      aria-busy={loading ?? p["aria-busy"]}
       className={"lu-btn " + variant + " " + (className || "")}
     >
       {loading && <LoaderCircle aria-label="Loading" className="lu-spin" />}
@@ -161,6 +164,48 @@ export function Tabs<T extends string>({
   onChange,
   value,
 }: ChoiceProps<T>) {
+  const choose = (button: HTMLButtonElement, next: T) => {
+    const from = button.parentElement
+      ?.querySelector("[aria-pressed=true]")
+      ?.getBoundingClientRect();
+    const to = button.getBoundingClientRect();
+    if (
+      from &&
+      from.width &&
+      next !== value &&
+      !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const marker = document.createElement("i");
+      Object.assign(marker.style, {
+        position: "absolute",
+        inset: "0",
+        borderRadius: "inherit",
+        background: "var(--paper)",
+        zIndex: "-1",
+        pointerEvents: "none",
+      });
+      button.style.isolation = "isolate";
+      button.append(marker);
+      const animation = marker.animate(
+        [
+          {
+            transform: "translateX(" + (from.left - to.left) + "px)",
+            width: from.width + "px",
+          },
+          { transform: "translateX(0)", width: to.width + "px" },
+        ],
+        {
+          duration: 270,
+          easing:
+            getComputedStyle(button)
+              .getPropertyValue("--spring-quick")
+              .trim() || "ease-out",
+        },
+      );
+      animation.onfinish = animation.oncancel = () => marker.remove();
+    }
+    onChange(next);
+  };
   return (
     <Row gap={4} className="lu-tabs">
       {options.map((o) => (
@@ -175,13 +220,16 @@ export function Tabs<T extends string>({
                   (e.key === "ArrowRight" ? 1 : -1) +
                   options.length) %
                 options.length;
-              onChange(options[i]);
+              choose(
+                e.currentTarget.parentElement!.children[i] as HTMLButtonElement,
+                options[i],
+              );
               (
                 e.currentTarget.parentElement!.children[i] as HTMLElement
               ).focus();
             }
           }}
-          onPress={() => onChange(o)}
+          onClick={(e) => choose(e.currentTarget, o)}
         >
           {o}
         </Button>
@@ -315,8 +363,13 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    const origin = document.activeElement as HTMLElement | null;
     el.showModal();
-    return () => el.close();
+    el.querySelector<HTMLInputElement>("input")?.focus();
+    return () => {
+      el.close();
+      origin?.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -341,39 +394,7 @@ export function Dialog({
     </dialog>
   );
 }
-export function Canvas({ flush, ...props }: Overlay & { flush?: boolean }) {
-  const [width, set] = useState(440);
-  const resize = (w: number) =>
-    set(Math.max(280, Math.min(innerWidth - (flush ? 0 : 32), w)));
-  return (
-    <Dialog
-      {...props}
-      className={"lu-canvas " + (flush ? "flush" : "")}
-      style={{ width }}
-    >
-      {props.children}
-      <div
-        role="separator"
-        aria-label="Panel width"
-        aria-valuenow={width}
-        aria-valuemin={280}
-        aria-valuemax={innerWidth}
-        aria-orientation="vertical"
-        tabIndex={0}
-        className="lu-grip"
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId))
-            resize(innerWidth - e.clientX - (flush ? 0 : 16));
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") resize(width + 24);
-          if (e.key === "ArrowRight") resize(width - 24);
-        }}
-      />
-    </Dialog>
-  );
-}
+export { Canvas, type CanvasProps } from "./Canvas.js";
 export function CommandMenu({
   commands,
   onClose,
@@ -393,7 +414,6 @@ export function CommandMenu({
   return (
     <Dialog title="Jump to" onClose={onClose}>
       <Field
-        autoFocus
         label="Search"
         value={q}
         onChange={(e) => {
@@ -427,7 +447,8 @@ export function CommandMenu({
 }
 export function Chart({ data, unit }: { data: Point[]; unit: string }) {
   const { path, points } = series(data, 480, 125);
-  const [active, set] = useState(0);
+  const [selected, set] = useState(0);
+  const active = selected < data.length ? selected : 0;
   return (
     <Stack>
       <Text kind="label-md">

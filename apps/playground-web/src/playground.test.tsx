@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "./main";
+beforeEach(() => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => storage.get(k),
+    setItem: (k: string, v: string) => storage.set(k, v),
+  });
+  vi.stubGlobal("matchMedia", () =>
+    Object.assign(new EventTarget(), { matches: true }),
+  );
+  vi.stubGlobal("scrollTo", vi.fn());
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
+  function mount(page = "components") {
+    history.replaceState(null, "", "#" + page);
+    localStorage.setItem("theme", theme);
+    const view = render(<App />);
+    expect(
+      view.container.querySelector(".luma")?.getAttribute("data-dark"),
+    ).toBe(String(theme === "Rose Dark"));
+    return userEvent.setup();
+  }
+  it("uses the desktop scale, the ruler and radius specimens in matching frames", async () => {
+    const user = mount("foundations");
+    expect(document.querySelectorAll("#scale .specRow")).toHaveLength(8);
+    expect(document.querySelectorAll("#space .frame li")).toHaveLength(9);
+    expect(document.querySelectorAll("#radius .frame li")).toHaveLength(7);
+    expect(
+      document.querySelector("#radius strong")?.parentElement?.textContent,
+    ).toContain("17 px");
+    expect(screen.queryByText("Mobile")).toBeNull();
+    await user.click(screen.getByText("Show all styles"));
+    expect(document.querySelectorAll("#scale .specRow")).toHaveLength(18);
+    await user.type(screen.getByPlaceholderText("Try your own text"), "Custom");
+    expect(screen.getAllByText("Custom")).toHaveLength(17);
+    await user.click(screen.getByText("Patterns"));
+    expect(document.querySelector("main")).toBeNull();
+    await user.click(screen.getByText("Applications"));
+    expect(document.querySelector("main")).toBeNull();
+  });
+  it("provides interactive samples and independent keyboard details", async () => {
+    const user = mount();
+    expect(document.querySelectorAll(".matrix button")).toHaveLength(20);
+    expect(document.querySelectorAll(".matrix button:disabled")).toHaveLength(
+      4,
+    );
+    expect(screen.getAllByText("Save draft")).toHaveLength(3);
+    await user.click(screen.getAllByText("Save changes")[0]);
+    expect(screen.getByText("Changes saved")).toBeTruthy();
+    expect(screen.queryByRole("separator")).toBeNull();
+    const fav = screen.getByLabelText("Favorite");
+    await user.click(fav);
+    const trigger = screen.getByLabelText("Button details");
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    const pane = screen.getByRole("region", { name: "Button details" });
+    expect(pane.style.width).toBe(innerWidth / 2 + "px");
+    expect(document.activeElement).toBe(screen.getByRole("separator"));
+    await user.selectOptions(
+      within(pane).getByLabelText("Variant"),
+      "destructive",
+    );
+    expect(
+      within(pane).getByText("Save changes").classList.contains("destructive"),
+    ).toBe(true);
+    await user.selectOptions(
+      screen.getByLabelText("Theme"),
+      theme === "Rose Dark" ? "Sage Light" : "Rose Dark",
+    );
+    expect(
+      within(pane).getByText("Save changes").classList.contains("destructive"),
+    ).toBe(true);
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(trigger);
+    expect(fav.getAttribute("aria-pressed")).toBe("true");
+  });
+  it("resizes by drag and keyboard, collapses and restores proportion with reduced motion", async () => {
+    const user = mount();
+    await user.click(screen.getByText("Floating"));
+    const grip = screen.getByRole("separator");
+    fireEvent.pointerDown(grip, { pointerId: 1, button: 0, clientX: 500 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientX: 460 });
+    fireEvent.pointerUp(window, { pointerId: 1, clientX: 460 });
+    expect(grip.getAttribute("aria-valuenow")).toBe(
+      String(innerWidth / 2 + 40),
+    );
+    await user.keyboard("{ArrowLeft}{Home}");
+    expect(grip.getAttribute("aria-valuetext")).toBe("Collapsed");
+    await user.keyboard("{Enter}");
+    expect(grip.getAttribute("aria-valuenow")).toBe(
+      String(innerWidth / 2 + 64),
+    );
+    await user.keyboard("{End}");
+    expect(grip.getAttribute("aria-valuenow")).toBe(String(innerWidth - 20));
+    await user.click(screen.getByLabelText("Restore canvas"));
+    await user.click(screen.getByLabelText("Close canvas"));
+    await user.click(screen.getByText("Flush"));
+    expect(grip.getAttribute("aria-valuemax")).toBe(String(innerWidth));
+    expect(grip.getAttribute("aria-valuenow")).toBe(
+      String(innerWidth / 2 + 64),
+    );
+  });
+  it("selects a real week after Sunday", async () => {
+    const user = mount();
+    await user.click(screen.getByText("Sun"));
+    await user.click(screen.getByText("Month"));
+    expect(screen.getByText("W1 · 84 tasks")).toBeTruthy();
+  });
+  it("focuses command search then returns focus on cancellation", async () => {
+    const user = mount();
+    const trigger = screen.getByLabelText("Search playground");
+    trigger.focus();
+    await user.keyboard("{Control>}k{/Control}");
+    expect(document.activeElement).toBe(screen.getByLabelText("Search"));
+    fireEvent(screen.getByRole("dialog"), new Event("cancel"));
+    expect(document.activeElement).toBe(trigger);
+  });
+});

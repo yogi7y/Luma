@@ -22,45 +22,100 @@
   gap: 8px;
   font: var(--label-md);
 }
+
 .lu-btn {
   position: relative;
   min-height: 42px;
-  border: none;
-  border-radius: 14px;
-  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  padding: 0 16px;
   background: var(--brand);
   color: var(--on);
   cursor: pointer;
-  transition:
-    background 0.18s,
-    transform 0.16s,
-    filter 0.16s;
+  white-space: nowrap;
+}
+.lu-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
 }
 .lu-btn.secondary {
-  background: var(--soft);
+  background: var(--paper);
   color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #00000008;
 }
 .lu-btn.quiet {
   background: transparent;
-  color: var(--mute);
+  color: var(--ink);
 }
 .lu-btn.destructive {
   background: var(--action-destructive-background);
 }
-.lu-btn:hover,
-.lu-btn:focus-visible {
-  filter: brightness(0.92);
+.lu-btn:is(:hover, .matrix .hover):not(:disabled)::after {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
-.lu-btn.quiet:is(:hover, :focus-visible) {
-  background: var(--soft);
-  color: var(--ink);
+.lu-btn:is(:active, .matrix .pressed):not(:disabled)::after {
+  background: color-mix(in srgb, currentColor 21%, transparent);
 }
-.lu-btn:active {
-  transform: scale(0.97);
+.lu-btn:is(.secondary, .quiet):is(:hover, .matrix .hover):not(
+    :disabled
+  )::after {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.lu-btn:is(.secondary, .quiet):is(:active, .matrix .pressed):not(
+    :disabled
+  )::after {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.lu-btn:is(:focus-visible, .matrix .focus):not(:disabled) {
+  background: color-mix(in srgb, var(--brand) 18%, var(--paper)) !important;
+  color: var(--ink) !important;
+  outline: none;
+  border-color: transparent;
+  box-shadow: none;
+  text-underline-offset: 3px;
+}
+.lu-btn.destructive:is(:focus-visible, .matrix .focus):not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 18%, var(--paper)) !important;
+}
+.lu-btn:is(.quiet, .secondary):is(:focus-visible, .matrix .focus):not(
+    :disabled
+  ) {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
+.lu-btn:is(:focus-visible, .matrix .focus)::after {
+  background: none !important;
+}
+@media (forced-colors: active) {
+  .luma .lu-btn:is(:focus-visible, .matrix .focus):not(:disabled) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}
+.lu-btn[data-size="small"] {
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font: var(--label-sm);
+}
+.lu-btn[data-size="large"] {
+  min-height: 50px;
+  padding: 0 21px;
+  font: var(--label-lg);
 }
 .lu-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.lu-row-pressed {
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper)) !important;
+  transition: background 75ms ease-out;
 }
 .lu-btn[aria-busy="true"] {
   color: transparent;
@@ -100,7 +155,7 @@
   border: 1px solid var(--edge);
   color: var(--ink);
   background: var(--paper);
-  border-radius: 14px;
+  border-radius: 17px;
   min-height: 44px;
   padding: 8px 12px;
   font: var(--body-md);
@@ -136,7 +191,7 @@ select.lu-field {
   width: 20px;
   height: 20px;
   border-radius: 100%;
-  transition: transform 0.22s cubic-bezier(0.2, 1.4, 0.35, 1);
+  transition: transform 285ms var(--spring-toggle);
 }
 .lu-switch input:checked:before {
   transform: translateX(18px);
@@ -156,7 +211,7 @@ select.lu-field {
   border-radius: 24px;
   width: min(480px, 94vw);
   box-shadow: 0 20px 80px #0002;
-  animation: enter 0.24s ease-out;
+  animation: kitPanel 285ms var(--spring-soft) both;
 }
 .lu-dialog::backdrop {
   background: var(--overlay-scrim);
@@ -165,33 +220,137 @@ body:has(.lu-dialog[open]) {
   overflow: hidden;
 }
 .lu-canvas {
-  margin: 0;
-  inset: 16px 16px 16px auto;
-  height: calc(100% - 32px);
-  max-height: 100%;
-  max-width: calc(100% - 32px);
+  position: fixed;
+  z-index: 1150;
+  inset: 10px 10px 10px auto;
+  width: 50vw;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: clamp(19px, 2vw, 28px);
+  corner-shape: squircle;
+  box-shadow:
+    0 2px 6px #00000009,
+    -6px 8px 40px #00000014,
+    0 16px 60px #00000009;
+  contain: layout style;
 }
-.lu-canvas.flush {
+.lu-canvas[data-layout="flush"] {
   inset: 0 0 0 auto;
-  height: 100%;
-  max-width: 100%;
+  border-width: 0 0 0 1px;
   border-radius: 0;
 }
-.lu-grip {
+.luma[data-dark="true"] .lu-canvas {
+  box-shadow:
+    0 3px 8px #0002,
+    -8px 10px 46px #0005;
+}
+.lu-canvas[data-peek] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.lu-canvas[data-peek] .lu-grip {
+  pointer-events: auto;
+}
+.lu-tools {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 20px;
-  cursor: ew-resize;
-  touch-action: none;
+  z-index: 1;
+  display: flex;
+  top: 3px;
+  left: 8px;
+  gap: 2px;
+}
+.lu-tools button {
   display: grid;
   place-items: center;
+  color: var(--mute);
+  background: transparent;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 13px;
+  corner-shape: squircle;
 }
-.lu-grip:before {
+.lu-tools button:hover {
+  background: var(--background-hover);
+  color: var(--ink);
+}
+.lu-tools button:focus-visible {
+  background: var(--ink);
+  color: var(--text-inverse);
+  outline: none;
+  box-shadow: none;
+}
+.lu-grip {
+  --shift: max(0px, 20px - var(--divider-x));
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(calc(var(--shift) - 0.5px - 50%), -50%);
+  width: 40px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  outline: none;
+  border: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lu-grip::before {
   content: "";
+  border-radius: 999px;
+  width: 3px;
+  height: 40px;
   background: var(--line);
-  height: 48px;
-  width: 4px;
-  border-radius: 4px;
+  translate: calc(max(0px, 1.5px - var(--divider-x)) - var(--shift)) 0;
+}
+.lu-grip:is(:hover, :focus-visible)::before,
+.lu-canvas[data-sizing] .lu-grip::before {
+  background: var(--brand);
+  scale: 1 1.15;
+}
+html:has(.lu-canvas[data-sizing]) *,
+html:has(.lu-canvas[data-sizing]) {
+  cursor: ew-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+body:has(.lu-canvas:not([hidden])) #snack {
+  z-index: 1160;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lu-grip::before {
+    transition:
+      scale 220ms var(--spring-quick),
+      background-color 130ms ease;
+  }
+  .lu-tools button {
+    transition:
+      background-color 0.14s ease,
+      color 0.14s ease;
+  }
+}
+.lu-content {
+  height: 100%;
+  padding: 52px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.lu-grip {
+  z-index: 2;
+}
+.lu-tools button {
+  cursor: pointer;
+}
+.lu-tools[hidden],
+.lu-canvas[data-small] .lu-tools,
+.lu-canvas[data-small] .lu-content {
+  display: none;
 }
 @keyframes enter {
   from {
@@ -214,4 +373,181 @@ body:has(.lu-dialog[open]) {
 .lu-status,
 .lu-surface {
   corner-shape: squircle;
+}
+.luma {
+  --spring-toggle: linear(
+    0,
+    0.03155,
+    0.11112,
+    0.21933,
+    0.34103,
+    0.46486,
+    0.5828,
+    0.68963,
+    0.78238,
+    0.85983,
+    0.92201,
+    0.96989,
+    1.00498,
+    1.02908,
+    1.0441,
+    1.05193,
+    1.05428,
+    1.05268,
+    1.04844,
+    1.04261,
+    1.03601,
+    1.02929,
+    1.02287,
+    1.01704,
+    1.01198,
+    1.00775,
+    1.00434,
+    1.00172,
+    0.99979,
+    0.99846,
+    0.99763,
+    0.99719,
+    1
+  );
+  --spring-soft: linear(
+    0,
+    0.02815,
+    0.09685,
+    0.18767,
+    0.28777,
+    0.38851,
+    0.48438,
+    0.57216,
+    0.6502,
+    0.71799,
+    0.77573,
+    0.82408,
+    0.86394,
+    0.89634,
+    0.92231,
+    0.94284,
+    0.95885,
+    0.97115,
+    0.98046,
+    0.98739,
+    0.99244,
+    0.99604,
+    0.99853,
+    1.00018,
+    1.00122,
+    1.00182,
+    1.0021,
+    1.00217,
+    1.0021,
+    1.00195,
+    1.00175,
+    1.00153,
+    1
+  );
+  --spring-quick: linear(
+    0,
+    0.03356,
+    0.11595,
+    0.225,
+    0.34456,
+    0.4635,
+    0.57456,
+    0.67355,
+    0.75847,
+    0.82891,
+    0.8855,
+    0.92953,
+    0.96262,
+    0.98652,
+    1.00292,
+    1.01343,
+    1.01943,
+    1.02212,
+    1.02248,
+    1.02131,
+    1.01922,
+    1.01665,
+    1.01393,
+    1.01129,
+    1.00886,
+    1.00673,
+    1.00491,
+    1.00342,
+    1.00224,
+    1.00133,
+    1.00065,
+    1.00017,
+    1
+  );
+}
+@keyframes kitPanel {
+  from {
+    opacity: 0.45;
+    translate: 0 6px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes kitSheet {
+  from {
+    opacity: 0.65;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes kitSide {
+  from {
+    opacity: 0.75;
+    translate: 14px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes kitVeil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kitNote {
+  from {
+    opacity: 0.5;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.lu-dialog::backdrop {
+  animation: kitVeil 140ms ease-out;
+}
+.lu-toast {
+  animation: kitNote 295ms var(--spring-quick) both;
+}
+.lu-field:focus {
+  transition:
+    border-color 160ms var(--spring-quick),
+    box-shadow 170ms var(--spring-quick),
+    background-color 130ms ease;
+  border-color: var(--focus);
+}
+.lu-tabs button {
+  border-radius: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .luma *::backdrop,
+  .luma *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
