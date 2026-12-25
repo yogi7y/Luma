@@ -1,33 +1,34 @@
 ---
 name: luma
-description: Plan, build, migrate or review a Luma interface for desktop web, native mobile or both.
+description: Start here for app design, redesign, migration, implementation, UI audits and visual reviews on web, desktop, tablet or mobile. Route work to the relevant Luma skills.
 ---
 
 # Luma
 
-Read the request, spec and project instructions. If they leave the platform open, ask "Desktop web, native mobile, or both?" A screenshot alone doesn't answer that question.
+Read the request, spec and project instructions. If they leave the platform open, ask "Which platforms should this cover?" A screenshot alone doesn't answer that question.
 
 Ask only what would change the work. Use the grilling skill if available, or ask focused questions, if the goal is unclear. Keep the decisions the user already made.
 
 ## Choose the scope
 
+Use [Luma Design](../luma-design/SKILL.md) for visual decisions. Read the specialist instructions directly when assigning work. Keep the existing framework unless the user requests a migration.
+
 - For a plan, match each step to an available component. Return the plan and open questions. Stop before editing.
-- For a review, send the current build to the reviewer and QA. Return their findings without edits.
+- For an audit or review alone, send the current build to the [reviewer](../luma-review/SKILL.md). Return findings without edits.
+- For a redesign or migration, have the reviewer audit the affected flows before implementation. Give the engineer the baseline and agreed changes. For a new app, define the primary journey and expected outcomes instead.
 - For a small, isolated edit, follow [Luma Build](../luma-build/SKILL.md) and check the affected states. Skip scoring unless the user asks for independent review.
-- For a new flow, migration, shared component or change to behavior or multiple screens, run the full review below. Before a migration, record what the app saves and how it handles failure.
+- For a new flow, redesign, migration, shared component or change to behavior or multiple screens, run the full review below. Before a migration, record what the app saves and how it handles failure.
 
 Check installed exports and nearby examples. Consult the [design philosophy](../../DESIGN_PHILOSOPHY.md) and [design rules](../../DESIGN_RULES.md) and the closest Playground reference screen. Before adding a shared component or extending its public API, explain what the app could do locally. Ask for approval unless the user already requested the shared change.
 
 ## Assign the work
 
-Give each agent the skill path, workspace, original brief, platform, launch steps, references and a way to check the result. Start each role in fresh context with GPT-6.3 Astra at medium effort. Route new decisions to the affected agents and flag checks they need to repeat.
+Keep one orchestrator, one engineer and one independent reviewer. Reuse them across rounds. The reviewer performs functional QA as well as visual review. Keep the brief, decisions, open findings and evidence together.
 
-A good brief names an outcome someone can verify. "On web and native, interrupt an expense save. Keep the draft. Retry and reload. Exactly one expense should appear. Leave payment logic alone."
-
-1. Give one [engineer](../luma-build/SKILL.md) both platforms when requested. The engineer implements the change, tests it and fixes defects.
-2. Give the same runnable revision, including local edits, to an independent [reviewer](../luma-review/SKILL.md) and a separate QA agent. Request "local UI verification" from QA. Run them in parallel unless they share a device or test data. Send QA's results to the reviewer before scoring.
-3. Send each finding back to the engineer with its ID, steps and expected result. Ask for a tested fix or evidence that challenges the finding.
-4. Give the same reviewer the changes since the last round and the open IDs. Have QA repeat affected flows and check for regressions. Only the reviewer closes findings.
+1. Give the [engineer](../luma-build/SKILL.md) the requested platforms, launch steps, design references, baseline and acceptance criteria. For example, interrupt an expense save, retry and reload. Expect one saved expense and no lost input.
+2. Give the [reviewer](../luma-review/SKILL.md) the same runnable revision, including local edits. The reviewer tests the flow and scores the evidence.
+3. Send each finding to the engineer with its ID, reproduction steps and expected result. The engineer returns a tested fix or evidence challenging the finding.
+4. The reviewer retests open findings and nearby behavior. Only the reviewer closes findings.
 
 ## When to stop
 
