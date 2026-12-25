@@ -5,9 +5,15 @@ description: Start here for app design, redesign, migration, implementation, UI 
 
 # Luma
 
-Read the request, spec and project instructions. If they leave the platform open, ask "Which platforms should this cover?" A screenshot alone doesn't answer that question.
+## Check the requirements
 
-Ask only what would change the work. Use the grilling skill if available, or ask focused questions, if the goal is unclear. Keep the decisions the user already made.
+Read the request, project instructions and any linked spec, ticket or design document. Check the repository for answers before asking the user.
+
+- If a spec or document covers the request, keep the decisions it settles. Ask only about gaps that change the work.
+- If no spec or document covers the request, use the `grilling` skill. If it isn't installed, ask the unresolved questions in rounds and recommend an answer for each.
+- If the platform is still open, ask "Which platforms should this cover?" A screenshot alone doesn't answer that question.
+
+For example, if the spec says "Edit tasks on web and mobile", keep both platforms. If it leaves unsaved changes open, ask what should happen when someone closes the editor with a draft.
 
 ## Choose the scope
 
@@ -39,5 +45,3 @@ After two rounds without improvement, check the assumption behind the fixes. If 
 At that point, accept 95 or higher only if all required checks ran and no blockers remain. Otherwise try a different fix or explain what's blocking progress. Recheck any restored build. Never count the engineer's own checks as independent review.
 
 Send one short report with the outcome, verified score if available, rounds, fixes, platforms, themes, open findings and anything you couldn't verify.
-
-For local UI verification, use the QA skill if installed. Otherwise have a separate agent run the requested journey, retry after failure and check nearby flows. Record the build, steps, observed results and any gaps.

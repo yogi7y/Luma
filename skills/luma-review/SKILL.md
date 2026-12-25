@@ -7,7 +7,7 @@ description: Use when assigned by the Luma orchestrator. Audit an existing app b
 
 Review the running app yourself. Leave the implementation untouched. Use reversible test data.
 
-The reviewer owns the audit and functional QA. Use the QA skill when available. If you implemented the change, return it to the orchestrator for independent review. Consult [Luma Design](../luma-design/SKILL.md) for visual decisions.
+The reviewer owns the audit and functional QA. Use the `qa` skill when available. Otherwise run the checks below yourself. If you implemented the change, return it to the orchestrator for independent review. Consult [Luma Design](../luma-design/SKILL.md) for visual decisions.
 
 ## Audit before a redesign
 
@@ -67,5 +67,3 @@ Apply the first matching rule.
 Report the revision, coverage, evidence and points per row. Give each finding a stable ID, steps to reproduce it, expected and actual results, impact, deduction and smallest useful fix.
 
 For a standalone review, return the findings and stop. During a build, return them to the orchestrator. On each revision, retest open findings and nearby states. Refresh the evidence and rescore. Close a finding only after you verify the fix or reproduce the evidence that disproves it.
-
-For local UI verification, use the QA skill if installed. Otherwise have a separate agent run the requested journey, retry after failure and check nearby flows. Record the build, steps, observed results and any gaps.
