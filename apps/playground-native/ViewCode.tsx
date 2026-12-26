@@ -63,10 +63,12 @@ function CodeBlock({ code }: { code: string }) {
 export function ViewCode({
   name,
   theme,
+  inline,
   chooseTheme,
 }: {
   name: string;
   theme?: Theme;
+  inline?: boolean;
   chooseTheme?: (value: Theme) => void;
 }) {
   const c = useColors(),
@@ -111,8 +113,8 @@ export function ViewCode({
           }}
           style={{
             position: "absolute",
-            right: 16,
-            bottom: 16,
+            right: inline ? 0 : 16,
+            bottom: inline ? 0 : 16,
             width: 46,
             height: 46,
             ...corners(18),
