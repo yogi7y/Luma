@@ -4,6 +4,8 @@ import { usage } from "./Examples";
 
 const rules = {
   ...usage,
+  "Bottom navigation":
+    "Place the bar inside the bottom safe area. Use short, unique destination names. Keep labels visible unless the icons are familiar. Give the separate action a verb and a target.",
   Avatar:
     "Use initials as a fallback. Use a full name for the accessible label.",
   Accordion: "Keep the heading meaningful with the answer hidden.",
@@ -252,6 +254,37 @@ const guides: Record<keyof typeof rules, Guide> = {
     "Enter a decimal amount.",
     field,
     '<CurrencyField label="Amount (USD)" value={amount} onChange={setAmount} />',
+  ),
+  "Bottom navigation": guide(
+    "Switch between three or four destinations. The optional action runs without changing the selected tab.",
+    [
+      ...choice,
+      ["renderIcon", "(option: T, color: string) => ReactNode"],
+      ["variant", "labeled | icon-only", "labeled"],
+      [
+        "action",
+        "{ label: string, renderIcon: (color: string) => ReactNode, onPress: () => void }",
+        "Optional",
+      ],
+    ],
+    `import { BottomNavigation } from "@luma/native";
+import { Sun, CalendarDays, Inbox, Plus } from "lucide-react-native";
+
+const icons = { Today: Sun, Week: CalendarDays, Inbox };
+<BottomNavigation
+  options={["Today", "Week", "Inbox"]}
+  value={page}
+  onChange={setPage}
+  renderIcon={(name, color) => {
+    const Icon = icons[name];
+    return <Icon size={22} color={color} />;
+  }}
+  action={{
+    label: "Add task",
+    renderIcon: color => <Plus color={color} />,
+    onPress: openTaskSheet
+  }}
+/>`,
   ),
   Tabs: guide(
     "Show one view at a time.",

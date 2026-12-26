@@ -238,6 +238,26 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
       screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
     ).toBeTruthy();
   }
+  it("keeps destinations and task state independent in " + theme, () => {
+    mount();
+    tap("Bottom navigation");
+    tap("Icons only");
+    tap("Four");
+    tap("Starred");
+    tap("Add task");
+    fireEvent.change(current().getByLabelText("Task name"), {
+      target: { value: "Review the plan" },
+    });
+    tap("Add to Starred");
+    expect(current().getByText("Review the plan")).toBeTruthy();
+    tap("Three");
+    expect(current().getByText("Review the proposal")).toBeTruthy();
+    tap("Primary action");
+    expect(current().queryByLabelText("Add task")).toBeNull();
+    tap("Four");
+    tap("Starred");
+    expect(current().getByText("Review the plan")).toBeTruthy();
+  });
   it("plays motion examples and copies a color in " + theme, () => {
     mount();
     tap("Motion");

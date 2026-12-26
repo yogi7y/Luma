@@ -270,6 +270,7 @@ for (const platform of ["web", "native"]) {
       "primitives",
       "App",
     );
+    component("Bottom navigation", "BottomNavigation", "NavigationExample");
     component("Card", "primitives", "Examples");
     component("Toast|Callout", "Feedback", "Examples");
     component(

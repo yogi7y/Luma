@@ -1,4 +1,5 @@
 import { CommandPalette, entries } from "./CommandPalette";
+import { NavigationExample } from "./NavigationExample";
 import { ViewCode } from "./ViewCode";
 import { applications } from "./Applications";
 import { readLocal, writeLocal } from "./storage";
@@ -105,6 +106,7 @@ const components = {
   Field: TextCursorInput,
   "Currency field": Banknote,
   Tabs: PanelsTopLeft,
+  "Bottom navigation": PanelBottom,
   Status: CircleCheck,
   Dialog: MessageSquare,
   Canvas: PanelBottom,
@@ -271,7 +273,10 @@ function Gallery({
             <SafeAreaView
               style={{
                 flex: 1,
-                backgroundColor: page === "Elevation" ? c.desk : c.paper,
+                backgroundColor:
+                  page === "Elevation" || page === "Bottom navigation"
+                    ? c.desk
+                    : c.paper,
               }}
             >
               {page === "Command Palette" ? (
@@ -308,18 +313,22 @@ function Gallery({
                       </Pressable>
                     }
                   />
-                  <ScrollView
-                    automaticallyAdjustKeyboardInsets
-                    keyboardShouldPersistTaps="handled"
-                    key={page}
-                    contentContainerStyle={{
-                      padding: 24,
-                      paddingBottom: 84,
-                      gap: 24,
-                    }}
-                  >
-                    <Detail key={page} name={page} open={open} />
-                  </ScrollView>
+                  {page === "Bottom navigation" ? (
+                    <NavigationExample />
+                  ) : (
+                    <ScrollView
+                      automaticallyAdjustKeyboardInsets
+                      keyboardShouldPersistTaps="handled"
+                      key={page}
+                      contentContainerStyle={{
+                        padding: 24,
+                        paddingBottom: 84,
+                        gap: 24,
+                      }}
+                    >
+                      <Detail key={page} name={page} open={open} />
+                    </ScrollView>
+                  )}
                   <Canvas
                     visible={inspecting}
                     onClose={() => inspect(false)}
@@ -339,12 +348,14 @@ function Gallery({
                   </Canvas>
                 </>
               )}
-              <ViewCode
-                key={page}
-                name={page}
-                theme={application ? theme : undefined}
-                chooseTheme={choose}
-              />
+              {page !== "Bottom navigation" && (
+                <ViewCode
+                  key={page}
+                  name={page}
+                  theme={application ? theme : undefined}
+                  chooseTheme={choose}
+                />
+              )}
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>
